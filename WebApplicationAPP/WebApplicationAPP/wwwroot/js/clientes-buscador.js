@@ -239,7 +239,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // El submit es interceptado por citas-validacion.js; el servidor tambien valida.
+    // La validacion del formulario de citas se gestiona en citas.js; el servidor valida siempre.
     formulario.addEventListener("reset", () => {
         setTimeout(() => {
             inputId.value = "";

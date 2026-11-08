@@ -302,3 +302,14 @@
     animation: none;
   }
 }
+
+/* Navegacion principal persistente en escritorio y telefono.
+   Sticky conserva el ancho y los menus desplegables del layout original. */
+#page-wrapper nav#nav.yampi-nav {
+  position: sticky;
+  top: 0;
+  z-index: 4010;
+}
+@media (max-width: 767px) {
+  html { scroll-padding-top: 76px; }
+}

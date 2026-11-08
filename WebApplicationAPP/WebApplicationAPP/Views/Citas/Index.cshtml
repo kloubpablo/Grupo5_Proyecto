@@ -51,9 +51,11 @@
 }
 
 <link rel="stylesheet" href="~/css/citas.css"  asp-append-version="true" />
+
+
 <link rel="stylesheet" href="~/css/clientes-buscador.css" asp-append-version="true" />
 
-<div class="citas-page">
+<div class="citas-page" data-yampi-horarios-url="@Url.Action("HorariosOcupados", "Citas")">
 
     <!-- =========================
 
@@ -107,7 +109,7 @@
 
     {
 
-        <div class="alert-custom alert-success-custom">
+        <div class="alert-custom alert-success-custom yc-flash-message">
 
             <div class="alert-icon">
 
@@ -131,7 +133,7 @@
 
     {
 
-        <div class="alert-custom alert-error-custom">
+        <div class="alert-custom alert-error-custom yc-flash-message">
 
             <div class="alert-icon">
 
@@ -449,7 +451,7 @@
 
                     </div>
 
-                    <div class="datetime-grid">
+                    <div class="datetime-grid yampi-grid-fecha-hora">
 
                         <!-- FECHA -->
 
@@ -620,70 +622,28 @@
                         <!-- HORA -->
 
                         <div class="time-selector-box">
-
-                            <div class="field-label">
-
-                                <i class="bi bi-clock"></i>
-
-                                <span>Hora</span>
-
-                            </div>
-
-                            <div class="custom-time-selectors">
-
-                                <!-- HORA -->
-
-                                <div class="custom-select" data-name="hora">
-
-                                    <button type="button" class="custom-select-trigger">
-
-                                        <span class="custom-select-value">
-
-                                            Hora
-
-                                        </span>
-
-                                        <i class="bi bi-chevron-down"></i>
-
-                                    </button>
-
-                                    <div class="custom-select-menu">
-                                        @for (int h = 7; h <= 20; h++)
-                                        {
-                                            <button type="button" data-value="@h.ToString("D2")">@($"{h:D2}:00")</button>
-                                        }
-                                    </div>
-
-                                </div>
-
-                                <!-- MINUTOS -->
-
-                                <div class="custom-select" data-name="minuto">
-
-                                    <button type="button" class="custom-select-trigger">
-
-                                        <span class="custom-select-value">
-
-                                            Minutos
-
-                                        </span>
-
-                                        <i class="bi bi-chevron-down"></i>
-
-                                    </button>
-
-                                    <div class="custom-select-menu">
-                                        <button type="button" data-value="00">00</button>
-                                        <button type="button" data-value="30">30</button>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <input type="hidden" id="horaFinal" name="hora">
-
-                        </div>
+    <div class="field-label"><i class="bi bi-clock"></i><span>Turnos disponibles</span></div>
+    <div class="yampi-turnos" data-endpoint="@Url.Action("HorariosOcupados", "Citas")">
+        <div class="yampi-turnos-superior">
+            <div class="yampi-turnos-titulo">
+                <strong>Elige un horario</strong>
+                <small>Turnos de 30 minutos de 07:00 a 20:30</small>
+            </div>
+            <button type="button" class="yampi-proximo-turno">
+                <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
+                Proxima cita disponible
+            </button>
+        </div>
+        <div class="yampi-turnos-grid" role="group" aria-label="Horarios para crear cita"></div>
+        <div class="yampi-turnos-resumen" aria-hidden="true">
+            <span class="yampi-leyenda"><span class="yampi-punto"></span> Libre</span>
+            <span class="yampi-leyenda"><span class="yampi-punto ocupado"></span> Ocupado</span>
+            <span class="yampi-leyenda"><span class="yampi-punto seleccionado"></span> Seleccionado</span>
+        </div>
+        <div class="yampi-turnos-estado" role="status" aria-live="polite">Selecciona un barbero y una fecha.</div>
+    </div>
+    <input type="hidden" id="horaFinal" name="hora" value="" />
+</div>
 
                     </div>
 
@@ -1543,11 +1503,11 @@
 
             citaEditar?.Hora.Minute.ToString("D2") ?? "00";
 
+        
         string strHLbl = citaEditar != null
-
-            ? strH + ":" + strM
-
+            ? strH
             : "Hora";
+
 
     }
 
@@ -1689,7 +1649,7 @@
 
                     </div>
 
-                    <div class="datetime-grid">
+                    <div class="datetime-grid yampi-grid-fecha-hora">
 
                         <div class="date-selector-box">
 
@@ -1772,56 +1732,28 @@
                         </div>
 
                         <div class="time-selector-box">
-
-                            <div class="field-label">
-
-                                <i class="bi bi-clock"></i> <span>Hora</span>
-
-                            </div>
-
-                            <div class="custom-time-selectors">
-
-                                <div class="custom-select" data-name="editHora">
-
-                                    <button type="button" class="custom-select-trigger">
-
-                                        <span class="custom-select-value">@strHLbl</span> <i
-
-                                        class="bi bi-chevron-down"></i>
-
-                                    </button>
-
-                                    <div class="custom-select-menu">
-                                        @for (int h = 7; h <= 20; h++)
-                                        {
-                                            <button type="button" data-value="@h.ToString("D2")">@($"{h:D2}:00")</button>
-                                        }
-                                    </div>
-
-                                </div>
-
-                                <div class="custom-select" data-name="editMinuto">
-
-                                    <button type="button" class="custom-select-trigger">
-
-                                        <span class="custom-select-value">@strM</span> <i
-
-                                        class="bi bi-chevron-down"></i>
-
-                                    </button>
-
-                                    <div class="custom-select-menu">
-                                        <button type="button" data-value="00">00</button>
-                                        <button type="button" data-value="30">30</button>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <input type="hidden" id="editHoraFinal" name="Hora" value="@strHora">
-
-                        </div>
+    <div class="field-label"><i class="bi bi-clock"></i><span>Turnos disponibles</span></div>
+    <div class="yampi-turnos" data-endpoint="@Url.Action("HorariosOcupados", "Citas")">
+        <div class="yampi-turnos-superior">
+            <div class="yampi-turnos-titulo">
+                <strong>Selecciona el nuevo horario</strong>
+                <small>Tu horario actual se conserva mientras este disponible</small>
+            </div>
+            <button type="button" class="yampi-proximo-turno">
+                <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
+                Proxima cita disponible
+            </button>
+        </div>
+        <div class="yampi-turnos-grid" role="group" aria-label="Horarios para editar cita"></div>
+        <div class="yampi-turnos-resumen" aria-hidden="true">
+            <span class="yampi-leyenda"><span class="yampi-punto"></span> Libre</span>
+            <span class="yampi-leyenda"><span class="yampi-punto ocupado"></span> Ocupado</span>
+            <span class="yampi-leyenda"><span class="yampi-punto seleccionado"></span> Seleccionado</span>
+        </div>
+        <div class="yampi-turnos-estado" role="status" aria-live="polite">Selecciona un barbero y una fecha.</div>
+    </div>
+    <input type="hidden" id="editHoraFinal" name="Hora" value="@strHora" />
+</div>
 
                     </div>
 
@@ -2092,25 +2024,7 @@
 
             </div>
 
-            <!-- PAGINACION -->
-
-            <div id="historialPaginacion" class="historial-paginacion">
-
-                <button type="button" id="historialAnterior" class="pagination-btn" title="Pagina anterior">
-
-                    <i class="bi bi-chevron-left"></i>
-
-                </button>
-
-                <div id="historialNumeros" class="pagination-numbers"></div>
-
-                <button type="button" id="historialSiguiente" class="pagination-btn" title="Pagina siguiente">
-
-                    <i class="bi bi-chevron-right"></i>
-
-                </button>
-
-            </div>
+            @* El paginador filtrable se monta desde citas.js. *@
 
         }
 
@@ -2148,8 +2062,5 @@
 
         asp-append-version="true"></script>
 
-    <script src="~/js/citas-validacion.js"
-
-            asp-append-version="true"></script>
 
 </div>

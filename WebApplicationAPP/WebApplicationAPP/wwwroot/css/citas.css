@@ -2238,3 +2238,1266 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   padding: 10px 16px;
   border-radius: 9px;
 }
+
+/* ========================================================================
+   YAMPI · CITAS / ESPACIO DE TRABAJO CONSOLIDADO
+   Esta seccion sustituye los parches V3 anteriores. No requiere otro CSS.
+   Los listados se paginan, sin scroll vertical dentro de sus contenedores.
+   ======================================================================== */
+.citas-page.yc-v3 {
+  --yc-gold:var(--y-gold,#d4af37);
+  --yc-gold-soft:var(--y-gold-light,#efd28d);
+  --yc-ink:var(--y-text,#f5f5f5);
+  --yc-muted:var(--y-muted,#a8b1bf);
+  --yc-bg:var(--y-bg,#101112);
+  --yc-card:var(--y-card,#1b1e22);
+  --yc-surface:var(--y-surface,#131619);
+  --yc-border:var(--y-border,#353a40);
+  width:100%;max-width:none;margin:0;padding:24px clamp(16px,2.25vw,36px) 48px;
+  color:var(--yc-ink);font-family:inherit;font-size:14px;
+}
+.yc-v3 *, .yc-v3 *::before,.yc-v3 *::after {box-sizing:border-box}
+.yc-v3 [hidden],.yc-v3 .yc-panel[hidden],.yc-v3 .yc-history-menu[hidden],
+.yc-v3 .cita-carousel-card[hidden],.yc-v3 .historial-cita-row[hidden],
+.yc-v3 .cliente-cita-card[hidden],.yc-v3 .agenda-table tr[hidden],
+.yc-v3 .disponibilidad-grupo[hidden],.yc-v3 #historialPaginacion[hidden]{display:none!important}
+.yc-v3 button,.yc-v3 input,.yc-v3 select {font:inherit}
+.yc-v3 :focus-visible {outline:2px solid var(--yc-gold);outline-offset:2px}
+.yc-v3 .page-header {margin:0 0 20px;gap:14px;align-items:center}
+.yc-v3 .page-title {font-size:clamp(24px,2vw,30px);line-height:1.16;gap:12px}
+.yc-v3 .page-icon {width:44px;height:44px;border-radius:11px;font-size:19px;flex-shrink:0}
+.yc-v3 .page-kicker {font-size:10px;letter-spacing:1.7px}
+.yc-v3 .page-description {font-size:13px;line-height:1.5;margin:6px 0 0}
+.yc-v3 .header-decoration {width:42px;height:42px;font-size:17px;border-radius:12px}
+.yc-v3 .alert-custom {margin:0 0 14px}
+
+/* Dos columnas reales: submenu fijo y area de trabajo a TODO el ancho. */
+.citas-page.yc-v3 .yc-shell {
+  display:grid;grid-template-columns:190px minmax(0,1fr);align-items:start;
+  gap:clamp(18px,2.4vw,34px);width:100%;max-width:none;min-width:0;margin:0;
+}
+.citas-page.yc-v3 .yc-stage {
+  display:block;width:100%;max-width:none;min-width:0;min-height:400px;
+  margin:0;padding:0;justify-self:stretch;align-self:stretch;
+}
+.citas-page.yc-v3 .yc-panel {display:block;width:100%;max-width:none;min-width:0;margin:0;padding:0;animation:yc-enter .16s ease-out}
+@keyframes yc-enter {from{opacity:.78;transform:translateY(3px)}to{opacity:1;transform:none}}
+.yc-sidebar {display:flex;flex-direction:column;gap:5px;position:sticky;top:78px;
+  width:100%;min-width:0;margin:0;padding:14px;background:var(--yc-card);
+  border:1px solid var(--yc-border);border-radius:14px}
+.yc-sidebar-heading {padding:5px 11px 12px;margin:0 0 5px;border-bottom:1px solid var(--yc-border);
+  font-size:10px;letter-spacing:1.8px;font-weight:800;color:var(--yc-gold)}
+.yc-navitem,.yc-mobile-item {display:flex;align-items:center;gap:11px;width:100%;border:1px solid transparent;
+  background:transparent;color:var(--yc-muted);text-align:left;cursor:pointer;transition:background .16s,color .16s,border .16s}
+.yc-navitem {padding:13px 12px;min-height:46px;border-radius:10px;font-size:13px;font-weight:600}
+.yc-navitem i,.yc-mobile-item i {font-size:18px;color:var(--yc-gold)}
+.yc-navitem:hover,.yc-mobile-item:hover {background:rgba(255,255,255,.04);color:var(--yc-ink)}
+.yc-navitem.is-active,.yc-mobile-item.is-active {color:var(--yc-gold-soft);background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.32)}
+.yc-mobile-nav,.yc-backdrop {display:none}
+.yc-panel-head {display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;
+  min-width:0;margin:0 0 18px;padding:0}
+.yc-panel-head h2 {font-size:clamp(21px,1.7vw,26px);line-height:1.25;font-weight:750;color:var(--yc-ink);margin:0 0 4px}
+.yc-panel-head p {font-size:12px;line-height:1.45;color:var(--yc-muted);margin:0}
+.yc-v3 .content-card {width:100%;max-width:none;min-width:0;border-radius:13px;box-shadow:none}
+.yc-v3 .card-header {min-height:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 21px}
+.yc-v3 .card-header h2 {font-size:18px;line-height:1.3}
+.yc-v3 .card-header p {font-size:12px;margin:5px 0 0}
+.yc-v3 .card-kicker {font-size:10px;letter-spacing:1.7px}
+.yc-v3 .yc-original-card-head {display:none!important}
+
+/* Agenda: controles sin caja dentro de caja. */
+.yc-v3 .yc-controls {display:grid;grid-template-columns:minmax(278px,330px) minmax(200px,1fr) auto;
+  grid-template-areas:'date search all';gap:14px;align-items:end;width:100%;margin:0 0 14px;
+  padding:0 0 15px;border:0;border-bottom:1px solid var(--yc-border);border-radius:0;background:transparent}
+.yc-v3 .yc-agenda-date {grid-area:date;min-width:0;width:100%;max-width:none;margin:0}
+.yc-v3 .yc-agenda-label {display:block;margin:0 0 7px;color:var(--yc-muted);font-size:11px;line-height:1.25;font-weight:650}
+.yc-v3 .yc-controls .yc-search {grid-area:search;width:100%;min-width:0;height:42px;margin:0;align-self:end}
+.yc-v3 .yc-all-dates {grid-area:all;display:flex;align-items:center;gap:7px;padding:0 2px 11px;
+  color:var(--yc-muted);font-size:12px;white-space:nowrap;cursor:pointer}
+.yc-v3 .yc-all-dates input {accent-color:var(--yc-gold)}
+.yc-v3 .yc-search,.yc-v3 .yc-history-state {display:block;height:42px;min-height:42px;min-width:0;
+  padding:10px 13px;background:var(--yc-surface);border:1px solid var(--yc-border);
+  border-radius:9px;color:var(--yc-ink);font-size:13px;outline:none}
+.yc-v3 .yc-search::placeholder {color:var(--yc-muted)}
+.yc-v3 .yc-search:focus {border-color:var(--yc-gold)}
+.yc-v3 .yc-summary {background:transparent;border:0;border-bottom:1px solid var(--yc-border);
+  border-radius:0;margin:0 0 16px;overflow:visible}
+.yc-v3 .yc-summary summary {list-style:none;cursor:pointer;padding:10px 0 12px;
+  font-size:13px;font-weight:700;color:var(--yc-ink)}
+.yc-v3 .yc-summary summary::before {content:'▸';display:inline-block;margin-right:9px;color:var(--yc-gold)}
+.yc-v3 .yc-summary[open] summary::before {content:'▾'}
+.yc-v3 .yc-summary .stats-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0;padding:0 0 12px}
+.yc-v3 .yc-summary .stat-card {min-height:69px;padding:11px 12px;gap:10px;border-radius:9px}
+.yc-v3 .yc-summary .stat-icon {width:34px;height:34px;min-width:34px;font-size:16px}
+.yc-v3 .yc-summary .stat-number {font-size:22px}
+.yc-v3 .yc-summary .stat-label {font-size:11px}
+
+/* Agenda en tabla, siempre paginada, sin scrollbar vertical propio. */
+.yc-v3 .agenda-card {margin:0;background:var(--yc-card)}
+.yc-v3 .agenda-table-wrapper {width:100%;min-height:0;max-height:none!important;margin:0;padding:0;
+  overflow-y:visible!important;overflow-x:auto}
+.yc-v3 .agenda-table {width:100%;min-width:760px;table-layout:fixed;border-collapse:collapse}
+.yc-v3 .agenda-table th {height:41px;padding:9px 14px;font-size:10px;letter-spacing:.5px}
+.yc-v3 .agenda-table td {height:63px;padding:10px 14px;font-size:12px;vertical-align:middle}
+.yc-v3 .agenda-table th:nth-child(1){width:23%}
+.yc-v3 .agenda-table th:nth-child(2){width:15%}
+.yc-v3 .agenda-table th:nth-child(3){width:11%}
+.yc-v3 .agenda-table th:nth-child(4){width:18%}
+.yc-v3 .agenda-table th:nth-child(5){width:12%}
+.yc-v3 .agenda-table th:nth-child(6){width:21%}
+.yc-v3 .agenda-table .client-info strong,.yc-v3 .agenda-table .barber-cell span {font-size:12px}
+.yc-v3 .agenda-table .action-buttons {display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap}
+.yc-v3 .agenda-table .table-action {display:inline-grid;place-items:center;flex:0 0 32px;width:32px;height:32px;min-width:32px;
+  padding:0;border:1px solid var(--yc-border);border-radius:8px;background:var(--yc-surface);font-size:13px;color:var(--yc-ink)}
+.yc-v3 .agenda-table .table-action:hover {border-color:var(--yc-gold);color:var(--yc-gold)}
+.yc-v3 .agenda-mobile .citas-carousel {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;margin:0;padding:14px;max-width:none!important;max-height:none!important;overflow:visible!important;align-items:stretch}
+.yc-v3 .agenda-mobile .citas-carousel>.cita-carousel-card {display:flex!important;flex:none!important;flex-direction:column;
+  width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:160px!important;max-height:none!important;padding:15px!important}
+.yc-v3 .agenda-mobile .citas-carousel>.cita-carousel-card[hidden] {display:none!important}
+
+/* Paginacion completa, no nested frame ni scroll. */
+.yc-v3 .yc-pager {display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;min-width:0;margin:0;padding:13px 17px;background:transparent;border:0;
+  border-top:1px solid var(--yc-border);border-radius:0;flex-wrap:wrap}
+.yc-v3 .yc-pager-info {font-size:12px;color:var(--yc-muted)}
+.yc-v3 .yc-pager-buttons {display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+.yc-v3 .yc-pager-buttons button {display:grid;place-items:center;min-width:34px;height:34px;min-height:34px;
+  padding:0 7px;border:1px solid var(--yc-border);border-radius:8px;background:var(--yc-surface);color:var(--yc-ink);font-size:13px;cursor:pointer}
+.yc-v3 .yc-pager-buttons button[aria-current="page"] {border-color:var(--yc-gold);background:rgba(212,175,55,.16);color:var(--yc-gold-soft);font-weight:750}
+.yc-v3 .yc-pager-buttons button:hover:not(:disabled) {border-color:var(--yc-gold)}
+.yc-v3 .yc-pager-buttons button:disabled {opacity:.3;cursor:default}
+.yc-v3 .yc-pager-pages {display:flex;gap:5px;align-items:center}
+.yc-v3 .agenda-table-wrapper>.yc-pager {min-width:760px}
+
+/* Crear y Editar: una sola tarjeta por columna; no tarjetas anidadas. */
+.yc-v3 .create-card,.yc-v3 .edit-card {width:100%;margin:0;border:0;background:transparent}
+.yc-v3 .create-card>form,.yc-v3 .edit-card>form {padding:0!important;margin:0;width:100%;height:auto;min-height:0;display:block}
+.yc-v3 .yc-form-columns {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(360px,1fr);
+  gap:16px;align-items:start;width:100%;margin:0;max-width:none}
+.yc-v3 .yc-form-main,.yc-v3 .yc-form-schedule {min-width:0;width:100%;margin:0;padding:22px;
+  background:var(--yc-card);border:1px solid var(--yc-border);border-radius:13px;overflow:visible}
+.yc-v3 .yc-form-main>.form-section {margin:0;padding:0;border:0}
+.yc-v3 .yc-form-main>.form-section+.form-section {border-top:1px solid var(--yc-border);margin-top:21px;padding-top:20px}
+.yc-v3 .form-section .section-title {margin:0 0 14px;align-items:center;gap:12px}
+.yc-v3 .section-title strong {font-size:14px;line-height:1.35}
+.yc-v3 .section-title small {font-size:12px;line-height:1.4}
+.yc-v3 .step-number {width:32px;height:32px;min-width:32px}
+.yc-v3 .selector-cliente .cliente-buscador {padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;font-family:inherit}
+.yc-v3 .selector-cliente .cliente-buscador>label {font-size:12px;color:var(--yc-muted);margin:0 0 7px}
+.yc-v3 .selector-cliente .cliente-input-wrapper {min-height:44px;padding:0 13px;border:1px solid var(--yc-border);background:var(--yc-surface)}
+.yc-v3 .selector-cliente .cliente-input {padding:12px 0;min-height:42px;font-size:13px}
+.yc-v3 .selector-cliente .cliente-estado {font-size:11px;margin:7px 0 0}
+.yc-v3 .selector-cliente .cliente-resultados {border:1px solid var(--yc-border);background:var(--yc-card);margin:7px 0 0;max-height:220px}
+.yc-v3 .selector-cliente .cliente-btn-nuevo {min-height:40px;padding:9px 12px;margin-top:12px;font-size:12px;border-radius:8px}
+.yc-v3 .selector-cliente .cliente-registro {padding:14px;margin-top:12px;background:transparent;border:1px solid var(--yc-border)}
+.yc-v3 .selector-cliente .cliente-seleccionado {background:transparent;padding:9px 11px;border-radius:9px}
+.yc-v3 .barber-select-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.yc-v3 .barber-option-content {min-height:67px;padding:11px;border-radius:10px}
+.yc-v3 .barber-details {min-width:0;overflow:hidden}
+.yc-v3 .barber-details strong {white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.3}
+.yc-v3 .barber-details span {font-size:11px}
+.yc-v3 .yc-form-schedule .yc-datetime {display:flex;flex-direction:column;gap:20px;width:100%}
+.yc-v3 .yc-form-schedule .date-selector-box,.yc-v3 .yc-form-schedule .time-selector-box {width:100%;min-width:0;padding:0;margin:0;border:0;background:transparent}
+.yc-v3 .yc-form-schedule .field-label {font-weight:700;color:var(--yc-gold-soft);font-size:13px;margin:0 0 12px}
+.yc-v3 .yc-form-schedule .time-selector-box {border-top:1px solid var(--yc-border);padding-top:17px}
+.yc-v3 .yc-date-legacy,.yc-v3 .yc-time-legacy,.yc-v3 .yc-old-today {display:none!important}
+.yc-v3 .yc-date-holder,.yc-v3 .yc-schedule-date-holder {display:flex;align-items:end;flex-wrap:wrap;gap:10px;width:100%}
+.yc-v3 .yc-date-triplet {display:grid;grid-template-columns:minmax(70px,.8fr) minmax(125px,1.55fr) minmax(85px,1fr);
+  gap:9px;width:100%;min-width:0;flex:1 1 270px}
+.yc-v3 .yc-date-piece {display:grid;gap:6px;min-width:0}
+.yc-v3 .yc-date-piece span {color:var(--yc-muted);font-size:11px;font-weight:600}
+.yc-v3 .yc-date-piece select {display:block;width:100%;height:43px;min-width:0;padding:9px 9px;
+  border:1px solid var(--yc-border);border-radius:9px;background:var(--yc-surface);color:var(--yc-ink);font-size:13px;cursor:pointer;color-scheme:dark}
+.yc-v3 .yc-date-piece select:focus {border-color:var(--yc-gold)}
+.yc-v3 .yc-date-message {width:100%;font-size:11px;color:var(--y-danger,#e67b7b)}
+.yc-v3 .yc-today-btn {height:41px;min-height:41px;padding:9px 14px;background:transparent;border:1px solid var(--yc-border);
+  border-radius:8px;color:var(--yc-gold-soft);font-size:12px;font-weight:700;cursor:pointer}
+.yc-v3 .yc-today-btn:hover {border-color:var(--yc-gold);background:rgba(212,175,55,.08)}
+.yc-v3 .yc-slots-widget {display:block;width:100%;min-width:0;padding:0!important;background:transparent!important;border:0!important}
+.yc-v3 .yampi-turnos-superior {display:block;margin:0}
+.yc-v3 .yampi-turnos-titulo strong {display:block;font-size:13px;margin:0 0 4px}
+.yc-v3 .yampi-turnos-titulo small {font-size:11px;color:var(--yc-muted)}
+.yc-v3 .yampi-turnos-resumen {display:none}
+.yc-v3 .yampi-turnos-grid {display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0 0}
+.yc-v3 .yampi-turno {display:grid!important;place-items:center;min-width:0;height:39px;min-height:39px;
+  padding:6px 3px;border:1px solid var(--yc-border);border-radius:8px;background:var(--yc-surface);
+  color:var(--yc-ink);font-size:12px;font-weight:600;cursor:pointer}
+.yc-v3 .yampi-turno:hover:not(:disabled) {border-color:var(--yc-gold);background:rgba(212,175,55,.08)}
+.yc-v3 .yampi-turno.is-selected {border-color:var(--yc-gold)!important;background:var(--yc-gold)!important;color:#1a1711!important}
+.yc-v3 .yampi-turno.is-occupied {opacity:.48;text-decoration:line-through}
+.yc-v3 .yampi-turno:disabled {opacity:.32;cursor:default}
+.yc-v3 .yampi-proximo-turno {display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  min-height:42px;margin:10px 0 0;padding:9px 12px;background:rgba(212,175,55,.09);
+  border:1px solid var(--yc-gold);border-radius:9px;color:var(--yc-gold-soft);font-size:12px;font-weight:750;cursor:pointer}
+.yc-v3 .yampi-proximo-turno:hover {background:rgba(212,175,55,.16)}
+.yc-v3 .yampi-proximo-turno:disabled {opacity:.5;cursor:wait}
+.yc-v3 .yampi-turnos-estado {min-height:0;margin:9px 0 0;font-size:11px;color:var(--yc-muted)}
+.yc-v3 .form-footer {display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;
+  width:100%;padding:16px 0 0;margin:0;border:0}
+.yc-v3 .form-footer .form-tip {margin-right:auto;font-size:12px}
+.yc-v3 .form-footer .primary-btn {min-height:43px;padding:10px 21px;border-radius:9px}
+.yc-v3 .edit-client {margin:0 0 18px;padding:8px 0;background:transparent;border:0;border-bottom:1px solid var(--yc-border);border-radius:0}
+.yc-v3 .edit-drawer-container,.yc-v3 .edit-drawer-container.closed {
+  display:block;max-height:none!important;overflow:visible!important;opacity:1!important;visibility:visible!important;
+  transform:none!important;margin:0!important;transition:none!important;pointer-events:auto!important}
+.yc-v3 .yc-panel[hidden] .edit-drawer-container {display:none!important}
+.yc-close-form {display:inline-flex;align-items:center;gap:7px;padding:9px 12px;
+  border:1px solid var(--yc-border);border-radius:8px;background:transparent;color:var(--yc-muted);
+  font-size:12px;cursor:pointer;white-space:nowrap}
+.yc-close-form:hover {border-color:var(--yc-gold);color:var(--yc-ink)}
+.yc-booking-error {padding:12px;margin:12px 0;color:#ffb8b8;background:rgba(205,70,70,.1);
+  border:1px solid rgba(205,70,70,.3);border-radius:9px;font-size:12px}
+
+/* Horarios: ocupar el espacio disponible, un solo panel principal. */
+.yc-v3 .schedule-card {display:block;width:100%;min-height:0;margin:0}
+.yc-v3 .schedule-card .schedule-form {display:flex;align-items:end;gap:14px;flex-wrap:wrap;
+  width:100%;min-height:0;margin:0;padding:20px 22px;border:0;flex-direction:row;justify-content:flex-start}
+.yc-v3 .schedule-card .schedule-date {flex:1 1 360px;min-width:0;max-width:690px;width:auto}
+.yc-v3 .schedule-card .schedule-date>label {display:block;margin:0 0 9px;font-size:12px;color:var(--yc-muted)}
+.yc-v3 .schedule-card .schedule-btn {flex:0 0 auto;width:auto;min-width:190px;height:43px;margin:0;padding:9px 18px;border-radius:9px}
+.yc-v3 #contenedorResultadosHorario,.yc-v3 .schedule-result {max-height:none!important;overflow:visible!important}
+.yc-v3 #contenedorResultadosHorario:empty {display:none}
+.yc-v3 .schedule-result {margin:0;padding:0;background:transparent;border:0;border-top:1px solid var(--yc-border);border-radius:0}
+.yc-v3 .schedule-result-header {padding:17px 22px}
+.yc-v3 .disponibilidad-grupos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:18px}
+.yc-v3 .disponibilidad-grupo {min-width:0;padding:14px;background:var(--yc-surface);border:1px solid var(--yc-border);border-radius:10px}
+.yc-v3 .disponibilidad-horas {gap:7px}
+.yc-v3 .hora-libre {padding:7px 10px;font-size:12px}
+
+/* Historial: ancho completo y filas con separadores, sin cajas anidadas. */
+.yc-v3 .history-card {margin:0;background:var(--yc-card)}
+.yc-v3 .history-card>.card-header {padding:17px 21px}
+.yc-v3 .yc-history-controls {display:grid;grid-template-columns:minmax(0,1fr) minmax(175px,220px);
+  gap:12px;width:100%;margin:0;padding:15px 20px;background:transparent;border:0;border-bottom:1px solid var(--yc-border);border-radius:0;align-items:center}
+.yc-v3 .yc-history-controls .yc-search {width:100%;max-width:none;margin:0}
+.yc-v3 .yc-history-controls .yc-history-state-native {display:none!important}
+.yc-v3 .yc-history-dropdown {position:relative;width:100%;min-width:0;z-index:20}
+.yc-v3 .yc-history-trigger {display:flex;align-items:center;justify-content:space-between;gap:8px;
+  width:100%;min-height:42px;padding:10px 12px;background:var(--yc-surface);color:var(--yc-ink);
+  border:1px solid var(--yc-border);border-radius:9px;text-align:left;font-size:13px;cursor:pointer}
+.yc-v3 .yc-history-trigger:hover,.yc-v3 .yc-history-trigger[aria-expanded="true"] {border-color:var(--yc-gold)}
+.yc-v3 .yc-history-trigger i {color:var(--yc-gold)}
+.yc-v3 .yc-history-menu {position:absolute;top:calc(100% + 5px);right:0;left:0;z-index:200;
+  display:flex;flex-direction:column;gap:2px;padding:5px;background:var(--yc-card);
+  border:1px solid var(--yc-border);border-radius:9px;box-shadow:0 14px 22px rgba(0,0,0,.4)}
+.yc-v3 .yc-history-option {display:block;width:100%;min-height:36px;padding:9px 11px;
+  background:transparent;border:0;border-radius:7px;color:var(--yc-ink);
+  text-align:left;font-size:12px;cursor:pointer}
+.yc-v3 .yc-history-option:hover,.yc-v3 .yc-history-option:focus-visible,
+.yc-v3 .yc-history-option.is-selected {color:var(--yc-gold-soft);background:rgba(212,175,55,.12)}
+.yc-v3 .history-list {display:block;width:100%;max-height:none!important;overflow:visible!important;
+  margin:0;padding:0 20px}
+.yc-v3 .history-item {display:block;width:100%;margin:0;padding:14px 8px;
+  background:transparent;border:0;border-bottom:1px solid var(--yc-border);border-radius:0}
+.yc-v3 .history-item:last-of-type {border-bottom:0}
+.yc-v3 .history-item:hover {background:rgba(255,255,255,.025)}
+.yc-v3 .history-main {display:grid;grid-template-columns:minmax(200px,1.25fr) minmax(210px,1fr) minmax(95px,.5fr);
+  align-items:center;gap:14px;width:100%;min-width:0}
+.yc-v3 .history-client {min-width:0}
+.yc-v3 .history-client strong {font-size:13px}
+.yc-v3 .history-date {display:flex;justify-content:flex-start;gap:16px;flex-wrap:wrap}
+.yc-v3 .history-main>.status {justify-self:end}
+.yc-v3 .history-list>.yc-pager {padding:14px 0}
+.yc-v3 .history-card #historialPaginacion {display:none!important}
+
+/* Citas propias del cliente: mismas superficies, acciones simetricas. */
+.yc-v3 .cliente-citas-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+  padding:16px;align-items:stretch}
+.yc-v3 .cliente-cita-card {display:flex;flex-direction:column;min-width:0;min-height:215px;
+  padding:17px;border:1px solid var(--yc-border);border-radius:11px;background:var(--yc-surface)}
+.yc-v3 .cliente-cita-card * {font-family:inherit}
+.yc-v3 .cliente-cita-card h3 {font-size:17px;line-height:1.3;margin:0 0 10px}
+.yc-v3 .cliente-cita-card p {font-size:13px;line-height:1.4;margin:7px 0}
+.yc-v3 .cliente-cita-acciones {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+  align-items:stretch;margin-top:auto;padding-top:15px}
+.yc-v3 .cliente-cita-acciones .citas-inline-form {width:100%;min-width:0;margin:0;display:block}
+.yc-v3 .cliente-cita-acciones .table-action {display:flex;align-items:center;justify-content:center;
+  gap:8px;width:100%;min-width:0;min-height:39px;padding:9px 10px;
+  border-radius:8px;border:1px solid var(--yc-border);background:transparent;
+  color:var(--yc-ink);font-size:12px;font-weight:600}
+.yc-v3 .cliente-cita-acciones .table-action:hover {border-color:var(--yc-gold);color:var(--yc-gold-soft)}
+.yc-v3 .cliente-citas-grid>.yc-pager {grid-column:1/-1;padding:12px 0}
+
+/* Alertas autocerrables y boton de cierre. */
+.yc-v3 > .alert-custom.yc-alerta-temporal {position:relative;padding-right:48px;transition:opacity .2s,transform .2s}
+.yc-v3 > .alert-custom.yc-alerta-saliendo {opacity:0;transform:translateY(-5px)}
+.yc-v3 .yc-alerta-cerrar {position:absolute;top:50%;right:12px;transform:translateY(-50%);
+  width:30px;height:30px;border:1px solid var(--yc-border);border-radius:8px;
+  color:var(--yc-ink);background:transparent;cursor:pointer;font-size:19px}
+.yc-v3 .yc-alerta-cerrar:hover {color:var(--yc-gold);border-color:var(--yc-gold)}
+
+@media (max-width:1250px) {
+  .citas-page.yc-v3 .yc-shell {grid-template-columns:165px minmax(0,1fr);gap:18px}
+  .yc-v3 .yc-form-columns {grid-template-columns:minmax(0,1fr) minmax(295px,.9fr)}
+  .yc-v3 .yampi-turnos-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .yc-v3 .cliente-citas-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .yc-v3 .yc-controls {grid-template-columns:minmax(250px,330px) minmax(170px,1fr);grid-template-areas:'date search' 'all all'}
+  .yc-v3 .yc-all-dates {padding:0}
+}
+@media (max-width:930px) and (min-width:768px) {
+  .yc-v3 .yc-form-columns {grid-template-columns:1fr}
+  .yc-v3 .yc-form-main,.yc-v3 .yc-form-schedule {padding:18px}
+  .yc-v3 .schedule-card .schedule-date {max-width:none}
+  .yc-v3 .agenda-desktop {display:block!important}
+  .yc-v3 .agenda-mobile {display:none!important}
+}
+@media (min-width:768px) {
+  .yc-v3 .agenda-desktop {display:block!important}
+  .yc-v3 .agenda-mobile {display:none!important}
+}
+@media(max-width:767px) {
+  body.yc-lock-page {overflow:hidden}
+  .citas-page.yc-v3 {padding:14px 12px calc(85px + env(safe-area-inset-bottom,0px))}
+  .yc-v3 .page-header {margin-bottom:17px}
+  .yc-v3 .header-decoration,.yc-v3 .page-kicker {display:none}
+  .yc-v3 .page-title {font-size:23px}
+  .yc-v3 .page-description {font-size:12px}
+  .citas-page.yc-v3 .yc-shell {display:block;width:100%}
+  .yc-v3 .yc-sidebar {display:none}
+  .yc-v3 .yc-mobile-nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    position:fixed;z-index:1050;left:0;right:0;bottom:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+    background:var(--yc-card);border-top:1px solid var(--yc-border);box-shadow:0 -8px 25px rgba(0,0,0,.28)}
+  .yc-v3 .yc-mobile-item {display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;gap:4px;min-height:51px;padding:5px 2px;border-radius:9px;font-size:10px}
+  .yc-v3 .yc-mobile-item i {font-size:19px}
+  .yc-v3 .yc-panel-head {margin:0 0 12px}
+  .yc-v3 .yc-panel-head h2 {font-size:21px}
+  .yc-v3 .yc-summary .stats-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .yc-v3 .yc-controls {display:grid;grid-template-columns:1fr;grid-template-areas:'date' 'all' 'search';gap:9px;padding-bottom:13px}
+  .yc-v3 .yc-all-dates {padding:0}
+  .yc-v3 .yc-controls .yc-search {width:100%}
+  .yc-v3 .yc-date-triplet {grid-template-columns:minmax(60px,.8fr) minmax(105px,1.4fr) minmax(78px,.92fr);gap:7px}
+  .yc-v3 .yc-date-piece select {font-size:12px;padding:8px 5px;height:41px}
+  .yc-v3 .agenda-desktop {display:none!important}
+  .yc-v3 .agenda-mobile {display:block!important}
+  .yc-v3 .agenda-mobile .citas-carousel {display:grid!important;grid-template-columns:1fr!important;padding:10px}
+  .yc-v3 .agenda-mobile .citas-carousel>.cita-carousel-card {min-height:0!important;width:100%!important;max-width:none!important}
+  .yc-v3 .yc-pager {padding:12px 11px;justify-content:center;text-align:center}
+  .yc-v3 .yc-pager-info {flex:1 1 100%;text-align:center}
+  .yc-v3 .yc-history-controls {grid-template-columns:1fr;padding:12px 14px;gap:10px}
+  .yc-v3 .history-list {padding:0 12px}
+  .yc-v3 .history-item {padding:13px 3px}
+  .yc-v3 .history-main {grid-template-columns:1fr;gap:10px}
+  .yc-v3 .history-date {gap:15px}
+  .yc-v3 .history-main>.status {justify-self:start}
+  .yc-v3 .cliente-citas-grid {grid-template-columns:1fr;padding:12px}
+  .yc-v3 .yc-form-columns {grid-template-columns:1fr;gap:12px}
+  .yc-v3 .yc-form-main,.yc-v3 .yc-form-schedule {padding:14px}
+  .yc-v3 .barber-select-grid {grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .yc-v3 .yampi-turnos-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .yc-v3 .schedule-card .schedule-form {padding:14px;gap:12px}
+  .yc-v3 .schedule-card .schedule-date {flex:1 1 100%;max-width:none}
+  .yc-v3 .schedule-card .schedule-btn {width:100%}
+  .yc-v3 .disponibilidad-grupos {grid-template-columns:1fr;padding:12px}
+  .yc-v3 .form-footer {position:sticky;bottom:0;z-index:3;background:var(--yc-bg);
+    padding:12px 0;border-top:1px solid var(--yc-border)}
+  .yc-v3 .form-footer .form-tip {display:none}
+  .yc-v3 .form-footer .primary-btn {flex:1;min-width:0}
+  .yc-v3.yc-has-agenda .yc-panel[data-yc-panel="crear"],
+  .yc-v3.yc-has-agenda .yc-panel[data-yc-panel="editar"] {display:none!important}
+  .yc-v3.yc-mobile-sheet .yc-panel[data-yc-panel="crear"]:not([hidden]),
+  .yc-v3.yc-mobile-sheet .yc-panel[data-yc-panel="editar"]:not([hidden]) {
+    display:block!important;position:fixed;z-index:1201;left:0;right:0;top:7vh;bottom:0;
+    padding:16px 12px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;
+    background:var(--yc-bg);border-radius:16px 16px 0 0;border-top:1px solid var(--yc-border);
+    box-shadow:0 -18px 45px rgba(0,0,0,.42)}
+  .yc-v3.yc-mobile-sheet .yc-backdrop {display:block;position:fixed;z-index:1200;inset:0;
+    width:100%;height:100%;background:rgba(0,0,0,.72);border:0;cursor:pointer}
+  .yc-v3 .yc-panel[data-yc-panel="crear"] .yc-panel-head,
+  .yc-v3 .yc-panel[data-yc-panel="editar"] .yc-panel-head {
+    position:sticky;top:-16px;z-index:2;background:var(--yc-bg);padding:8px 0 12px}
+}
+@media(max-width:370px){.yc-v3 .yampi-turnos-grid {grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ================================================================
+   CITAS · PULIDO DE INTERFAZ. Solo el CSS original, sin capas extra.
+   ================================================================ */
+
+/* Espacios proporcionados, sin recuadros anidados en búsquedas. */
+.citas-page.yc-v3 .yc-form-main,
+.citas-page.yc-v3 .yc-form-schedule {
+  padding: clamp(20px, 2.2vw, 32px);
+}
+.citas-page.yc-v3 .yc-form-columns { gap: 18px; }
+.citas-page.yc-v3 .yc-form-main > .form-section + .form-section {
+  margin-top: 26px;
+  padding-top: 26px;
+}
+.citas-page.yc-v3 .selector-cliente .cliente-buscador {
+  display: block;
+  margin-top: 17px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.citas-page.yc-v3 .selector-cliente .cliente-buscador > label {
+  display: block;
+  margin: 0 0 9px 1px;
+  color: var(--yc-ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+.citas-page.yc-v3 .selector-cliente .cliente-input-wrapper {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+  min-height: 47px;
+  margin: 0;
+  padding: 0 16px;
+  gap: 12px;
+  color: var(--yc-gold);
+  background: var(--yc-surface);
+  border: 1px solid var(--yc-border);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.citas-page.yc-v3 .selector-cliente .cliente-input-wrapper:focus-within {
+  border-color: var(--yc-gold);
+  box-shadow: 0 0 0 3px rgba(212,175,55,.11);
+}
+body #main .citas-page.yc-v3 .selector-cliente input.cliente-input,
+body #main .citas-page.yc-v3 .selector-cliente input.cliente-input:focus {
+  flex: 1 1 auto;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: 0;
+  color: var(--yc-ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.citas-page.yc-v3 .selector-cliente .cliente-estado {
+  margin: 9px 0 0 1px;
+  color: var(--yc-muted);
+  line-height: 1.4;
+}
+.citas-page.yc-v3 .selector-cliente .cliente-btn-nuevo {
+  margin: 14px 0 0;
+  width: 100%;
+  border-radius: 9px;
+}
+.citas-page.yc-v3 .selector-cliente .cliente-resultados {
+  position: relative;
+  margin: 8px 0 0;
+  padding: 4px 0;
+  border: 1px solid var(--yc-border);
+  border-radius: 9px;
+  background: var(--yc-surface);
+}
+.citas-page.yc-v3 .selector-cliente .cliente-resultado {
+  border-bottom: 1px solid var(--yc-border);
+}
+.citas-page.yc-v3 .selector-cliente .cliente-resultado:last-child {border-bottom:0}
+
+/* Día, mes y año: flecha con espacio propio y lista oscura en escritorio. */
+.citas-page.yc-v3 .yc-date-triplet {
+  grid-template-columns: minmax(90px,.82fr) minmax(150px,1.55fr) minmax(105px,1fr);
+  gap: 13px;
+  align-items: start;
+}
+.citas-page.yc-v3 .yc-date-piece { position: relative; min-width: 0; gap: 8px; }
+.citas-page.yc-v3 .yc-date-piece > span {padding-left: 1px;line-height: 1.3}
+body #main .citas-page.yc-v3 .yc-date-piece select {
+  width:100%;
+  min-height:45px;
+  padding: 10px 39px 10px 14px;
+  appearance: none;
+  -webkit-appearance: none;
+  color-scheme: dark;
+  color: var(--yc-ink);
+  background-color: var(--yc-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23D4AF37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 15px 15px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.citas-page.yc-v3 .yc-date-trigger {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 10px 14px;
+  color: var(--yc-ink);
+  background: var(--yc-surface);
+  border: 1px solid var(--yc-border);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.citas-page.yc-v3 .yc-date-trigger-value {overflow: hidden;text-overflow: ellipsis;white-space: nowrap}
+.citas-page.yc-v3 .yc-date-trigger i {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--yc-gold);
+  font-size: 13px;
+  transition: transform .18s ease;
+}
+.citas-page.yc-v3 .yc-date-trigger[aria-expanded="true"] i {transform: rotate(180deg)}
+.citas-page.yc-v3 .yc-date-trigger:hover,
+.citas-page.yc-v3 .yc-date-trigger[aria-expanded="true"],
+.citas-page.yc-v3 .yc-date-trigger:focus-visible {
+  border-color: var(--yc-gold);
+  box-shadow: 0 0 0 3px rgba(212,175,55,.10);
+}
+.citas-page.yc-v3 .yc-date-options {
+  position: absolute;
+  z-index: 110;
+  left: 0;
+  right: 0;
+  top: calc(100% + 7px);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 5px;
+  background: #181b1f;
+  border: 1px solid var(--yc-border);
+  border-radius: 10px;
+  box-shadow: 0 18px 35px rgba(0,0,0,.45);
+  overscroll-behavior: contain;
+}
+.citas-page.yc-v3 .yc-date-options[hidden] {display:none!important}
+.citas-page.yc-v3 .yc-date-option {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 11px;
+  text-align:left;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--yc-ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+.citas-page.yc-v3 .yc-date-option.is-selected,
+.citas-page.yc-v3 .yc-date-option:hover:not(:disabled),
+.citas-page.yc-v3 .yc-date-option:focus-visible {
+  background: rgba(212,175,55,.15);
+  color: var(--yc-gold-soft);
+  outline: none;
+}
+.citas-page.yc-v3 .yc-date-option:disabled {opacity:.33;cursor:default}
+@media (min-width:768px) {
+  /* El desplegable nativo queda operativo como fuente de valores,
+     pero solo se visualiza la versión oscura personalizada. */
+  .citas-page.yc-v3 .yc-date-piece select {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    border: 0 !important;
+  }
+}
+
+/* Resumen dinámico: una sección integrada, sin tarjetas apiladas. */
+.citas-page.yc-v3 .yc-booking-summary {
+  width: 100%;
+  margin: 28px 0 0;
+  padding: 23px 0 0;
+  border-top: 1px solid var(--yc-border);
+}
+.citas-page.yc-v3 .yc-booking-summary-heading {display:flex;align-items:flex-start;gap:12px}
+.citas-page.yc-v3 .yc-booking-summary-heading > i {
+  color: var(--yc-gold);
+  font-size: 19px;
+  margin-top: 2px;
+}
+.citas-page.yc-v3 .yc-booking-summary-heading h3 {
+  margin:0 0 4px;
+  font-size:15px;
+  font-weight:750;
+  line-height:1.35;
+  color:var(--yc-ink);
+}
+.citas-page.yc-v3 .yc-booking-summary-heading p {margin:0;font-size:12px;color:var(--yc-muted);line-height:1.5}
+.citas-page.yc-v3 .yc-booking-summary-list {margin:17px 0 0;padding:0}
+.citas-page.yc-v3 .yc-booking-summary-row {
+  display:grid;
+  grid-template-columns:100px minmax(0,1fr);
+  align-items:baseline;
+  gap:16px;
+  padding:12px 2px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.citas-page.yc-v3 .yc-booking-summary-row dt,
+.citas-page.yc-v3 .yc-booking-summary-row dd {margin:0;min-width:0;line-height:1.45}
+.citas-page.yc-v3 .yc-booking-summary-row dt {font-size:12px;color:var(--yc-muted)}
+.citas-page.yc-v3 .yc-booking-summary-row dd {font-size:13px;color:var(--yc-ink);font-weight:650;overflow-wrap:anywhere}
+.citas-page.yc-v3 .yc-booking-summary-footer {
+  display:flex;align-items:center;gap:8px;
+  margin-top:15px;
+  padding:9px 0;
+  font-size:12px;
+  color:var(--yc-muted);
+}
+.citas-page.yc-v3 .yc-booking-summary-footer.is-complete {color:#86d5ad}
+.citas-page.yc-v3 .yc-booking-summary-footer > i {color:var(--yc-gold)}
+
+/* Mensajes del servidor y validaciones del turno: toast flotante. */
+.yc-toast-stack {
+  position:fixed;
+  z-index:4000;
+  top:18px;
+  right:22px;
+  width:min(390px,calc(100vw - 28px));
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  pointer-events:none;
+}
+.yc-toast-stack .yc-toast {
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  min-width:0;
+  padding:15px 14px;
+  background:#1c2024;
+  border:1px solid #444a50;
+  border-left:3px solid var(--y-gold,#d4af37);
+  border-radius:11px;
+  box-shadow:0 15px 35px rgba(0,0,0,.45);
+  pointer-events:auto;
+  color:#f0f2f4;
+  animation:yc-toast-in .24s ease-out both;
+}
+.yc-toast-stack .yc-toast-error {border-left-color:#ed8989}
+.yc-toast-stack .yc-toast-success {border-left-color:#7ed6ac}
+.yc-toast-stack .yc-toast-icon {flex-shrink:0;color:#ed8989;font-size:18px;line-height:1.3}
+.yc-toast-stack .yc-toast-success .yc-toast-icon {color:#7ed6ac}
+.yc-toast-stack .yc-toast-content {display:grid;gap:5px;flex:1;min-width:0}
+.yc-toast-stack .yc-toast-content strong {font-size:13px;line-height:1.3}
+.yc-toast-stack .yc-toast-content span {font-size:12px;color:#c5cbd1;line-height:1.5;overflow-wrap:anywhere}
+.yc-toast-stack .yc-toast-close {
+  display:grid;place-items:center;
+  flex-shrink:0;
+  width:27px;height:27px;
+  background:transparent;border:0;border-radius:7px;
+  color:#b5bdc4;cursor:pointer;
+}
+.yc-toast-stack .yc-toast-close:hover {background:rgba(255,255,255,.08);color:white}
+.yc-toast-stack .yc-toast-exit {animation:yc-toast-out .24s ease-in forwards}
+@keyframes yc-toast-in {from {opacity:0;transform:translate3d(15px,-7px,0)}to {opacity:1;transform:none}}
+@keyframes yc-toast-out {to {opacity:0;transform:translate3d(12px,-8px,0)}}
+
+/* Microinteracciones móviles: feedback útil, sin desplazamientos excesivos. */
+@media (max-width:767px) {
+  .citas-page.yc-v3 .yc-form-main,
+  .citas-page.yc-v3 .yc-form-schedule {padding:19px 16px}
+  .citas-page.yc-v3 .yc-date-triplet {
+    grid-template-columns:minmax(66px,.78fr) minmax(105px,1.38fr) minmax(78px,.9fr);
+    gap:8px;
+  }
+  .citas-page.yc-v3 .yc-date-trigger {display:none}
+  .citas-page.yc-v3 .yc-date-options {display:none!important}
+  body #main .citas-page.yc-v3 .yc-date-piece select {padding:10px 29px 10px 9px;background-position:right 9px center;font-size:12px}
+  .citas-page.yc-v3 .yc-booking-summary {margin-top:23px;padding-top:20px}
+  .citas-page.yc-v3 .yc-booking-summary-row {grid-template-columns:79px minmax(0,1fr);gap:10px;padding:10px 1px}
+  .yc-toast-stack {top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));left:14px;right:14px;width:auto}
+  .yc-toast-stack .yc-toast {padding:13px 12px}
+  .citas-page.yc-v3 .yc-mobile-item.is-active i {animation:yc-mobile-icon .35s cubic-bezier(.2,1.6,.4,1) both}
+  .citas-page.yc-v3 .yc-mobile-item:active {transform:scale(.95)}
+  .citas-page.yc-v3 .yc-mobile-item {transition:transform .18s,background .18s,color .18s}
+  .citas-page.yc-v3 .yc-panel:not([hidden]) {animation:yc-mobile-panel .28s ease-out both}
+  .citas-page.yc-v3.yc-mobile-sheet .yc-panel[data-yc-panel="crear"]:not([hidden]),
+  .citas-page.yc-v3.yc-mobile-sheet .yc-panel[data-yc-panel="editar"]:not([hidden]) {
+    animation:yc-mobile-sheet-enter .32s cubic-bezier(.2,.85,.2,1) both;
+  }
+  .citas-page.yc-v3.yc-mobile-sheet .yc-backdrop {animation:yc-backdrop-enter .25s ease-out both}
+  .citas-page.yc-v3 .yc-mobile-item:focus-visible,
+  .citas-page.yc-v3 .yampi-turno:focus-visible {outline:2px solid var(--yc-gold);outline-offset:2px}
+  .citas-page.yc-v3 .yampi-turno:not(:disabled):active {transform:scale(.96)}
+  .citas-page.yc-v3 .yampi-turno {transition:background .18s,border-color .18s,transform .15s}
+  .citas-page.yc-v3 .cliente-cita-card,
+  .citas-page.yc-v3 .cita-carousel-card {animation:yc-mobile-panel .26s ease both}
+}
+@keyframes yc-mobile-icon {0% {transform:scale(.85) translateY(3px)}65% {transform:scale(1.16) translateY(-2px)}100% {transform:scale(1) translateY(0)}}
+@keyframes yc-mobile-panel {from {opacity:.55;transform:translateY(9px)}to {opacity:1;transform:none}}
+@keyframes yc-mobile-sheet-enter {from {opacity:.8;transform:translateY(28px)}to {opacity:1;transform:translateY(0)}}
+@keyframes yc-backdrop-enter {from {opacity:0}to {opacity:1}}
+@media (prefers-reduced-motion:reduce) {
+  .citas-page.yc-v3 .yc-mobile-item,
+  .citas-page.yc-v3 .yc-mobile-item i,
+  .citas-page.yc-v3 .yc-panel,
+  .citas-page.yc-v3 .cliente-cita-card,
+  .citas-page.yc-v3 .cita-carousel-card,
+  .citas-page.yc-v3 .yampi-turno,
+  .yc-toast-stack .yc-toast,
+  .yc-toast-stack .yc-toast-exit {animation:none!important;transition:none!important;transform:none!important}
+}
+
+
+/* ===============================================================
+   CITAS | Correcciones de UX: 7 noviembre 2026.
+   Solo estilos del modulo, integrados en citas.css original.
+   =============================================================== */
+/* Mensajes TempData: ocultos en el primer pintado; se convierten en toast.
+   Los avisos informativos permanentes conservan su presentacion. */
+.citas-page > .yc-flash-message { display:none !important; }
+
+/* La fila de filtros de Agenda NO debe solaparse a causa del ancho minimo
+   de los tres selectores de fecha. */
+.citas-page.yc-v3 .yc-controls {
+  grid-template-columns:minmax(0,390px) minmax(0,1fr);
+  grid-template-areas:"date search" "all all";
+  gap:11px 16px;
+  align-items:end;
+}
+.citas-page.yc-v3 .yc-agenda-date {min-width:0;max-width:390px;}
+.citas-page.yc-v3 .yc-controls .yc-date-triplet {
+  display:grid;width:100%;max-width:100%;min-width:0;
+  grid-template-columns:minmax(0,.80fr) minmax(0,1.45fr) minmax(0,1.01fr);
+  gap:9px;
+}
+.citas-page.yc-v3 .yc-controls .yc-search {grid-area:search;width:100%;align-self:end;min-width:0;}
+.citas-page.yc-v3 .yc-controls .yc-all-dates {grid-area:all;padding:0;align-items:center;justify-self:start;}
+.citas-page.yc-v3 .yc-date-piece {min-width:0;}
+.citas-page.yc-v3 .yc-date-triplet {width:100%;grid-template-columns:minmax(0,.82fr) minmax(0,1.52fr) minmax(0,1fr);gap:10px;}
+.citas-page.yc-v3 .yc-date-piece .yc-date-trigger {
+  width:100%;max-width:100%;min-width:0;padding:10px 15px;
+}
+.citas-page.yc-v3 .yc-date-trigger i {margin-inline-start:12px;flex-shrink:0;}
+.citas-page.yc-v3 .yc-date-options {overscroll-behavior:contain;}
+
+/* Boton de Crear / Editar: separacion de los bordes y mismo ritmo del formulario. */
+.citas-page.yc-v3 .create-card .form-footer,
+.citas-page.yc-v3 .edit-card .form-footer {
+  width:100%;min-width:0;gap:12px;
+  padding:18px clamp(14px,2vw,28px) 10px;
+  margin:0;
+  justify-content:flex-end;
+}
+.citas-page.yc-v3 .form-footer .form-tip {display:none!important;}
+.citas-page.yc-v3 .form-footer .primary-btn {min-width:144px;margin:0;}
+
+/* Consulta de horarios: selectors y botones siempre en el mismo extremo. */
+.citas-page.yc-v3 .schedule-card .schedule-form {
+  display:block;max-width:none;width:100%;padding:18px 22px;
+}
+.citas-page.yc-v3 .schedule-card .schedule-date {width:100%;max-width:700px;}
+.citas-page.yc-v3 .yc-schedule-date-holder {display:flex;flex-wrap:wrap;align-items:center;gap:11px;margin:0;max-width:700px;}
+.citas-page.yc-v3 .yc-schedule-date-holder > .yc-date-triplet {flex:0 0 100%;max-width:700px;}
+.citas-page.yc-v3 .yc-schedule-date-holder > .yc-today-btn {flex:0 0 auto;}
+.citas-page.yc-v3 .yc-schedule-date-holder > .schedule-btn {
+  flex:0 0 auto;width:auto;min-width:175px;height:41px;min-height:41px;
+  margin:0;padding:9px 17px;align-self:center;
+}
+
+/* Barberos: nunca dividir nombres a mitad de letra, tampoco en tarjetas. */
+.citas-page.yc-v3 .barber-select-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+.citas-page.yc-v3 .barber-option,.citas-page.yc-v3 .barber-option-content,
+.citas-page.yc-v3 .barber-details {min-width:0;max-width:100%;}
+.citas-page.yc-v3 .barber-option-content {gap:10px;padding:10px 11px;}
+.citas-page.yc-v3 .barber-details {flex:1 1 0;overflow:hidden;}
+.citas-page.yc-v3 .barber-details strong {
+  display:block;max-width:100%;white-space:normal;
+  word-break:normal;overflow-wrap:normal;hyphens:none;
+  line-height:1.4;font-size:12px;
+}
+.citas-page.yc-v3 .barber-check {flex:0 0 auto;}
+
+/* Barras de desplazamiento coherentes en desplegables y gavetas.
+   No afecta otros modulos de Yampi. */
+html:has(.citas-page.yc-v3),
+.citas-page.yc-v3,
+.citas-page.yc-v3 .yc-date-options,
+.citas-page.yc-v3 .yc-panel,
+.yc-confirm-backdrop {
+  scrollbar-color:#5e5341 #15181b;
+  scrollbar-width:thin;
+}
+html:has(.citas-page.yc-v3)::-webkit-scrollbar,
+.citas-page.yc-v3 *::-webkit-scrollbar,
+.yc-confirm-backdrop::-webkit-scrollbar {width:8px;height:8px;}
+html:has(.citas-page.yc-v3)::-webkit-scrollbar-track,
+.citas-page.yc-v3 *::-webkit-scrollbar-track {background:#15181b;border-radius:8px;}
+html:has(.citas-page.yc-v3)::-webkit-scrollbar-thumb,
+.citas-page.yc-v3 *::-webkit-scrollbar-thumb {background:#5e5341;border-radius:8px;border:2px solid #15181b;}
+html:has(.citas-page.yc-v3)::-webkit-scrollbar-thumb:hover,
+.citas-page.yc-v3 *::-webkit-scrollbar-thumb:hover {background:#a38a45;}
+
+/* Confirmacion Yampi: modal propio, no alert/confirm del navegador. */
+body.yc-confirm-open {overflow:hidden;}
+.yc-confirm-backdrop[hidden] {display:none!important;}
+.yc-confirm-backdrop {
+  position:fixed;z-index:6000;inset:0;display:grid;place-items:center;
+  padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);
+  animation:yc-confirm-fade .18s ease-out;
+}
+.yc-confirm-dialog {
+  width:min(100%,440px);padding:25px;
+  background:#1a1e22;border:1px solid #484138;border-radius:16px;
+  box-shadow:0 24px 70px rgba(0,0,0,.55);color:#f4f1e9;
+  animation:yc-confirm-rise .22s cubic-bezier(.2,.85,.3,1);
+}
+.yc-confirm-symbol {display:grid;place-items:center;width:44px;height:44px;
+  color:#dfb643;background:rgba(223,182,67,.11);border-radius:12px;font-size:21px;margin-bottom:16px;}
+.yc-confirm-dialog h3 {font-size:19px;font-weight:750;margin:0 0 9px;line-height:1.25;color:#f4f1e9;}
+.yc-confirm-dialog p {font-size:13px;line-height:1.55;color:#b8c0ca;margin:0 0 24px;}
+.yc-confirm-actions {display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;}
+.yc-confirm-actions button {min-height:42px;padding:10px 18px;border-radius:9px;
+  border:1px solid #474d55;cursor:pointer;font:inherit;font-size:13px;transition:transform .16s,border-color .16s,background .16s;}
+.yc-confirm-no {background:transparent;color:#e3e6eb;}
+.yc-confirm-no:hover {border-color:#dfb643;}
+.yc-confirm-yes {background:#d9b53f;color:#171717;font-weight:750;border-color:#d9b53f!important;}
+.yc-confirm-yes:hover {background:#eed064;transform:translateY(-1px);}
+.yc-confirm-actions button:focus-visible {outline:2px solid #dfb643;outline-offset:3px;}
+@keyframes yc-confirm-fade {from{opacity:0}to{opacity:1}}
+@keyframes yc-confirm-rise {from{opacity:.5;transform:translateY(15px) scale(.985)}to{opacity:1;transform:none}}
+
+/* Mobile: tarjetas legibles, animaciones cortas sin mover el layout. */
+@media (max-width:1090px) and (min-width:768px) {
+  .citas-page.yc-v3 .yc-controls {grid-template-columns:1fr;grid-template-areas:"date" "search" "all";}
+  .citas-page.yc-v3 .yc-controls .yc-agenda-date {width:min(390px,100%);}
+  .citas-page.yc-v3 .barber-select-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:767px) {
+  .citas-page.yc-v3 .yc-controls {grid-template-columns:minmax(0,1fr);grid-template-areas:"date" "search" "all";gap:9px;}
+  .citas-page.yc-v3 .yc-controls .yc-date-triplet {grid-template-columns:minmax(0,.82fr) minmax(0,1.4fr) minmax(0,1fr);gap:7px;}
+  .citas-page.yc-v3 .yc-form-columns {gap:11px;}
+  .citas-page.yc-v3 .yc-form-main,.citas-page.yc-v3 .yc-form-schedule {padding:16px 14px;}
+  .citas-page.yc-v3 .barber-select-grid {grid-template-columns:1fr!important;gap:9px;}
+  .citas-page.yc-v3 .barber-option-content {padding:12px;gap:12px;}
+  .citas-page.yc-v3 .barber-details strong {font-size:13px;}
+  .citas-page.yc-v3 .form-footer {padding:15px 14px calc(15px + env(safe-area-inset-bottom,0px));}
+  .citas-page.yc-v3 .form-footer .primary-btn {min-height:46px;}
+  .citas-page.yc-v3 .yc-schedule-date-holder > .schedule-btn {min-width:0;flex:1 1 170px;}
+  .citas-page.yc-v3 .yc-mobile-item {transition:background .2s ease,color .2s ease,transform .2s ease;}
+  .citas-page.yc-v3 .yc-mobile-item:active {transform:scale(.93);}
+  .citas-page.yc-v3 .yampi-turno {transition:background .19s ease,border-color .19s ease,transform .19s ease;}
+  .citas-page.yc-v3 .yampi-turno:active:not(:disabled) {transform:scale(.95);}
+  .citas-page.yc-v3 .cliente-cita-card,.citas-page.yc-v3 .cita-carousel-card {transition:border-color .22s ease,background .22s ease,transform .22s ease;}
+  .citas-page.yc-v3 .cliente-cita-card:active,.citas-page.yc-v3 .cita-carousel-card:active {transform:scale(.992);}
+}
+@media (prefers-reduced-motion:reduce) {
+  .yc-confirm-backdrop,.yc-confirm-dialog,.yc-confirm-actions button,
+  .citas-page.yc-v3 .yc-mobile-item,
+  .citas-page.yc-v3 .yampi-turno,
+  .citas-page.yc-v3 .cliente-cita-card,
+  .citas-page.yc-v3 .cita-carousel-card {animation:none!important;transition:none!important;transform:none!important;}
+}
+
+/* Desplegable Yampi también en móvil: evita el menú gris del navegador. */
+@media (max-width:767px) {
+  body #main .citas-page.yc-v3 .yc-date-piece select,
+  .citas-page.yc-v3 .yc-date-piece select {
+    position:absolute!important;width:1px!important;height:1px!important;
+    min-height:0!important;opacity:0!important;pointer-events:none!important;
+    padding:0!important;margin:0!important;border:0!important;
+  }
+  .citas-page.yc-v3 .yc-date-trigger {display:flex!important;min-height:43px;padding:10px 11px;font-size:12px;}
+  .citas-page.yc-v3 .yc-date-options {display:block;max-height:min(240px,42vh);z-index:1300;display:block!important;}
+  .citas-page.yc-v3 .yc-date-options[hidden] {display:none!important;}
+}
+
+/* ================================================================
+   CITAS - 7 ajustes de distribución (mismos archivos originales)
+   ================================================================ */
+
+/* 1. Día y año siempre legibles en móviles; el mes conserva su ancho. */
+.citas-page.yc-v3 .yc-date-trigger .yc-date-trigger-value {
+  display:block;min-width:0;flex:1 1 auto;
+  color:var(--yc-ink);font-weight:650;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;line-height:1.35;
+}
+.citas-page.yc-v3 .yc-date-trigger[data-yc-field="dia"] .yc-date-trigger-value,
+.citas-page.yc-v3 .yc-date-trigger[data-yc-field="anio"] .yc-date-trigger-value {
+  overflow:visible;text-overflow:clip;font-variant-numeric:tabular-nums;
+}
+.citas-page.yc-v3 .yc-date-trigger i {margin-left:auto;margin-inline-start:0;flex:0 0 12px;}
+
+/* 2. Acciones móviles: botones equilibrados, texto legible y objetivos táctiles. */
+.citas-page.yc-v3 .agenda-mobile .cita-card-footer .action-buttons {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+  align-items:stretch;justify-content:stretch;width:100%;
+}
+.citas-page.yc-v3 .agenda-mobile .cita-card-footer .action-buttons > * {
+  display:block;width:100%;min-width:0;margin:0;
+}
+.citas-page.yc-v3 .agenda-mobile .cita-card-footer .table-action {
+  display:flex;justify-content:center;align-items:center;gap:8px;
+  width:100%;height:43px;min-width:0;min-height:43px;
+  padding:9px 7px;border:1px solid var(--yc-border);border-radius:9px;
+  background:var(--yc-surface);color:var(--yc-ink);
+  font-size:12px;font-weight:600;transition:border-color .18s,background .18s,transform .18s;
+}
+.citas-page.yc-v3 .agenda-mobile .cita-card-footer .table-action i {font-size:14px;color:var(--yc-gold);}
+.citas-page.yc-v3 .agenda-mobile .cita-card-footer .table-action .yc-action-label {
+  font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.citas-page.yc-v3 .agenda-mobile .cita-card-footer .table-action:hover,
+.citas-page.yc-v3 .agenda-mobile .cita-card-footer .table-action:focus-visible {
+  border-color:var(--yc-gold);background:rgba(212,175,55,.09);
+}
+.citas-page.yc-v3 .agenda-mobile .cita-card-footer .action-cancel:hover {border-color:#ba6565;color:#efb1b1;}
+
+/* 4. Agenda: fecha, buscador y 'Todas las fechas' sobre una sola línea en PC. */
+@media(min-width:1100px) {
+  .citas-page.yc-v3 .yc-controls {
+    grid-template-columns:minmax(285px,390px) minmax(190px,1fr) max-content;
+    grid-template-areas:'date search all';gap:14px;align-items:end;
+  }
+  .citas-page.yc-v3 .yc-controls .yc-all-dates {
+    grid-area:all;justify-self:end;margin:0;min-height:43px;
+    padding:0 2px;align-items:center;white-space:nowrap;
+  }
+}
+@media(min-width:768px) and (max-width:1099px) {
+  .citas-page.yc-v3 .yc-controls {
+    grid-template-columns:minmax(0,1fr) max-content;
+    grid-template-areas:'date date' 'search all';gap:10px;
+  }
+  .citas-page.yc-v3 .yc-controls .yc-all-dates {padding:0 2px;min-height:43px;justify-self:end;}
+}
+
+/* 5. Crear/Editar: ambas columnas se extienden y el botón pertenece al panel derecho. */
+.citas-page.yc-v3 .yc-form-columns {align-items:stretch;gap:16px;}
+.citas-page.yc-v3 .yc-form-schedule {
+  display:flex;flex-direction:column;min-height:100%;
+}
+.citas-page.yc-v3 .yc-form-schedule .yc-datetime {flex:0 0 auto;}
+.citas-page.yc-v3 .yc-form-schedule .form-footer {
+  display:flex;justify-content:flex-end;align-items:center;
+  margin-top:auto;padding:18px 0 0;gap:10px;
+  border-top:1px solid var(--yc-border);width:100%;
+}
+.citas-page.yc-v3 .yc-form-schedule .form-footer .primary-btn {
+  width:auto;min-width:165px;min-height:44px;margin:0;
+}
+
+/* 6. Hoy y Consultar horarios agrupados y alineados al extremo derecho. */
+.citas-page.yc-v3 .yc-schedule-date-holder {
+  display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:none;gap:12px;
+}
+.citas-page.yc-v3 .yc-schedule-date-holder > .yc-date-triplet {
+  flex:none;width:min(100%,700px);max-width:700px;
+}
+.citas-page.yc-v3 .yc-schedule-actions {
+  display:flex;align-items:center;justify-content:flex-end;
+  gap:10px;width:100%;margin-top:2px;
+}
+.citas-page.yc-v3 .yc-schedule-actions > .schedule-btn {
+  width:auto;min-width:180px;max-width:none;margin:0;flex:none;
+}
+.citas-page.yc-v3 .yc-schedule-actions > .yc-today-btn {flex:none;}
+
+/* 7. Finalizada = mismo formato compacto de etiqueta que Cancelada. */
+.citas-page.yc-v3 .history-main > .status.status-finalizada {
+  display:inline-flex!important;align-items:center;justify-content:center;
+  gap:6px;width:max-content!important;min-width:0;max-width:100%;
+  padding:6px 9px!important;min-height:0!important;height:auto!important;
+  margin:0;border:0;border-radius:7px;
+  background:rgba(212,175,55,.10);color:var(--yc-gold-soft);
+  font-size:10px!important;font-weight:700;line-height:1.2;
+  white-space:nowrap;box-shadow:none;
+}
+.citas-page.yc-v3 .history-main > .status.status-finalizada > span {
+  display:block;width:5px;height:5px;flex:0 0 5px;
+  background:var(--yc-gold);border-radius:50%;
+}
+
+/* 1 y 3. Teléfono: fecha legible y gaveta pegada al borde inferior del viewport. */
+@media(max-width:767px) {
+  .citas-page.yc-v3 .yc-date-triplet,
+  .citas-page.yc-v3 .yc-controls .yc-date-triplet {
+    grid-template-columns:minmax(0,72px) minmax(0,1fr) minmax(0,84px)!important;
+    gap:7px!important;width:100%;
+  }
+  .citas-page.yc-v3 .yc-date-trigger {
+    display:flex!important;justify-content:space-between;
+    width:100%;min-width:0;gap:5px;padding:9px 8px!important;
+    font-size:12px;min-height:43px;
+  }
+  .citas-page.yc-v3 .yc-date-trigger i {font-size:11px;flex-basis:11px;}
+  .citas-page.yc-v3 .yc-date-trigger[data-yc-field="anio"] .yc-date-trigger-value {
+    font-size:12px;letter-spacing:0;
+  }
+  .citas-page.yc-v3.yc-mobile-sheet .yc-panel[data-yc-panel="crear"]:not([hidden]),
+  .citas-page.yc-v3.yc-mobile-sheet .yc-panel[data-yc-panel="editar"]:not([hidden]) {
+    position:fixed!important;top:clamp(36px,7dvh,70px)!important;
+    left:0!important;right:0!important;bottom:0!important;
+    height:auto!important;max-height:none!important;min-height:0!important;
+    overflow-y:auto!important;overscroll-behavior:contain;
+    padding:13px 12px max(16px,env(safe-area-inset-bottom,0px))!important;
+    border-radius:16px 16px 0 0!important;
+  }
+  .citas-page.yc-v3.yc-mobile-sheet .yc-form-schedule .form-footer {
+    position:sticky;bottom:calc(-1 * max(16px,env(safe-area-inset-bottom,0px)));
+    z-index:5;background:var(--yc-card);
+    margin:16px -14px -14px;padding:12px 14px max(14px,env(safe-area-inset-bottom,0px));
+    border-top:1px solid var(--yc-border);border-radius:0;
+  }
+  .citas-page.yc-v3.yc-mobile-sheet .yc-form-schedule .form-footer .primary-btn {
+    min-width:0;width:100%;min-height:46px;
+  }
+  .citas-page.yc-v3 .yc-schedule-actions {justify-content:flex-end;flex-wrap:wrap;}
+  .citas-page.yc-v3 .yc-schedule-actions > .schedule-btn {min-width:0;}
+}
+@media(max-width:340px) {
+  .citas-page.yc-v3 .yc-date-triplet,
+  .citas-page.yc-v3 .yc-controls .yc-date-triplet {
+    grid-template-columns:minmax(0,64px) minmax(0,1fr) minmax(0,78px)!important;
+    gap:5px!important;
+  }
+  .citas-page.yc-v3 .yc-date-trigger {padding:8px 6px!important;font-size:11px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .citas-page.yc-v3 .agenda-mobile .cita-card-footer .table-action {transition:none!important;}
+}
+
+
+/* ============================================================
+   YAMPI / CITAS - Estructura de gaveta y alineación definitiva.
+   Se modifica el CSS original; ningún recurso adicional.
+   ============================================================ */
+
+/* Agenda: sin rayas de separación. Todas las fechas es un botón real
+   en aspecto, pero conserva la casilla interna para el filtrado. */
+.citas-page.yc-v3 .yc-controls {
+  border-bottom:0!important;
+  padding-bottom:4px!important;
+  margin-bottom:16px!important;
+}
+.citas-page.yc-v3 .yc-summary {
+  border-bottom:0!important;
+  padding-bottom:0!important;
+  margin-bottom:14px!important;
+}
+.citas-page.yc-v3 .yc-all-dates {
+  position:relative;display:inline-flex!important;align-items:center;justify-content:center;
+  width:max-content;max-width:100%;min-height:43px!important;
+  padding:9px 15px!important;margin:0!important;gap:9px;
+  border:1px solid var(--yc-gold)!important;border-radius:9px;
+  background:rgba(212,175,55,.09);color:var(--yc-gold-soft);
+  font-weight:750;font-size:12px;line-height:1.2;cursor:pointer;
+  transition:background .16s ease,border-color .16s ease;
+}
+.citas-page.yc-v3 .yc-all-dates:hover,
+.citas-page.yc-v3 .yc-all-dates:has(input:checked) {
+  background:rgba(212,175,55,.19);
+}
+.citas-page.yc-v3 .yc-all-dates:focus-within {
+  outline:2px solid var(--yc-gold);outline-offset:2px;
+}
+.citas-page.yc-v3 .yc-all-dates > i {
+  color:var(--yc-gold);font-size:14px;flex:none;
+}
+.citas-page.yc-v3 .yc-all-dates > input {
+  position:absolute;inset:auto;width:1px;height:1px;opacity:0;
+  margin:0;pointer-events:none;
+}
+.citas-page.yc-v3 .yc-controls .yc-all-dates {justify-self:end!important;align-self:end;}
+
+/* Formulario a dos columnas y acción de guardar con aire uniforme.
+   No agregar bordes horizontales entre campos ni sobre el pie. */
+.citas-page.yc-v3 .yc-form-main>.form-section+.form-section {border-top:0!important;}
+.citas-page.yc-v3 .yc-form-schedule .time-selector-box {border-top:0!important;padding-top:9px!important;}
+.citas-page.yc-v3 .yc-form-schedule .form-footer {
+  border-top:0!important;
+  padding:20px 0 4px!important;
+  margin-top:auto!important;
+  justify-content:center!important;
+  align-items:center!important;
+}
+.citas-page.yc-v3 .yc-form-schedule .form-footer > div:has(.btn-cerrar-editar) {
+  width:100%;display:flex!important;justify-content:center!important;
+  align-items:center!important;flex-wrap:nowrap!important;gap:12px!important;
+}
+.citas-page.yc-v3 .yc-form-schedule .form-footer button {
+  min-height:44px;flex:0 1 auto;white-space:normal;text-align:center;
+}
+
+/* La vista de Horarios utiliza todo el ancho. Día/mes/año a la izquierda;
+   Hoy y Consultar juntos en una única fila a la derecha. */
+.citas-page.yc-v3 .schedule-card .schedule-form {
+  display:block!important;max-width:none!important;width:100%!important;
+}
+.citas-page.yc-v3 .schedule-card .schedule-date {
+  width:100%!important;max-width:none!important;margin:0!important;
+}
+.citas-page.yc-v3 .yc-schedule-date-holder {
+  width:100%!important;max-width:none!important;margin:0!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+  align-items:end!important;gap:12px 18px!important;
+}
+.citas-page.yc-v3 .yc-schedule-date-holder > .yc-date-triplet {
+  width:100%!important;max-width:700px!important;grid-column:1;
+  min-width:0!important;
+}
+.citas-page.yc-v3 .yc-schedule-actions {
+  width:max-content!important;max-width:100%!important;
+  display:flex!important;align-items:center!important;
+  justify-content:flex-end!important;flex-wrap:nowrap!important;
+  gap:10px!important;margin:0!important;justify-self:end!important;
+  grid-column:2;
+}
+.citas-page.yc-v3 .yc-schedule-actions > .yc-today-btn {flex:0 0 auto!important;}
+.citas-page.yc-v3 .yc-schedule-actions > .schedule-btn {
+  flex:0 0 auto!important;min-width:170px;max-width:none!important;
+  width:auto!important;white-space:nowrap;
+}
+.citas-page.yc-v3 .yc-sheet-actions {display:none;}
+.citas-page.yc-v3 .yc-sheet-scroll {display:block;min-width:0;}
+
+@media (max-width:1199px) {
+  .citas-page.yc-v3 .yc-schedule-date-holder {
+    grid-template-columns:minmax(0,1fr);gap:12px!important;
+  }
+  .citas-page.yc-v3 .yc-schedule-actions {grid-column:1;justify-self:end!important;}
+}
+@media (max-width:767px) {
+  /* El panel nunca es el área desplazable: únicamente su cuerpo interior.
+     Así el encabezado y los botones no se cortan ni se mueven. */
+  .citas-page.yc-v3.yc-mobile-sheet .yc-panel[data-yc-panel="crear"]:not([hidden]),
+  .citas-page.yc-v3.yc-mobile-sheet .yc-panel[data-yc-panel="editar"]:not([hidden]) {
+    display:flex!important;flex-direction:column!important;
+    position:fixed!important;top:max(55px,env(safe-area-inset-top,0px))!important;
+    left:0!important;right:0!important;bottom:0!important;
+    width:100%!important;height:auto!important;max-height:none!important;
+    min-height:0!important;overflow:hidden!important;
+    padding:0!important;margin:0!important;
+    border-radius:17px 17px 0 0!important;
+    background:var(--yc-bg)!important;
+  }
+  .citas-page.yc-v3.yc-mobile-sheet .yc-panel[data-yc-panel="crear"] > .yc-panel-head,
+  .citas-page.yc-v3.yc-mobile-sheet .yc-panel[data-yc-panel="editar"] > .yc-panel-head {
+    flex:0 0 auto!important;position:relative!important;top:auto!important;
+    min-height:68px!important;padding:12px 15px!important;margin:0!important;
+    background:var(--yc-bg)!important;
+    border-bottom:1px solid var(--yc-border)!important;z-index:3!important;
+  }
+  .citas-page.yc-v3.yc-mobile-sheet .yc-panel-head h2 {font-size:19px!important;margin:0 0 3px!important;}
+  .citas-page.yc-v3.yc-mobile-sheet .yc-panel-head p {font-size:11px!important;}
+  .citas-page.yc-v3.yc-mobile-sheet .yc-sheet-scroll {
+    display:block;flex:1 1 auto;min-height:0!important;max-height:none;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:14px 12px 20px!important;margin:0!important;
+  }
+  .citas-page.yc-v3.yc-mobile-sheet .yc-sheet-scroll .edit-drawer-container,
+  .citas-page.yc-v3.yc-mobile-sheet .yc-sheet-scroll .create-card {margin:0!important;}
+  .citas-page.yc-v3.yc-mobile-sheet .yc-sheet-actions {
+    display:flex!important;align-items:center;justify-content:center;
+    position:relative!important;z-index:4;flex:0 0 auto!important;
+    padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))!important;
+    margin:0!important;width:100%!important;
+    border-top:1px solid var(--yc-border)!important;
+    background:var(--yc-card)!important;
+    box-shadow:0 -6px 20px rgba(0,0,0,.24);
+  }
+  .citas-page.yc-v3.yc-mobile-sheet .yc-sheet-actions .form-footer {
+    position:static!important;bottom:auto!important;inset:auto!important;
+    display:flex!important;justify-content:center!important;align-items:center!important;
+    gap:10px!important;flex-wrap:nowrap!important;
+    width:100%!important;max-width:520px!important;
+    padding:0!important;margin:0!important;
+    border:0!important;background:transparent!important;
+  }
+  .citas-page.yc-v3.yc-mobile-sheet .yc-sheet-actions .form-footer .primary-btn {
+    display:flex!important;flex:1 1 0!important;min-width:0!important;
+    width:100%!important;min-height:46px!important;
+    margin:0!important;padding:10px 14px!important;
+    border-radius:9px!important;
+  }
+  .citas-page.yc-v3.yc-mobile-sheet .yc-sheet-actions .form-footer > div:has(.btn-cerrar-editar) {
+    display:flex!important;flex:1 1 100%!important;align-items:center!important;
+    justify-content:center!important;gap:10px!important;
+    width:100%!important;min-width:0!important;flex-wrap:nowrap!important;
+  }
+  .citas-page.yc-v3.yc-mobile-sheet .yc-sheet-actions .form-footer > div:has(.btn-cerrar-editar) > button {
+    flex:1 1 0!important;width:50%!important;min-width:0!important;
+    max-width:none!important;min-height:46px!important;
+    margin:0!important;padding:10px 8px!important;
+  }
+  .citas-page.yc-v3.yc-mobile-sheet .yc-form-schedule .form-footer {display:none!important;}
+  .citas-page.yc-v3 .yc-all-dates {justify-self:start!important;}
+  .citas-page.yc-v3 .yc-schedule-date-holder {grid-template-columns:minmax(0,1fr)!important;}
+  .citas-page.yc-v3 .yc-schedule-actions {grid-column:1!important;justify-self:end!important;}
+  .citas-page.yc-v3 .yc-schedule-actions > .schedule-btn {min-width:0!important;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .citas-page.yc-v3 .yc-all-dates {transition:none!important;}
+}
+
+/* Fila real de Horarios: el mensaje de validación no desplaza los botones. */
+@media (min-width:1000px) {
+  .citas-page.yc-v3 .yc-schedule-date-holder > .yc-date-triplet {
+    grid-column:1!important;grid-row:1!important;
+  }
+  .citas-page.yc-v3 .yc-schedule-date-holder > .yc-date-message {
+    grid-column:1 / -1!important;grid-row:2!important;
+  }
+  .citas-page.yc-v3 .yc-schedule-actions {
+    grid-column:2!important;grid-row:1!important;align-self:end!important;
+  }
+}
+@media (max-width:999px) {
+  .citas-page.yc-v3 .yc-schedule-date-holder > .yc-date-triplet {
+    grid-column:1!important;grid-row:1!important;
+  }
+  .citas-page.yc-v3 .yc-schedule-actions {
+    grid-column:1!important;grid-row:2!important;
+  }
+  .citas-page.yc-v3 .yc-schedule-date-holder > .yc-date-message {
+    grid-column:1!important;grid-row:3!important;
+  }
+}
+@media (max-width:767px) {
+  .citas-page.yc-v3.yc-mobile-sheet .yc-sheet-actions .form-footer .primary-btn {
+    background:var(--yc-gold)!important;color:#16130e!important;
+    border:1px solid var(--yc-gold)!important;
+    font-weight:750!important;
+  }
+  .citas-page.yc-v3.yc-mobile-sheet .yc-sheet-actions .form-footer .btn-cerrar-editar {
+    background:var(--yc-surface)!important;color:var(--yc-ink)!important;
+    border:1px solid var(--yc-border)!important;
+  }
+}
+
+/* ==================================================================
+   CITAS | HEADER, AVISOS Y PIE DE PAGINA
+   Mantiene los avisos por encima de la barra fija, sin cubrirla.
+   ================================================================== */
+.yc-toast-stack {
+  top: 90px;
+  z-index: 5500;
+}
+@media (max-width: 767px) {
+  .yc-toast-stack {
+    top: auto;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+  .citas-page.yc-v3 .yc-mobile-nav {
+    transition: transform .24s ease, opacity .24s ease, visibility .24s ease;
+  }
+  /* Mostrar el footer completo al llegar al final de la pagina. */
+  .citas-page.yc-v3 .yc-mobile-nav.yc-footer-visible {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(calc(100% + 12px));
+  }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .citas-page.yc-v3 .yc-mobile-nav { transition: none; }
+}
