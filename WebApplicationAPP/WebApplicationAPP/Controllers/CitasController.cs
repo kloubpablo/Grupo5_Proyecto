@@ -74,6 +74,13 @@ namespace WebApplicationAPP.Controllers
         private bool PuedeCancelar(Usuario u) => EsAdmin(u) ||
             ((EsCliente(u) || EsBarbero(u)) && Permiso(u, "Citas/Cancelar"));
 
+        // La identidad del cliente, no la del barbero, determina si ya esta ocupado
+        // ese mismo turno. Solo las citas activas bloquean al cliente.
+        private bool ClienteYaReservo(int idCliente, DateOnly fecha, TimeOnly hora, int? excluirCita = null) =>
+            _context.Citas.Any(c => c.IdCliente == idCliente &&
+                c.Fecha == fecha && c.Hora == hora && c.Estado == "Activa" &&
+                (!excluirCita.HasValue || c.IdCita != excluirCita.Value));
+
         // UNICA PAGINA: administrador todas; cliente solo las suyas.
         [HttpGet]
         public IActionResult Index(int? editarId, DateOnly? fechaHorarios)
@@ -160,7 +167,8 @@ namespace WebApplicationAPP.Controllers
             {
                 ViewBag.FechaHorarios = fechaHorarios.Value;
                 ViewBag.Disponibilidades = ObtenerDisponibilidad(
-                    fechaHorarios.Value, barbero ? usuario.IdUsuario : null);
+                    fechaHorarios.Value, barbero ? usuario.IdUsuario : null,
+                    EsCliente(usuario) ? clienteId : null);
             }
             return View(citas);
         }
@@ -228,9 +236,19 @@ namespace WebApplicationAPP.Controllers
                         _context.SaveChanges();
                     }
                 }
+                int idClienteReserva = (admin || barberoAutorizado)
+                    ? idCliente!.Value : cliente!.IdCliente;
+                // No permitir dos citas activas del MISMO cliente en un turno,
+                // aunque correspondan a distintos barberos.
+                if (ClienteYaReservo(idClienteReserva, fecha, hora))
+                {
+                    TempData["ErrorCita"] =
+                        "Este cliente ya tiene una cita activa a esa hora con otro barbero.";
+                    return RedirectToAction(nameof(Index));
+                }
                 _context.Citas.Add(new Cita
                 {
-                    IdCliente = (admin || barberoAutorizado) ? idCliente!.Value : cliente!.IdCliente,
+                    IdCliente = idClienteReserva,
                     IdBarbero = barbero.IdUsuario,
                     Fecha = fecha,
                     Hora = hora,
@@ -244,6 +262,11 @@ namespace WebApplicationAPP.Controllers
             catch (DbUpdateException)
             {
                 TempData["ErrorCita"] = "El turno se reservo simultaneamente o los datos ya cambiaron.";
+            }
+            catch (System.Data.Common.DbException)
+            {
+                // Una transaccion Serializable puede ser abortada por concurrencia.
+                TempData["ErrorCita"] = "Otra reserva se registro al mismo tiempo. Consulta de nuevo los horarios.";
             }
             return RedirectToAction(nameof(Index));
         }
@@ -296,6 +319,12 @@ namespace WebApplicationAPP.Controllers
                     TempData["ErrorCita"] = "El horario seleccionado esta ocupado.";
                     return RedirectToAction(nameof(Index), new { editarId = cita.IdCita });
                 }
+                if (ClienteYaReservo(original.IdCliente, cita.Fecha, cita.Hora, original.IdCita))
+                {
+                    TempData["ErrorCita"] =
+                        "Este cliente ya tiene otra cita activa en ese turno.";
+                    return RedirectToAction(nameof(Index), new { editarId = cita.IdCita });
+                }
                 // Propietario, estado y cliente no se reciben del formulario.
                 original.Fecha = cita.Fecha;
                 original.Hora = cita.Hora;
@@ -308,6 +337,10 @@ namespace WebApplicationAPP.Controllers
             catch (DbUpdateException)
             {
                 TempData["ErrorCita"] = "El turno ya no esta disponible.";
+            }
+            catch (System.Data.Common.DbException)
+            {
+                TempData["ErrorCita"] = "Los horarios cambiaron mientras se editaba la cita. Intenta nuevamente.";
             }
             return RedirectToAction(nameof(Index));
         }
@@ -402,7 +435,7 @@ namespace WebApplicationAPP.Controllers
 
         // Horarios por id de barbero; nunca por nombre como identidad.
         [HttpGet]
-        public IActionResult HorariosOcupados(int idBarbero, DateOnly fecha, int? excluirId = null)
+        public IActionResult HorariosOcupados(int idBarbero, DateOnly fecha, int? excluirId = null, int? idCliente = null)
         {
             var u = UsuarioActual();
             if (u == null || (!PuedeCrear(u) && !PuedeEditar(u))) return SinAcceso(u);
@@ -421,17 +454,47 @@ namespace WebApplicationAPP.Controllers
                         : c.IdCliente == ClienteActualId(u))));
                 if (!permitido) excluirId = null;
             }
-            var horas = _context.Citas.AsNoTracking()
+            // El cliente siempre se deduce de la sesion. Los administrativos
+            // pueden consultar los turnos de un cliente que hayan seleccionado.
+            if (EsCliente(u) && idCliente.HasValue) return StatusCode(403);
+            int? clienteConsulta = EsCliente(u) ? ClienteActualId(u) : idCliente;
+            // En Editar el cliente no se cambia: obtenerlo del registro real
+            // cuando el administrador/barbero no lo envia en la consulta.
+            if (!EsCliente(u) && !clienteConsulta.HasValue && excluirId.HasValue)
+                clienteConsulta = _context.Citas.AsNoTracking()
+                    .Where(c => c.IdCita == excluirId.Value)
+                    .Select(c => (int?)c.IdCliente).FirstOrDefault();
+            if (clienteConsulta.HasValue && !EsCliente(u) &&
+                !_context.Clientes.Any(c => c.IdCliente == clienteConsulta.Value))
+                return BadRequest(new { error = "Cliente no encontrado." });
+
+            var horasBarbero = _context.Citas.AsNoTracking()
                 .Where(c => c.Fecha == fecha &&
                     (c.Estado == "Activa" || c.Estado == "Bloqueada") &&
                     (c.IdBarbero == barber.IdUsuario ||
                         (c.IdBarbero == null && c.Barbero == barber.Nombre)) &&
                     (!excluirId.HasValue || c.IdCita != excluirId.Value))
                 .Select(c => c.Hora).ToList();
-            return Json(new { horasOcupadas = horas.Select(h => h.ToString("HH:mm")).ToList() });
+
+            var horasCliente = clienteConsulta.HasValue
+                ? _context.Citas.AsNoTracking()
+                    .Where(c => c.IdCliente == clienteConsulta.Value && c.Fecha == fecha &&
+                        c.Estado == "Activa" &&
+                        (!excluirId.HasValue || c.IdCita != excluirId.Value))
+                    .Select(c => c.Hora).ToList()
+                : new List<TimeOnly>();
+            var ocupadas = horasBarbero.Concat(horasCliente).Distinct()
+                .OrderBy(h => h).Select(h => h.ToString("HH:mm")).ToList();
+            return Json(new
+            {
+                horasOcupadas = ocupadas,
+                horasOcupadasCliente = horasCliente.Distinct()
+                    .Select(h => h.ToString("HH:mm")).ToList()
+            });
         }
 
-        private List<DisponibilidadDiaVM> ObtenerDisponibilidad(DateOnly fecha, int? soloBarberoId = null)
+        private List<DisponibilidadDiaVM> ObtenerDisponibilidad(
+            DateOnly fecha, int? soloBarberoId = null, int? clienteConsulta = null)
         {
             var barberosQuery = _context.Usuarios.AsNoTracking()
                 .Where(b => b.Estado && !b.ContraTemp && b.IdRolNavigation.Estado &&
@@ -443,6 +506,14 @@ namespace WebApplicationAPP.Controllers
             var ocupadas = _context.Citas.AsNoTracking()
                 .Where(c => c.Fecha == fecha && (c.Estado == "Activa" || c.Estado == "Bloqueada"))
                 .Select(c => new { c.IdBarbero, c.Barbero, c.Hora }).ToList();
+            // En la cuenta Cliente el horario propio queda bloqueado
+            // visualmente para TODOS los barberos, no solo para el original.
+            var ocupadasCliente = clienteConsulta.HasValue
+                ? _context.Citas.AsNoTracking()
+                    .Where(c => c.Fecha == fecha && c.IdCliente == clienteConsulta.Value &&
+                        c.Estado == "Activa")
+                    .Select(c => c.Hora).ToList().ToHashSet()
+                : new HashSet<TimeOnly>();
 
             return barberos.Select(b => new DisponibilidadDiaVM
             {
@@ -451,6 +522,7 @@ namespace WebApplicationAPP.Controllers
                 HorasDisponibles = Enumerable.Range(0, 28)
                     .Select(i => new TimeOnly(7, 0).AddMinutes(i * 30))
                     .Where(h => AgendaBarberoService.EsHorarioValido(fecha, h) &&
+                        !ocupadasCliente.Contains(h) &&
                         !ocupadas.Any(c => c.Hora == h &&
                             (c.IdBarbero == b.IdUsuario ||
                              (c.IdBarbero == null && c.Barbero == b.Nombre))))

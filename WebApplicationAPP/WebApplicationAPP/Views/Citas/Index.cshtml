@@ -1,4 +1,4 @@
-﻿@model List<WebApplicationAPP.Models.Cita>
+@model List<WebApplicationAPP.Models.Cita>
 
 @{
 
@@ -109,7 +109,7 @@
 
     {
 
-        <div class="alert-custom alert-success-custom yc-flash-message">
+        <div class="alert-custom alert-success-custom">
 
             <div class="alert-icon">
 
@@ -133,7 +133,7 @@
 
     {
 
-        <div class="alert-custom alert-error-custom yc-flash-message">
+        <div class="alert-custom alert-error-custom">
 
             <div class="alert-icon">
 
@@ -627,7 +627,7 @@
         <div class="yampi-turnos-superior">
             <div class="yampi-turnos-titulo">
                 <strong>Elige un horario</strong>
-                <small>Turnos de 30 minutos de 07:00 a 20:30</small>
+                <small>Turnos de 30 minutos Â· 07:00 a 20:30</small>
             </div>
             <button type="button" class="yampi-proximo-turno">
                 <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
@@ -864,7 +864,20 @@
                                             <div class="disponibilidad-horas">
                                                 @foreach (var libre in disp.HorasDisponibles)
                                                 {
-                                                    <span class="hora-libre"><i class="bi bi-check-circle"></i> @libre</span>
+                                                    @if (puedeCrear)
+                                                    {
+                                                        <button type="button" class="hora-libre yc-hora-reservar"
+                                                                data-cita-barbero="@disp.IdBarbero"
+                                                                data-cita-fecha="@(fechaConsultada.ToString("yyyy-MM-dd"))"
+                                                                data-cita-hora="@libre"
+                                                                aria-label="Reservar con @disp.Barbero a las @libre">
+                                                            <i class="bi bi-calendar-plus" aria-hidden="true"></i> @libre
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="hora-libre"><i class="bi bi-check-circle"></i> @libre</span>
+                                                    }
                                                 }
                                             </div>
                                         }

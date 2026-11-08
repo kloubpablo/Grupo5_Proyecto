@@ -2677,7 +2677,13 @@ document.addEventListener('DOMContentLoaded', () => {
     c.form.addEventListener('click', () => requestAnimationFrame(() => c.summary.refresh()));
     const selected = c.form.querySelector('#clienteSeleccionado');
     if (!c.isEdit && selected) {
-      const observer = new MutationObserver(() => c.summary.refresh());
+      const observer = new MutationObserver(() => {
+        c.summary.refresh();
+        // Si cambia el cliente hay que recalcular el turno en todos los
+        // barberos: el slot que eligio antes puede estar ocupado para el nuevo.
+        const newId=c.form.querySelector('#clienteSeleccionadoId')?.value || '';
+        if(c.lastClientId!==newId){c.lastClientId=newId;updateSlots(c,{preserveTime:true});}
+      });
       observer.observe(selected, { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['hidden'] });
     }
   }
@@ -2698,6 +2704,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const endpoint=c.widget.dataset.endpoint || root.dataset.yampiHorariosUrl || '/Citas/HorariosOcupados';
     const uri=new URL(endpoint,location.href);uri.search=new URLSearchParams({idBarbero:barber,fecha:date}).toString();
     if(c.isEdit){const id=$('#editInputIdCita')?.value;if(id)uri.searchParams.set('excluirId',id);}
+    // Administrador o barbero eligen cliente en el buscador; la cuenta Cliente
+    // se obtiene de la sesion, sin confiar en un id proporcionado en el navegador.
+    if(!c.isEdit){const client=c.form.querySelector('#clienteSeleccionadoId')?.value;
+      if(client)uri.searchParams.set('idCliente',client);}
     const response=await fetch(uri.toString(),{credentials:'same-origin',cache:'no-store'});
     if(!response.ok)throw new Error('No se pudo consultar la disponibilidad. Intenta de nuevo.');
     const body=await response.json();if(!Array.isArray(body.horasOcupadas))throw new Error('Respuesta de horarios no válida.');
@@ -2733,12 +2743,17 @@ document.addEventListener('DOMContentLoaded', () => {
     c.widget.setAttribute('aria-busy',String(c.busy));
     c.summary?.refresh();
   }
-  async function updateSlots(c) {
+  async function updateSlots(c,{preserveTime=false}={}) {
     const date=c.hiddenDate.value,barber=barberId(c),token=++c.seq;
+    const previous=preserveTime ? c.hiddenTime?.value : '';
     if(c.hiddenTime)c.hiddenTime.value='';c.slots=null;
     if(!barber||!date||date<dateCR().iso||sunday(date)){c.busy=false;paint(c);return;}
     c.busy=true;paint(c);
-    try{const slots=await readBusy(c,date,barber);if(token!==c.seq)return;c.slots=slots;}
+    try{const slots=await readBusy(c,date,barber);if(token!==c.seq)return;c.slots=slots;
+      // Mantener el horario precargado desde Horarios si el cliente elegido
+      // no tiene otra cita activa en ese turno.
+      if(previous && fits(date,previous) && !slots.includes(previous))
+        c.hiddenTime.value=previous;}
     catch(error){if(token!==c.seq)return;bookingError(c,error.message);}
     finally{if(token===c.seq){c.busy=false;paint(c);}}
   }
@@ -2798,6 +2813,36 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
   document.addEventListener('click',e=>{if(e.target.closest('.btn-cerrar-editar'))queueMicrotask(closeForm);});
+
+  // Horarios -> Nueva cita. Reutiliza el formulario real y su widget de turnos;
+  // nunca se duplica una vista ni se omite la validacion del servidor.
+  if(schedule && createForm) {
+    const results=schedule.querySelector('#contenedorResultadosHorario');
+    results?.addEventListener('click', async event => {
+      const b=event.target.closest('button.yc-hora-reservar');
+      if(!b || b.disabled) return;
+      const barber=b.dataset.citaBarbero, date=b.dataset.citaFecha, time=b.dataset.citaHora;
+      const c=booking.find(x=>!x.isEdit);
+      const radio=Array.from(createForm.querySelectorAll('input[name="idBarbero"]'))
+        .find(x=>x.value===barber);
+      if(!c || !radio || !date || !time) {
+        notify('No fue posible seleccionar ese horario.','error');return;
+      }
+      radio.checked=true;
+      c.picker.setDate(date,true);
+      switchTab('crear');
+      await updateSlots(c);
+      if(!c.slots || c.slots.includes(time) || !fits(date,time)) {
+        notify('El horario ya no esta disponible para esta reserva. Elige otro turno.','error');
+        return;
+      }
+      c.hiddenTime.value=time;
+      paint(c);
+      // En movil, la gaveta empieza por sus datos y conserva Guardar fijo abajo.
+      if(window.matchMedia('(max-width:767px)').matches)
+        createPanel.querySelector('.yc-sheet-scroll')?.scrollTo({top:0,left:0,behavior:'instant'});
+    });
+  }
 
   /* Selector separado día/mes/año también en pantalla de Horarios. */
   if(schedule){
