@@ -133,3 +133,46 @@
     relayout();
   });
 })();
+
+/* Tarjetas de datos para todas las tablas renderizadas dentro del layout principal.
+   Las cabeceras originales siguen siendo semanticas y se conservan para escritorio. */
+(() => {
+  'use strict';
+  function prepararTablas() {
+    const main = document.getElementById('main');
+    if (!main) return;
+    main.querySelectorAll('table').forEach(table => {
+      // Citas ya tiene presentacion especifica y tarjetas propias en telefono.
+      if (table.matches('.agenda-table') || table.closest('.yc-mobile-only')) return;
+      const headings = Array.from(table.querySelectorAll(':scope > thead > tr:last-child > th'));
+      if (!headings.length) return;
+      const labels = headings.map((th,i) => th.textContent.trim().replace(/\s+/g,' ') || `Dato ${i+1}`);
+      table.classList.add('yampi-mobile-cards');
+      table.querySelectorAll(':scope > tbody > tr').forEach(row => {
+        const cells = Array.from(row.children).filter(c => c.matches('td,th'));
+        let indice = 0;
+        cells.forEach(td => {
+          const colspan = Number(td.getAttribute('colspan') || 1);
+          if (colspan > 1) td.dataset.yampiFull = 'true';
+          else if (td.dataset.yampiLabel !== (labels[indice] || `Dato ${indice+1}`)) {
+            td.dataset.yampiLabel = labels[indice] || `Dato ${indice+1}`;
+          }
+          indice += colspan;
+        });
+      });
+    });
+  }
+  let pending=false;
+  const agendar=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;prepararTablas();});};
+  const comenzar=()=>{
+    prepararTablas();
+    const main=document.getElementById('main');
+    if (main && window.MutationObserver) {
+      const observer = new MutationObserver(agendar);
+      observer.observe(main,{childList:true,subtree:true});
+    }
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',comenzar,{once:true});
+  else comenzar();
+})();
+

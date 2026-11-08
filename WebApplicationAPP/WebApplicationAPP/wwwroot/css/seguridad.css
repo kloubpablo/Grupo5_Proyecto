@@ -864,3 +864,59 @@ body.seguridad-body {
     font-size: 21px;
   }
 }
+/* YAMPI: un solo borde por campo, sin controles dobles en seguridad. */
+.seguridad-body .seg-page .seg-input-wrap {
+  min-width: 0; width: 100%; overflow: visible; background: var(--y-deep);
+}
+.seguridad-body .seg-page .seg-input-wrap > input,
+.seguridad-body .seg-page .seg-input-wrap > input:focus,
+.seguridad-body .seg-page .seg-input-wrap > input:-webkit-autofill {
+  flex: 1 1 auto; width: 1%; min-width: 0; min-height: 0;
+  border: 0 !important; outline: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; background: transparent !important;
+  padding: 0 9px 0 0;
+}
+.seguridad-body .seg-page .seg-input-wrap > input:focus {
+  box-shadow: none !important;
+}
+.seguridad-body .seg-page .seg-input-wrap:focus-within {
+  border-color: var(--y-gold); box-shadow: 0 0 0 3px rgba(212,175,55,.12);
+}
+.seguridad-body .seg-page .seg-show-password {
+  flex: 0 0 42px; min-height: 42px; margin: 0 4px 0 0; border: 0 !important;
+  background: transparent !important; box-shadow: none !important; white-space: nowrap;
+}
+.seguridad-body :is(.seg-page, .restablecer-page) input[type="password"]::-ms-reveal,
+.seguridad-body :is(.seg-page, .restablecer-page) input[type="password"]::-ms-clear,
+.seguridad-body :is(.seg-page, .restablecer-page) input::-ms-reveal,
+.seguridad-body :is(.seg-page, .restablecer-page) input::-ms-clear { display: none !important; }
+.seguridad-body .restablecer-input-group { min-width: 0; }
+.seguridad-body .restablecer-input-group > input {
+  min-width: 0; padding-right: 55px; box-shadow: none !important;
+}
+.seguridad-body .restablecer-input-group .restablecer-eye {
+  right: 8px; width: 40px; height: 40px; flex: none;
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+}
+@media (max-width: 600px) {
+  .seg-page .seg-fields-two { grid-template-columns: minmax(0, 1fr); }
+  .seguridad-body .seg-input-wrap > i { flex-basis: 39px; width: 39px; }
+}
+
+
+/* Autorrelleno de Edge/Chrome: mismo fondo que Yampi, sin caja interior. */
+.seguridad-body .seg-input-wrap { isolation:isolate; background:#101215; }
+.seguridad-body .seg-input-wrap > input,
+.seguridad-body .seg-input-wrap > input:focus { background:transparent!important; -webkit-background-clip:text; background-clip:text; }
+.seguridad-body .seg-input-wrap > input:-webkit-autofill,
+.seguridad-body .seg-input-wrap > input:-webkit-autofill:hover,
+.seguridad-body .seg-input-wrap > input:-webkit-autofill:focus,
+.seguridad-body .seg-input-wrap > input:autofill {
+  -webkit-text-fill-color:#f6f5f0!important;
+  caret-color:#f6f5f0!important;
+  -webkit-box-shadow:0 0 0 1000px #101215 inset!important;
+  box-shadow:0 0 0 1000px #101215 inset!important;
+  border:0!important; outline:0!important;
+  transition:background-color 99999s 0s;
+}
+.seguridad-body .seg-input-wrap > i { background:transparent!important; }

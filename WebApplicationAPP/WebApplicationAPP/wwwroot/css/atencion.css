@@ -1563,3 +1563,149 @@ body.atencion-pago-open {
     animation-duration: .01ms !important;
   }
 }
+/* YAMPI | Formulario presencial: sin select del navegador y sin recuadros repetidos */
+.atencion-page .atencion-ingreso-grid {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 17px;
+}
+.atencion-page .atencion-ingreso-grid .atencion-field { min-width: 0; }
+.atencion-page .atencion-field :is(input, select) {
+  width: 100%; min-width: 0; height: 48px; min-height: 48px;
+  padding: 0 14px; border: 1px solid var(--border); border-radius: 10px;
+  color: var(--white); background-color: var(--y-deep); font: inherit;
+  font-size: 13px; box-shadow: none; box-sizing: border-box;
+}
+.atencion-page .atencion-field select {
+  appearance: none; color-scheme: dark; padding-right: 42px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23d4af37' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 13px center;
+}
+.atencion-page .atencion-field select option { color: var(--white); background: var(--y-card); }
+.atencion-page .atencion-field :is(input, select):focus-visible {
+  border-color: var(--gold); outline: 2px solid rgba(212,175,55,.35); outline-offset: 1px;
+}
+.atencion-page .atencion-field-turnos { margin-top: 17px; }
+.atencion-page .atencion-presencial-turnos {
+  display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 8px;
+}
+.atencion-page .atencion-presencial-turnos button {
+  width: 100%; min-width: 0; min-height: 42px; margin: 0; padding: 8px 4px;
+  color: var(--white-soft); border: 1px solid var(--border); border-radius: 9px;
+  background: var(--y-deep); font: inherit; font-size: 12px; font-weight: 650;
+  cursor: pointer; transition: background .15s ease, border-color .15s ease;
+}
+.atencion-page .atencion-presencial-turnos button:hover,
+.atencion-page .atencion-presencial-turnos button:focus-visible {
+  border-color: var(--gold); color: var(--gold);
+}
+.atencion-page .atencion-presencial-turnos button[aria-pressed="true"] {
+  background: var(--gold); border-color: var(--gold); color: var(--y-bg);
+}
+.atencion-page .atencion-presencial-mas {
+  width: 100%; margin-top: 10px; padding: 9px; border-radius: 9px;
+  background: transparent; color: var(--gold); border: 1px solid var(--border);
+}
+.atencion-page #ingresoDisponibilidadMensaje {display:block; margin-top: 12px; color: var(--gray-4); font-size: 12px;}
+.atencion-page #ingresoDisponibilidadMensaje.is-error {color: var(--red);}
+.atencion-page .atencion-form-actions {margin-top: 20px; padding-top: 15px;}
+.atencion-page .atencion-server-flash[hidden] {display:none!important;}
+.atencion-page .atencion-pago-toast { z-index: 4900; right: 18px; top: 90px; bottom: auto; }
+@media(max-width: 950px) {
+ .atencion-page .atencion-presencial-turnos {grid-template-columns:repeat(4,minmax(0,1fr));}
+}
+@media(max-width: 600px) {
+ .atencion-page .atencion-ingreso-grid {grid-template-columns:minmax(0,1fr);gap:12px;}
+ .atencion-page .atencion-presencial-turnos {grid-template-columns:repeat(3,minmax(0,1fr));}
+ .atencion-page .atencion-form {padding:18px 16px;}
+ .atencion-page .atencion-pago-toast {top: 76px;left: 12px;right: 12px;bottom: auto;max-width:none;}
+}
+@media(prefers-reduced-motion:reduce) {
+ .atencion-page .atencion-presencial-turnos button {transition:none;}
+}
+
+
+
+/* ===== YAMPI: ingreso presencial progresivo y adaptacion limpia ===== */
+.atencion-page .atencion-ingreso-por-pasos {max-width:100%; min-width:0;}
+.atencion-page .atencion-ingreso-pasos {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:26px;}
+.atencion-page .atencion-ingreso-pasos span {display:flex;align-items:center;gap:9px;min-width:0;padding:10px 4px;color:var(--gray-4);font-size:12px;border-bottom:2px solid var(--border);white-space:nowrap;}
+.atencion-page .atencion-ingreso-pasos span b {color:inherit;font-size:11px;}
+.atencion-page .atencion-ingreso-pasos .is-active {color:var(--gold);border-color:var(--gold);}
+.atencion-page .atencion-ingreso-pasos .is-complete {color:var(--green);border-color:rgba(96,197,151,.5);}
+.atencion-page .atencion-ingreso-paso[hidden] {display:none!important;}
+.atencion-page .atencion-ingreso-paso {min-width:0;min-height:164px;animation:atencion-paso-entra .2s ease-out;}
+@keyframes atencion-paso-entra {from{opacity:.3;transform:translateY(7px)} to{opacity:1;transform:translateY(0)}}
+.atencion-page .atencion-ingreso-paso-titulo {display:flex;align-items:center;gap:13px;margin-bottom:23px;}
+.atencion-page .atencion-paso-numero {display:grid;place-items:center;width:37px;height:37px;flex:none;color:var(--gold);border:1px solid rgba(212,175,55,.3);border-radius:10px;background:rgba(212,175,55,.08);font-weight:800;font-size:12px;}
+.atencion-page .atencion-ingreso-paso-titulo h3 {color:var(--white);font-size:17px;line-height:1.3;margin:0 0 4px;}
+.atencion-page .atencion-ingreso-paso-titulo p {color:var(--gray-4);font-size:12px;line-height:1.5;margin:0;}
+.atencion-page .atencion-ingreso-por-pasos .atencion-field label {font-size:12px;}
+.atencion-page .atencion-fecha-fija {display:flex;align-items:center;gap:12px;min-height:48px;padding:9px 12px;color:var(--white-soft);background:var(--y-deep);border:1px solid var(--border);border-radius:10px;}
+.atencion-page .atencion-fecha-fija i {color:var(--gold);}
+.atencion-page .atencion-fecha-fija strong {flex:1;min-width:0;text-transform:capitalize;font-weight:600;font-size:12px;}
+.atencion-page .atencion-fecha-fija span {color:var(--gold);font-size:11px;}
+.atencion-page .atencion-ingreso-resumen {display:grid;gap:0;max-width:720px;margin:0;}
+.atencion-page .atencion-ingreso-resumen>div {display:grid;grid-template-columns:160px minmax(0,1fr);gap:15px;padding:13px 0;border-bottom:1px solid var(--border-soft,var(--border));}
+.atencion-page .atencion-ingreso-resumen dt {color:var(--gray-4);font-size:12px;}
+.atencion-page .atencion-ingreso-resumen dd {margin:0;font-weight:650;overflow-wrap:anywhere;}
+.atencion-page .atencion-ingreso-ayuda {display:flex;gap:8px;align-items:start;margin:20px 0 0;color:var(--gray-4);font-size:12px;}
+.atencion-page .atencion-ingreso-ayuda i {color:var(--gold);}
+.atencion-page .atencion-ingreso-error {padding:10px 0 0;margin:0;color:var(--red);font-size:12px;}
+.atencion-page .atencion-ingreso-acciones {display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
+.atencion-page .atencion-ingreso-acciones [hidden] {display:none!important;}
+.atencion-page .atencion-ingreso-acciones button {min-height:43px;margin:0;}
+.atencion-page .atencion-ingreso-cerrado {display:flex;gap:12px;align-items:start;padding:17px 0 20px;margin-bottom:14px;border-bottom:1px solid var(--border);color:var(--gold);}
+.atencion-page .atencion-ingreso-cerrado i {font-size:20px;}
+.atencion-page .atencion-ingreso-cerrado strong {font-size:13px;}
+.atencion-page .atencion-ingreso-cerrado p {font-size:12px;color:var(--gray-4);margin:6px 0 8px;}
+.atencion-page .atencion-ingreso-cerrado a {color:var(--gold);font-weight:700;font-size:12px;}
+.atencion-page .atencion-presencial-turnos {grid-template-columns:repeat(6,minmax(0,1fr));}
+.atencion-page .atencion-presencial-turnos button {min-height:43px;}
+.atencion-page .atencion-history-pagination {flex-wrap:nowrap;}
+.atencion-page .atencion-page-numbers {flex-wrap:nowrap;min-width:0;}
+.atencion-page .atencion-page-number,.atencion-page .atencion-page-btn {flex:none;}
+@media(max-width:767px) {
+  /* Atención: filas compactas en 2 columnas, sin etiquetas gigantes ni scroll lateral. */
+  #main .atencion-page .atencion-table-wrapper {overflow-x:visible!important;}
+  #main .atencion-page table:is(.atencion-activos-tabla,.atencion-history-table).yampi-mobile-cards > tbody > tr:not([hidden]) {
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;row-gap:5px;
+    padding:17px 15px;margin:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;
+  }
+  #main .atencion-page table:is(.atencion-activos-tabla,.atencion-history-table).yampi-mobile-cards > tbody > tr > td {
+    display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;
+    gap:5px;padding:5px 0!important;min-width:0;width:100%;max-width:100%;font-size:12px;
+  }
+  #main .atencion-page table:is(.atencion-activos-tabla,.atencion-history-table).yampi-mobile-cards > tbody > tr > td::before {
+    display:block;flex:none;color:var(--gray-4);font-size:9px;line-height:1.3;letter-spacing:.05em;
+  }
+  #main .atencion-page table:is(.atencion-activos-tabla,.atencion-history-table).yampi-mobile-cards > tbody > tr > td:first-child {grid-column:1/-1;padding-bottom:7px!important;}
+  #main .atencion-page table:is(.atencion-activos-tabla,.atencion-history-table).yampi-mobile-cards > tbody > tr > td:first-child::before {display:none;}
+  #main .atencion-page table:is(.atencion-activos-tabla,.atencion-history-table).yampi-mobile-cards > tbody > tr > td:last-child:has(button) {grid-column:1/-1;display:flex!important;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:8px;border-top:1px solid var(--border);padding-top:12px!important;margin-top:6px!important;}
+  #main .atencion-page table:is(.atencion-activos-tabla,.atencion-history-table).yampi-mobile-cards > tbody > tr > td:last-child:has(button)::before {display:none;}
+  #main .atencion-page table:is(.atencion-activos-tabla,.atencion-history-table).yampi-mobile-cards > tbody > tr > td:last-child form {display:inline-flex!important;margin:0;flex:1 1 120px;}
+  #main .atencion-page table:is(.atencion-activos-tabla,.atencion-history-table).yampi-mobile-cards > tbody > tr > td:last-child .atencion-action-btn {min-height:42px;width:100%;justify-content:center;text-align:center;}
+  #main .atencion-page .atencion-page-number,#main .atencion-page .atencion-page-btn {width:34px;height:34px;}
+  #main .atencion-page .atencion-history-pagination {gap:6px;padding:18px 6px 8px;}
+  #main .atencion-page .atencion-page-numbers {gap:5px;}
+  .atencion-page .atencion-ingreso-pasos {gap:4px;}
+  .atencion-page .atencion-ingreso-pasos span {gap:4px;font-size:10px;padding:9px 2px;}
+  .atencion-page .atencion-ingreso-acciones {flex-direction:row;}
+  .atencion-page .atencion-ingreso-acciones #cerrarCrearAtencion {margin-right:auto;}
+  .atencion-page .atencion-ingreso-acciones button {width:auto;flex:1 1 108px;}
+}
+@media(max-width:390px) {
+  .atencion-page .atencion-ingreso-pasos span {font-size:9px;}
+  .atencion-page .atencion-ingreso-resumen>div {grid-template-columns:90px minmax(0,1fr);}
+  .atencion-page .atencion-presencial-turnos {grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media(prefers-reduced-motion:reduce){.atencion-page .atencion-ingreso-paso {animation:none;}}
+
+/* Controles estables: cerrar en cabecera; anterior y accion principal abajo. */
+.atencion-page .atencion-ingreso-acciones {justify-content:flex-end;}
+.atencion-page .atencion-ingreso-acciones button {flex:0 1 190px;}
+.atencion-page .atencion-ingreso-acciones #ingresoContinuar,
+.atencion-page .atencion-ingreso-acciones #ingresoConfirmar {min-width:160px;}
+@media(max-width:600px){
+ .atencion-page .atencion-ingreso-acciones button {flex:1 1 0;min-width:0!important;}
+}
+
+.atencion-page .atencion-ingreso-acciones {border-top:1px solid var(--border);padding-top:18px;}

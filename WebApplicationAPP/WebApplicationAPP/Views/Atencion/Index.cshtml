@@ -46,11 +46,11 @@
 <div class="atencion-page">
     @if (TempData["ErrorAtencion"] != null)
     {
-        <div class="alert alert-danger" role="alert">@TempData["ErrorAtencion"]</div>
+        <div class="atencion-server-flash" data-error="true" hidden>@TempData["ErrorAtencion"]</div>
     }
     @if (TempData["ExitoAtencion"] != null)
     {
-        <div class="alert alert-success" role="status">@TempData["ExitoAtencion"]</div>
+        <div class="atencion-server-flash" data-error="false" hidden>@TempData["ExitoAtencion"]</div>
     }
 
 
@@ -132,56 +132,132 @@
                         <h2><i class="bi bi-person-plus"></i> Reservar turno e ingresar cliente</h2>
                         <p>El horario se bloquea tambien para los clientes que reservan en la web.</p>
                     </div>
+                    <button type="button" id="cerrarCrearAtencion" class="atencion-close-btn"
+                            aria-label="Cerrar registro presencial" title="Cerrar">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    </button>
                 </div>
                 <form method="post" action="@Url.Action("Agregar", "Atencion")"
-                      class="atencion-form" id="formIngresoPresencial"
+                      class="atencion-form atencion-ingreso-por-pasos" id="formIngresoPresencial"
                       data-ocupados-url="@Url.Action("HorariosOcupados", "Atencion")"
-                      data-barbero-id="@ViewBag.MiBarberoId">
+                      data-barbero-id="@ViewBag.MiBarberoId"
+                      data-hoy="@hoy.ToString("yyyy-MM-dd")"
+                      data-domingo="@(hoy.DayOfWeek == DayOfWeek.Sunday ? "true" : "false")">
                     @Html.AntiForgeryToken()
-                    <div class="atencion-field">
-                        <label for="nombreCliente">Nombre del cliente</label>
-                        <input type="text" id="nombreCliente" name="nombre" minlength="2"
-                               maxlength="100" required placeholder="Nombre completo" />
-                    </div>
-                    <div class="atencion-field">
-                        <label for="telefonoCliente">Telefono (opcional)</label>
-                        <input type="tel" id="telefonoCliente" name="telefono" maxlength="20"
-                               placeholder="Telefono" />
-                    </div>
-                    @if (admin)
+                    <nav class="atencion-ingreso-pasos" aria-label="Pasos del ingreso presencial">
+                        <span class="is-active" data-paso-indicador="1"><b>01</b> Cliente</span>
+                        <span data-paso-indicador="2"><b>02</b> Barbero</span>
+                        <span data-paso-indicador="3"><b>03</b> Turno</span>
+                        <span data-paso-indicador="4"><b>04</b> Confirmar</span>
+                    </nav>
+
+                    @if (hoy.DayOfWeek == DayOfWeek.Sunday)
                     {
-                        <div class="atencion-field">
-                            <label for="ingresoBarbero">Barbero responsable</label>
-                            <select id="ingresoBarbero" name="idBarbero" required>
-                                <option value="">Selecciona un barbero</option>
-                                @foreach (var b in barberos)
-                                {
-                                    <option value="@b.IdUsuario">@b.Nombre (#@b.IdUsuario)</option>
-                                }
-                            </select>
+                        <div class="atencion-ingreso-cerrado" role="status">
+                            <i class="bi bi-calendar-x" aria-hidden="true"></i>
+                            <div>
+                                <strong>Hoy domingo la barberia esta cerrada.</strong>
+                                <p>No se pueden registrar llegadas presenciales. Para reservar un dia futuro utiliza el modulo de Citas.</p>
+                                <a href="@Url.Action("Index", "Citas")">Ir a Citas <i class="bi bi-arrow-right"></i></a>
+                            </div>
                         </div>
                     }
-                    <div class="atencion-field">
-                        <label for="fechaIngreso">Fecha</label>
-                        <input type="date" name="fecha" id="fechaIngreso"
-                               min="@hoy.ToString("yyyy-MM-dd")" max="@hoy.ToString("yyyy-MM-dd")"
-                               value="@hoy.ToString("yyyy-MM-dd")" required />
-                    </div>
-                    <div class="atencion-field">
-                        <label for="horaIngreso">Horario de 30 minutos</label>
-                        <select name="hora" id="horaIngreso" required>
-                            <option value="">Selecciona hora</option>
-                            @for (int i = 0; i < 28; i++)
+
+                    <section class="atencion-ingreso-paso" data-paso="1" aria-labelledby="ingresoPasoCliente">
+                        <div class="atencion-ingreso-paso-titulo">
+                            <span class="atencion-paso-numero">01</span>
+                            <div><h3 id="ingresoPasoCliente">Datos del cliente</h3><p>Introduce los datos de quien llego a la barberia.</p></div>
+                        </div>
+                        <div class="atencion-ingreso-grid">
+                            <div class="atencion-field">
+                                <label for="nombreCliente">Nombre del cliente *</label>
+                                <input type="text" id="nombreCliente" name="nombre" minlength="2" maxlength="100"
+                                       autocomplete="name" required placeholder="Nombre completo" />
+                            </div>
+                            <div class="atencion-field">
+                                <label for="telefonoCliente">Telefono (opcional)</label>
+                                <input type="tel" id="telefonoCliente" name="telefono" maxlength="24" inputmode="tel"
+                                       autocomplete="tel" placeholder="Ej. 8888 8888" />
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="atencion-ingreso-paso" data-paso="2" hidden aria-labelledby="ingresoPasoBarbero">
+                        <div class="atencion-ingreso-paso-titulo">
+                            <span class="atencion-paso-numero">02</span>
+                            <div><h3 id="ingresoPasoBarbero">Barbero y fecha</h3><p>La llegada se registra solamente el dia de hoy.</p></div>
+                        </div>
+                        <div class="atencion-ingreso-grid">
+                            @if (admin)
                             {
-                                var slot = new TimeOnly(7, 0).AddMinutes(30 * i);
-                                <option value="@slot.ToString("HH:mm")">@slot.ToString("HH:mm")</option>
+                                <div class="atencion-field">
+                                    <label for="ingresoBarbero">Barbero responsable *</label>
+                                    <select id="ingresoBarbero" name="idBarbero" required>
+                                        <option value="">Selecciona un barbero</option>
+                                        @foreach (var b in barberos)
+                                        {
+                                            <option value="@b.IdUsuario">@b.Nombre</option>
+                                        }
+                                    </select>
+                                </div>
                             }
-                        </select>
-                        <small>Solo se permiten turnos de hoy que no hayan terminado.</small>
-                    </div>
-                    <div class="atencion-form-actions">
-                        <button type="button" id="cerrarCrearAtencion" class="atencion-btn-secondary">Cancelar</button>
-                        <button type="submit" class="atencion-btn-primary"><i class="bi bi-check-lg"></i> Reservar e ingresar</button>
+                            <div class="atencion-field">
+                                <label>Fecha del ingreso</label>
+                                <input type="hidden" name="fecha" id="fechaIngreso" value="@hoy.ToString("yyyy-MM-dd")" />
+                                <div class="atencion-fecha-fija"><i class="bi bi-calendar-check"></i>
+                                    <strong>@hoy.ToString("dddd dd 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-CR"))</strong>
+                                    <span>Hoy</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="atencion-ingreso-paso" data-paso="3" hidden aria-labelledby="ingresoPasoTurno">
+                        <div class="atencion-ingreso-paso-titulo">
+                            <span class="atencion-paso-numero">03</span>
+                            <div><h3 id="ingresoPasoTurno">Turnos disponibles</h3><p>Selecciona un horario libre de 30 minutos.</p></div>
+                        </div>
+                        <div class="atencion-field atencion-field-turnos">
+                            <label id="tituloHorariosIngreso">Horarios disponibles de hoy</label>
+                            <input type="hidden" name="hora" id="horaIngreso" value="" />
+                            <div id="horariosIngresoVisual" class="atencion-presencial-turnos"
+                                 role="group" aria-labelledby="tituloHorariosIngreso"></div>
+                            <button type="button" id="ampliarHorariosIngreso"
+                                    class="atencion-presencial-mas" hidden>Ver mas horarios</button>
+                            <small id="ingresoDisponibilidadMensaje" role="status" aria-live="polite">
+                                Selecciona un barbero para ver los turnos disponibles.
+                            </small>
+                        </div>
+                    </section>
+
+                    <section class="atencion-ingreso-paso" data-paso="4" hidden aria-labelledby="ingresoPasoConfirmar">
+                        <div class="atencion-ingreso-paso-titulo">
+                            <span class="atencion-paso-numero">04</span>
+                            <div><h3 id="ingresoPasoConfirmar">Confirma el ingreso</h3><p>Comprueba los datos antes de bloquear el horario.</p></div>
+                        </div>
+                        <dl class="atencion-ingreso-resumen">
+                            <div><dt>Cliente</dt><dd id="ingresoResumenCliente">—</dd></div>
+                            <div><dt>Telefono</dt><dd id="ingresoResumenTelefono">—</dd></div>
+                            <div><dt>Barbero</dt><dd id="ingresoResumenBarbero">—</dd></div>
+                            <div><dt>Fecha</dt><dd id="ingresoResumenFecha">—</dd></div>
+                            <div><dt>Horario</dt><dd id="ingresoResumenHora">—</dd></div>
+                        </dl>
+                        <p class="atencion-ingreso-ayuda"><i class="bi bi-info-circle"></i>
+                            La cita ocupara el turno y el cliente quedara registrado En espera.
+                        </p>
+                    </section>
+
+                    <p class="atencion-ingreso-error" id="ingresoError" role="alert" hidden></p>
+                    <div class="atencion-form-actions atencion-ingreso-acciones">
+                        <button type="button" id="ingresoAnterior" class="atencion-btn-secondary" hidden>
+                            <i class="bi bi-arrow-left"></i> Anterior
+                        </button>
+                        <button type="button" id="ingresoContinuar" class="atencion-btn-primary">
+                            Continuar <i class="bi bi-arrow-right"></i>
+                        </button>
+                        <button type="submit" id="ingresoConfirmar" class="atencion-btn-primary" hidden disabled>
+                            <i class="bi bi-check-circle"></i> Reservar e ingresar
+                        </button>
                     </div>
                 </form>
             </section>
@@ -288,7 +364,7 @@
         else
         {
             <div class="atencion-table-wrapper">
-                <table class="atencion-table">
+                <table class="atencion-table atencion-activos-tabla">
                     <thead>
                         <tr>
                             <th>Cliente</th>

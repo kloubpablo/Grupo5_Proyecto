@@ -2411,6 +2411,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   border:1px solid var(--yc-border);border-radius:9px;background:var(--yc-surface);color:var(--yc-ink);font-size:13px;cursor:pointer;color-scheme:dark}
 .yc-v3 .yc-date-piece select:focus {border-color:var(--yc-gold)}
 .yc-v3 .yc-date-message {width:100%;font-size:11px;color:var(--y-danger,#e67b7b)}
+.yc-v3 .yc-date-message.yc-date-closed {color:var(--yc-gold-soft);line-height:1.55;}
 .yc-v3 .yc-today-btn {height:41px;min-height:41px;padding:9px 14px;background:transparent;border:1px solid var(--yc-border);
   border-radius:8px;color:var(--yc-gold-soft);font-size:12px;font-weight:700;cursor:pointer}
 .yc-v3 .yc-today-btn:hover {border-color:var(--yc-gold);background:rgba(212,175,55,.08)}
@@ -2810,11 +2811,15 @@ body #main .citas-page.yc-v3 .yc-date-piece select {
 }
 
 /* Resumen dinámico: una sección integrada, sin tarjetas apiladas. */
-.citas-page.yc-v3 .yc-booking-summary {
+.citas-page.yc-v3 .yc-form-columns > .yc-booking-summary {
+  grid-column: 1 / -1;
   width: 100%;
-  margin: 28px 0 0;
-  padding: 23px 0 0;
-  border-top: 1px solid var(--yc-border);
+  min-width: 0;
+  margin: 0;
+  padding: 20px clamp(16px,2vw,28px);
+  border: 1px solid var(--yc-border);
+  border-radius: 12px;
+  background: var(--yc-card);
 }
 .citas-page.yc-v3 .yc-booking-summary-heading {display:flex;align-items:flex-start;gap:12px}
 .citas-page.yc-v3 .yc-booking-summary-heading > i {
@@ -2911,7 +2916,7 @@ body #main .citas-page.yc-v3 .yc-date-piece select {
   .citas-page.yc-v3 .yc-date-trigger {display:none}
   .citas-page.yc-v3 .yc-date-options {display:none!important}
   body #main .citas-page.yc-v3 .yc-date-piece select {padding:10px 29px 10px 9px;background-position:right 9px center;font-size:12px}
-  .citas-page.yc-v3 .yc-booking-summary {margin-top:23px;padding-top:20px}
+  .citas-page.yc-v3 .yc-form-columns > .yc-booking-summary {margin:0;padding:18px 15px;}
   .citas-page.yc-v3 .yc-booking-summary-row {grid-template-columns:79px minmax(0,1fr);gap:10px;padding:10px 1px}
   .yc-toast-stack {top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));left:14px;right:14px;width:auto}
   .yc-toast-stack .yc-toast {padding:13px 12px}
@@ -3490,14 +3495,84 @@ body.yc-confirm-open {overflow:hidden;}
   .citas-page.yc-v3 .yc-mobile-nav {
     transition: transform .24s ease, opacity .24s ease, visibility .24s ease;
   }
-  /* Mostrar el footer completo al llegar al final de la pagina. */
-  .citas-page.yc-v3 .yc-mobile-nav.yc-footer-visible {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transform: translateY(calc(100% + 12px));
+  /* Menú siempre visible, incluso si Horarios no llena la pantalla.
+     El footer recibe espacio real para que sus últimos enlaces puedan leerse. */
+  body:has(.citas-page.yc-v3) #footer {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom,0px));
+  }
+  .citas-page.yc-v3 .yc-mobile-nav {
+    visibility:visible!important;opacity:1!important;
+    transform:none!important;pointer-events:auto!important;
   }
 }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .citas-page.yc-v3 .yc-mobile-nav { transition: none; }
+}
+
+
+/* ================================================================
+   YAMPI CITAS · Ajustes puntuales: cliente, domingo y resumen.
+   Solo se modifican citas.css y citas.js. Sin hojas adicionales.
+   ================================================================ */
+
+/* En PC, el resumen pertenece a la columna izquierda del formulario.
+   Sin tarjeta anidada ni tercera fila a todo lo ancho. */
+@media (min-width:768px) {
+  .citas-page.yc-v3 .yc-form-main > .yc-booking-summary {
+    width:100%;min-width:0;max-width:none;
+    margin:24px 0 0;padding:20px 0 0;
+    border:0;border-top:1px solid var(--yc-border);
+    border-radius:0;background:transparent;box-shadow:none;
+  }
+}
+
+/* Cliente: no hay cuarta estadistica de administracion.
+   Las otras tres tarjetas ocupan el 100 % del espacio. */
+.citas-page.yc-v3.yc-client-view .yc-summary .stats-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  width:100%;max-width:none;
+}
+@media (max-width:767px) {
+  /* En telefono el resumen pasa a la ULTIMA fila, despues de horarios. */
+  .citas-page.yc-v3 .yc-form-columns > .yc-booking-summary {
+    grid-column:1 / -1;
+    width:100%;min-width:0;
+    margin:0;padding:18px 15px;
+  }
+  .citas-page.yc-v3.yc-client-view .yc-summary .stats-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .citas-page.yc-v3.yc-client-view .yc-summary .stats-grid > .stat-card:last-child {
+    grid-column:1 / -1;
+  }
+}
+
+/* YAMPI | Horarios: acciones al mismo ancho del panel, sin sobresalir en telefono. */
+@media (max-width: 767px) {
+  .citas-page.yc-v3 .yc-schedule-date-holder {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    width: 100% !important; min-width: 0 !important;
+  }
+  .citas-page.yc-v3 .yc-schedule-actions {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+    gap: 8px !important; width: 100% !important; max-width: 100% !important;
+    min-width: 0 !important; justify-self: stretch !important;
+    grid-column: 1 !important; margin: 0 !important;
+  }
+  .citas-page.yc-v3 .yc-schedule-actions > .yc-today-btn,
+  .citas-page.yc-v3 .yc-schedule-actions > .schedule-btn {
+    display: inline-flex !important; justify-content: center !important;
+    align-items: center !important; gap: 6px !important;
+    min-width: 0 !important; width: 100% !important; max-width: 100% !important;
+    min-height: 44px !important; padding: 8px 7px !important;
+    margin: 0 !important; white-space: normal !important;
+    overflow-wrap: break-word !important; text-align: center !important;
+    font-size: 11px !important; line-height: 1.25 !important;
+  }
+  .citas-page.yc-v3 .agenda-mobile .citas-carousel {
+    min-width: 0 !important; overflow-x: hidden !important;
+  }
 }

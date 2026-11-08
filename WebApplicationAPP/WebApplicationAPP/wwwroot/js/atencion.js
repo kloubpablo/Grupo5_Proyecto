@@ -137,25 +137,29 @@ document.addEventListener("DOMContentLoaded", function () {
         if (numeros) {
             numeros.replaceChildren();
 
-            for (let i = 1; i <= paginas; i++) {
+            // Solo 3 numeros en telefono y 5 en escritorio; nunca desborda.
+            const ventana = window.innerWidth <= 767 ? 3 : 5;
+            const desde = Math.max(1, Math.min(
+                paginaActual - Math.floor(ventana / 2), paginas - ventana + 1
+            ));
+            const hasta = Math.min(paginas, desde + ventana - 1);
+            for (let i = desde; i <= hasta; i++) {
                 const boton = document.createElement("button");
-
                 boton.type = "button";
                 boton.className = "atencion-page-number";
                 boton.textContent = i;
-
+                boton.setAttribute("aria-label", `Ir a la pagina ${i} de ${paginas}`);
                 if (i === paginaActual) {
                     boton.classList.add("active");
                     boton.setAttribute("aria-current", "page");
                 }
-
                 boton.addEventListener("click", () => {
                     paginaActual = i;
                     mostrarPagina();
                 });
-
                 numeros.appendChild(boton);
             }
+            numeros.setAttribute("aria-label", `Pagina ${paginaActual} de ${paginas}`);
         }
 
         if (anterior) {
@@ -223,6 +227,9 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     mostrarPagina();
+    window.addEventListener("resize", () => {
+        if (paginacion && paginacion.offsetParent !== null) mostrarPagina();
+    }, { passive: true });
 
     // ==========================================
     // NOTIFICACIONES
@@ -244,6 +251,12 @@ document.addEventListener("DOMContentLoaded", function () {
             toast.hidden = true;
         }, 5000);
     }
+
+    // Mostrar el resultado de los POST como notificacion, sin pagina intermedia.
+    document.querySelectorAll(".atencion-server-flash").forEach(flash => {
+        const mensaje = (flash.textContent || "").trim();
+        if (mensaje) notificar(mensaje, flash.dataset.error === "true");
+    });
 
     // ==========================================
     // SELECTOR PERSONALIZADO

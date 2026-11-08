@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApplicationAPP.Helpers;
@@ -89,7 +89,11 @@ public class AtencionController : Controller
         var barbero = AgendaBarberoService.BuscarBarbero(_db, id);
         if (barbero == null) return BadRequest(new { error = "Selecciona un barbero valido." });
         var hoy = DateOnly.FromDateTime(AgendaBarberoService.AhoraCostaRica());
-        if (fecha != hoy) return BadRequest(new { error = "El ingreso presencial se realiza hoy." });
+        if (fecha != hoy)
+            return BadRequest(new { error = "El ingreso presencial solo se registra hoy. Para otra fecha utiliza Citas." });
+        if (fecha.DayOfWeek == DayOfWeek.Sunday)
+            return Json(new { horasOcupadas = Array.Empty<string>(), horariosPermitidos = Array.Empty<string>(),
+                mensaje = "Hoy domingo la barberia esta cerrada. Puedes reservar otro dia desde Citas." });
         var ocupadas = _db.Citas.AsNoTracking().Where(c => c.Fecha == fecha &&
             (c.Estado == "Activa" || c.Estado == "Bloqueada") &&
             (c.IdBarbero == id || (c.IdBarbero == null && c.Barbero == barbero.Nombre)))
@@ -118,9 +122,12 @@ public class AtencionController : Controller
         var hoy = DateOnly.FromDateTime(AgendaBarberoService.AhoraCostaRica());
 
         nombre = (nombre ?? "").Trim();
-        telefono = (telefono ?? "").Trim();
-        if (nombre.Length is < 2 or > 100 || telefono.Length > 20 ||
-            barbero == null || fecha != hoy ||
+        var telefonoIngresado = (telefono ?? "").Trim();
+        telefono = new string(telefonoIngresado.Where(char.IsDigit).ToArray());
+        bool telefonoInvalido = telefonoIngresado.Length > 0 &&
+            (telefono.Length < 8 || telefono.Length > 15);
+        if (nombre.Length is < 2 or > 100 || telefonoInvalido ||
+            barbero == null || fecha != hoy || fecha.DayOfWeek == DayOfWeek.Sunday ||
             !AgendaBarberoService.EsHorarioValido(fecha, hora, ingresoPresencial: true))
         {
             TempData["ErrorAtencion"] = "Selecciona un barbero, un cliente y un turno valido de hoy (7:00 a 20:30).";
@@ -186,9 +193,17 @@ public class AtencionController : Controller
         var cita = _db.Citas.FirstOrDefault(c => c.IdCita == id);
         if (cita == null) return NotFound();
         if (!AgendaBarberoService.PuedeGestionar(u, cita.IdBarbero)) return StatusCode(403);
-        if (cita.Estado != "Activa") return BadRequest("La cita no esta activa.");
+        if (cita.Estado != "Activa")
+        {
+            TempData["ErrorAtencion"] = "La cita no esta activa.";
+            return RedirectToAction(nameof(Index));
+        }
         var hoy = DateOnly.FromDateTime(AgendaBarberoService.AhoraCostaRica());
-        if (cita.Fecha != hoy) return BadRequest("La llegada solo se registra el dia de la cita.");
+        if (cita.Fecha != hoy)
+        {
+            TempData["ErrorAtencion"] = "La llegada solo se registra el dia de la cita.";
+            return RedirectToAction(nameof(Index));
+        }
 
         try
         {
@@ -226,9 +241,16 @@ public class AtencionController : Controller
             .FirstOrDefault(a => a.IdAtencion == id);
         if (atencion == null) return NotFound();
         if (!AgendaBarberoService.PuedeGestionar(u, atencion.IdBarbero)) return StatusCode(403);
-        if (atencion.Estado != "En espera") return BadRequest("Solo se pueden retirar ingresos en espera.");
+        if (atencion.Estado != "En espera")
+        {
+            TempData["ErrorAtencion"] = "Solo se pueden retirar ingresos en espera.";
+            return RedirectToAction(nameof(Index));
+        }
         if (_db.Pagos.Any(p => p.IdAtencion == id))
-            return BadRequest("Una atencion con pago no puede cancelarse.");
+        {
+            TempData["ErrorAtencion"] = "Una atencion con pago no puede cancelarse.";
+            return RedirectToAction(nameof(Index));
+        }
         atencion.Estado = "Cancelado";
         if (atencion.IdCitaNavigation != null && atencion.IdCitaNavigation.Estado == "Activa")
             atencion.IdCitaNavigation.Estado = "Cancelada";
@@ -341,7 +363,11 @@ public class AtencionController : Controller
         var atencion = _db.Atencions.AsNoTracking().FirstOrDefault(a => a.IdAtencion == id);
         if (atencion == null) return NotFound();
         if (!AgendaBarberoService.PuedeGestionar(u, atencion.IdBarbero)) return StatusCode(403);
-        if (atencion.Estado != "En servicio") return BadRequest("La atencion no esta en servicio.");
+        if (atencion.Estado != "En servicio")
+        {
+            TempData["ErrorAtencion"] = "La atencion no esta en servicio.";
+            return RedirectToAction(nameof(Index));
+        }
         return RedirectToAction("Registrar", "Pagos", new { idAtencion = id });
     }
 }

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
 using WebApplicationAPP.Models;
@@ -387,7 +387,16 @@ namespace WebApplicationAPP.Controllers
         {
             var u = UsuarioActual();
             if (u == null || !PuedeHorarios(u)) return SinAcceso(u);
-            if (fecha == default) return BadRequest("Debes seleccionar una fecha.");
+            if (fecha == default)
+            {
+                TempData["ErrorCita"] = "Debes seleccionar una fecha.";
+                return RedirectToAction(nameof(Index));
+            }
+            if (fecha.DayOfWeek == DayOfWeek.Sunday)
+            {
+                TempData["ErrorCita"] = "Los domingos la barberia esta cerrada. Selecciona otro dia.";
+                return RedirectToAction(nameof(Index));
+            }
             return RedirectToAction(nameof(Index), new { fechaHorarios = fecha });
         }
 

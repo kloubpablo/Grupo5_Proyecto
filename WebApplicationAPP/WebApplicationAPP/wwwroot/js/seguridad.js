@@ -4,7 +4,7 @@
 
     function iniciar() {
         // Mostrar/ocultar contraseñas sin modificar los names del controlador.
-        document.querySelectorAll(".seg-page [data-toggle-password]").forEach((boton) => {
+        document.querySelectorAll(".seg-page [data-toggle-password], .restablecer-page [data-toggle-password]").forEach((boton) => {
             boton.addEventListener("click", () => {
                 const input = document.getElementById(boton.dataset.togglePassword);
                 if (!input) return;

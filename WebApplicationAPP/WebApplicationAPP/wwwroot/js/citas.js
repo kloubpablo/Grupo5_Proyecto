@@ -2247,6 +2247,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const addDay = (iso, offset=1) => {
     const [y,m,d]=parts(iso); return new Date(Date.UTC(y,m-1,d+offset)).toISOString().slice(0,10);
   };
+  // Reserva: los domingos no hay atencion y no se ofertan horas ya vencidas.
+  // Se usa la hora LOCAL de Costa Rica, no la zona horaria del dispositivo.
+  const firstBookableDate = () => {
+    const now = dateCR();
+    let iso = now.mins >= 20*60+30 ? addDay(now.iso) : now.iso;
+    while (sunday(iso)) iso = addDay(iso);
+    return iso;
+  };
+  const configureToday = (button, picker) => {
+    if (!button || !picker) return;
+    const refresh = () => {
+      const current = dateCR().iso;
+      const next = firstBookableDate();
+      const isToday = current === next;
+      button.textContent = isToday ? 'Hoy' : 'Próximo día hábil';
+      button.setAttribute('aria-label',isToday ? 'Seleccionar hoy' : 'Seleccionar el próximo día hábil');
+      button.title = isToday ? 'Seleccionar la fecha de hoy' : 'Hoy no hay más turnos o la barbería está cerrada';
+    };
+    button.addEventListener('click', () => { refresh(); picker.setDate(firstBookableDate()); });
+    refresh();
+  };
   const minutes = h => { const [a,b]=String(h).split(':').map(Number); return a*60+b; };
   const times = Array.from({length:28}, (_,i)=>`${String(7+Math.floor(i/2)).padStart(2,'0')}:${i%2?'30':'00'}`);
   const currentState = { tab:'agenda', filters:{}, pages:{}, selectedDate:dateCR().iso };
@@ -2319,6 +2340,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   root.classList.add('yc-v3');
   root.classList.toggle('yc-has-agenda',Boolean(agendaAdmin||agendaClient));
+  root.classList.toggle('yc-client-view',Boolean(agendaClient&&!agendaAdmin));
   if(header) root.insertBefore(header,root.firstElementChild);
   // Los mensajes TempData se presentan una vez como toast flotante.
   alerts.forEach(a => {
@@ -2330,26 +2352,8 @@ document.addEventListener('DOMContentLoaded', () => {
     a.remove();
   });
   root.append(shell,mobileNav);shell.append(nav,stage);
-  // Ocultar el menu inferior antes de que comience el footer.
-  // Se vuelve a mostrar automaticamente al regresar al contenido.
-  const footerGlobal = document.getElementById('footer');
-  if (footerGlobal) {
-    if ('IntersectionObserver' in window) {
-      const footerObserver = new IntersectionObserver(([entry]) => {
-        mobileNav.classList.toggle('yc-footer-visible', entry.isIntersecting);
-      }, { rootMargin: '0px 0px 88px 0px', threshold: 0 });
-      footerObserver.observe(footerGlobal);
-    } else {
-      const actualizarFooter = () => {
-        const r = footerGlobal.getBoundingClientRect();
-        mobileNav.classList.toggle('yc-footer-visible',
-          r.top <= window.innerHeight + 88 && r.bottom >= 0);
-      };
-      window.addEventListener('scroll', actualizarFooter, {passive:true});
-      window.addEventListener('resize', actualizarFooter, {passive:true});
-      actualizarFooter();
-    }
-  }
+  // El menu de citas permanece fijo incluso en secciones cortas y al llegar al footer.
+  // Se deja espacio en el footer mediante citas.css para no tapar su contenido.
   const agendaPanel=section('agenda','Agenda','Citas programadas y acciones del día');
   const createPanel=section('crear','Nueva cita','Completa los datos y elige un turno libre');
   const schedulePanel=section('horarios','Horarios','Disponibilidad por fecha y barbero');
@@ -2459,13 +2463,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const selects = {};
     const selectUi = [];
     const today = dateCR().iso;
-    const earliest = () => {
-      let iso = dateCR().iso;
-      // Si ya terminó el último turno de hoy, mañana es la fecha mínima.
-      if (dateCR().mins >= 20*60+30) iso = addDay(iso);
-      while (sunday(iso)) iso = addDay(iso);
-      return iso;
-    };
+    const earliest = firstBookableDate;
     const syncDisplays = () => selectUi.forEach(x => x.sync());
     for (const [key,label] of [['dia','Día'],['mes','Mes'],['anio','Año']]) {
       const field = make('label','yc-date-piece');
@@ -2506,7 +2504,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }).map(d=>[d,String(d).padStart(2,'0')]);
       replaceOptions(selects.dia,days,day); day=+selects.dia.value;
       const iso=toISO(year,month,day);
-      msg.textContent='';box.classList.remove('yc-date-invalid');
+      msg.textContent = !forAgenda && sunday(actualToday)
+        ? 'Hoy domingo la barbería está cerrada. Se muestra el próximo día hábil.'
+        : '';
+      msg.classList.toggle('yc-date-closed', Boolean(msg.textContent));
+      box.classList.remove('yc-date-invalid');
       if (hidden) hidden.value=iso;
       syncDisplays();
       return iso;
@@ -2596,7 +2598,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const holder=make('div','yc-date-holder');target.querySelector('.field-label')?.after(holder);
     const key=isEdit?'edit':'create';
     const picker=datePicker({hiddenId,host:holder,isEdit});pickers[key]=picker;
-    const today=make('button','yc-today-btn','Hoy');today.type='button';today.addEventListener('click',()=>picker.setDate(dateCR().iso));holder.append(today);
+    const today=make('button','yc-today-btn','Hoy');today.type='button';
+    configureToday(today,picker);holder.append(today);
     const timeBox=layout.dateGrid.querySelector('.time-selector-box');
     if(timeBox) {
       let widget=timeBox.querySelector('.yampi-turnos');
@@ -2637,7 +2640,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const footer = make('div', 'yc-booking-summary-footer');
     const pill = make('span', 'yc-booking-summary-state', 'Completa los datos para continuar');
     footer.append(icon('info-circle'), pill);
-    summary.append(heading, rows, footer);left.append(summary);
+    // El mismo resumen sigue dentro del formulario original.
+    // PC: al pie de los campos de cliente/barbero (columna izquierda).
+    // Movil: se reposiciona tras Fecha y Horarios; nunca se duplica.
+    summary.append(heading, rows, footer);
+    left.append(summary);
     c.summary = {
       refresh() {
         let client = c.isEdit ? document.getElementById('editNombreCliente')?.textContent?.trim() : null;
@@ -2674,6 +2681,18 @@ document.addEventListener('DOMContentLoaded', () => {
       observer.observe(selected, { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['hidden'] });
     }
   }
+
+  // Solo en telefono el resumen debe quedar al final de ambos paneles.
+  // Al cambiar el ancho volvemos a mover el MISMO nodo; no se duplican listeners.
+  function positionBookingSummaries() {
+    const mobile = window.matchMedia('(max-width:767px)').matches;
+    for (const c of booking) {
+      const summary = c.form.querySelector('.yc-booking-summary');
+      const target = c.form.querySelector(mobile ? '.yc-form-columns' : '.yc-form-main');
+      if (summary && target && summary.parentElement !== target) target.append(summary);
+    }
+  }
+  positionBookingSummaries();
 
   async function readBusy(c, date, barber) {
     const endpoint=c.widget.dataset.endpoint || root.dataset.yampiHorariosUrl || '/Citas/HorariosOcupados';
@@ -2789,7 +2808,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if(dateHost){const holder=make('div','yc-schedule-date-holder');dateHost.querySelector('label')?.after(holder);
       pickers.schedule=datePicker({hiddenId:'fechaHorarios',host:holder});
       const actions=make('div','yc-schedule-actions');
-      const todayBtn=make('button','yc-today-btn','Hoy');todayBtn.type='button';todayBtn.addEventListener('click',()=>pickers.schedule.setDate(dateCR().iso));actions.append(todayBtn);
+      const todayBtn=make('button','yc-today-btn','Hoy');todayBtn.type='button';
+      configureToday(todayBtn,pickers.schedule);actions.append(todayBtn);
       const consult=schedule.querySelector('.schedule-form > button[type="submit"]');
       if (consult) actions.append(consult);
       holder.append(actions);
@@ -2835,16 +2855,25 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const agendaControls=make('div','yc-controls');
   const dateFilter=make('div','yc-agenda-date');
-  let activeDate=dateCR().iso;
+  // La Agenda es una consulta: admite fechas historicas (incluidos domingos).
+  // Pero si hoy es domingo cerrado, mostrar por defecto el siguiente dia habil.
+  const agendaInitialDate = sunday(dateCR().iso) ? firstBookableDate() : dateCR().iso;
+  let activeDate=agendaInitialDate;
   const dateLabel=make('label','yc-agenda-label','Fecha de agenda');
   const allDates=make('label','yc-all-dates');const check=make('input');check.type='checkbox';check.checked=Boolean(agendaClient&&!agendaAdmin);
   allDates.append(icon('calendar2-check'),check,make('span','','Todas las fechas'));
   allDates.setAttribute('title','Mostrar todas las fechas de la agenda');
   dateFilter.append(dateLabel);agendaControls.append(dateFilter,allDates);
-  const search=make('input','yc-search');search.type='search';search.placeholder='Buscar cliente o barbero…';search.setAttribute('aria-label','Buscar citas');agendaControls.append(search,allDates);
+  const search=make('input','yc-search');search.type='search';
+  search.placeholder=agendaClient && !agendaAdmin ? 'Buscar por barbero en mis citas…' : 'Buscar cliente o barbero…';
+  search.setAttribute('aria-label',agendaClient && !agendaAdmin ? 'Buscar en mis citas' : 'Buscar citas');
+  agendaControls.append(search,allDates);
   if (agendaAdmin||agendaClient) {
     agendaPanel.insertBefore(agendaControls,agendaPanel.querySelector('.yc-summary')||agendaAdmin||agendaClient);
     const agendaDate=datePicker({hiddenId:'ycVirtualFecha',host:dateFilter,forAgenda:true});
+    // Reservas: domingos prohibidos. Agenda: se pueden consultar si el usuario los elige.
+    // Solo se evita empezar en un dia cerrado.
+    agendaDate?.setDate(agendaInitialDate,true);
     // DatePicker puede trabajar como filtro sin input hidden real.
     if(agendaDate){const s=agendaDate.selects;const update=()=>{activeDate=toISO(+s.anio.value,+s.mes.value,+s.dia.value);adminPager?.reset();mobilePager?.reset();clientPager?.reset();};
       Object.values(s).forEach(el=>el.addEventListener('change',update));}
@@ -2976,6 +3005,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('resize',()=>{
     positionSheetActions();
+    positionBookingSummaries();
     const sheet=window.matchMedia('(max-width: 767px)').matches && Boolean(agendaAdmin||agendaClient) && (currentState.tab==='crear'||currentState.tab==='editar');
     document.body.classList.toggle('yc-lock-page',sheet);
     root.classList.toggle('yc-mobile-sheet',sheet);

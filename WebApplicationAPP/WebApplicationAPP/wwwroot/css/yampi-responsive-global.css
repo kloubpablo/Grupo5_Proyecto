@@ -69,3 +69,69 @@
     gap: 10px;
   }
 }
+/* YAMPI | Todas las tablas administrativas se convierten en fichas accesibles en telefono.
+   No depende de overflow-x: auto ni obliga a desplazar horizontalmente. */
+@media(max-width: 767px) {
+  html, body, #page-wrapper, #main {max-width:100%; min-width:0;}
+  #main :is(.agenda-table-wrapper, .atencion-table-wrapper, .pagos-table-wrapper,
+      .clientes-table-wrapper, .usuarios-table-wrapper, .roles-table-wrapper,
+      .rep-table-wrapper, .dashboard-table-container, .table-responsive):has(> table.yampi-mobile-cards) {
+    overflow-x: visible !important; overflow-y: visible !important;
+    max-width: 100% !important; width: 100%; min-width: 0;
+  }
+  #main table.yampi-mobile-cards {
+    display: block !important; width: 100% !important;
+    min-width: 0 !important; max-width: 100% !important;
+    table-layout: auto !important; border: 0; margin: 0;
+  }
+  #main table.yampi-mobile-cards > thead { display:none !important; }
+  #main table.yampi-mobile-cards > tbody { display:block !important; width:100%; }
+  #main table.yampi-mobile-cards > tbody > tr:not([hidden]) {
+    display: block !important; width: 100%; min-width: 0; max-width: 100%;
+    padding: 10px 13px; margin: 0; border: 0; border-bottom: 1px solid var(--y-border);
+    background: transparent; height: auto !important;
+  }
+  #main table.yampi-mobile-cards > tbody > tr:last-child {border-bottom:0;}
+  #main table.yampi-mobile-cards > tbody > tr > td,
+  #main table.yampi-mobile-cards > tbody > tr > th {
+    display: grid !important; grid-template-columns: minmax(80px,34%) minmax(0,1fr);
+    gap: 12px; align-items:center; width: 100% !important; min-width: 0;
+    max-width: 100%; height: auto !important; min-height: 34px;
+    padding: 7px 0 !important; margin: 0 !important;
+    border: 0 !important; text-align: left !important;
+    color: var(--y-text); font-size:12px; white-space:normal;
+    overflow-wrap:anywhere; word-break:normal;
+  }
+  #main table.yampi-mobile-cards > tbody > tr > :is(td,th)::before {
+    content:attr(data-yampi-label); display:block; min-width:0;
+    color:var(--y-muted); font-size:10px; font-weight:700;
+    letter-spacing:.04em; text-transform:uppercase; white-space:normal;
+  }
+  #main table.yampi-mobile-cards > tbody > tr > :is(td,th)[data-yampi-full] {
+    display:block!important; width:100%;
+  }
+  #main table.yampi-mobile-cards > tbody > tr > :is(td,th)[data-yampi-full]::before {display:none;}
+  #main table.yampi-mobile-cards > tbody > tr :is(.atencion-client,.clientes-client,.usuarios-client,.pagos-client) {
+    min-width: 0; max-width:100%; overflow-wrap:anywhere;
+  }
+  #main table.yampi-mobile-cards > tbody > tr :is(strong,span,a) {max-width:100%;}
+  #main table.yampi-mobile-cards > tbody > tr td form {
+    display:inline-flex; max-width:100%; margin:2px 3px 2px 0; vertical-align:middle;
+  }
+  #main table.yampi-mobile-cards > tbody > tr :is(button,.btn) {
+    min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere;
+  }
+  #main table.yampi-mobile-cards > tbody > tr > td:last-child:has(button) {
+    display:flex !important; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:7px;
+  }
+  #main table.yampi-mobile-cards > tbody > tr > td:last-child:has(button)::before {
+    flex-basis:100%;
+  }
+  #main table.yampi-mobile-cards > tbody > tr[style*="display: none"],
+  #main table.yampi-mobile-cards > tbody > tr[hidden] {display:none!important;}
+  #main table.yampi-mobile-cards > tbody > tr:hover {transform:none!important;}
+}
+@media(max-width: 375px) {
+ #main table.yampi-mobile-cards > tbody > tr > td {grid-template-columns:minmax(70px,31%) minmax(0,1fr);gap:7px;}
+}
+
