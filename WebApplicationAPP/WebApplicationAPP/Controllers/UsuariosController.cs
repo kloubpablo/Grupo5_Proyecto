@@ -69,7 +69,7 @@ namespace WebApplicationAPP.Controllers
         public IActionResult Index()
         {
             if (!EsAdmin())
-                return RedirectToAction("Index", "Dashboard");
+                return StatusCode(403);
 
             ViewBag.Roles = _context.Roles
                 .Where(r => r.Estado)
@@ -92,7 +92,7 @@ namespace WebApplicationAPP.Controllers
         public IActionResult Crear()
         {
             if (!EsAdmin())
-                return RedirectToAction("Index", "Dashboard");
+                return StatusCode(403);
 
             return RedirectToAction(nameof(Index));
         }
@@ -182,7 +182,7 @@ namespace WebApplicationAPP.Controllers
         public IActionResult Editar(int id)
         {
             if (!EsAdmin())
-                return RedirectToAction("Index", "Dashboard");
+                return StatusCode(403);
 
             return RedirectToAction(nameof(Index));
         }
@@ -285,7 +285,7 @@ namespace WebApplicationAPP.Controllers
         public IActionResult CambiarRol(int id)
         {
             if (!EsAdmin())
-                return RedirectToAction("Index", "Dashboard");
+                return StatusCode(403);
 
             return RedirectToAction(nameof(Index));
         }

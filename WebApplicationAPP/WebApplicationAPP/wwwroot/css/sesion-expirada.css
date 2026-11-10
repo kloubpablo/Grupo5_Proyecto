@@ -1,0 +1,71 @@
+.sesion-expirada {
+    width: min(480px, calc(100% - 32px));
+    max-height: calc(100svh - 48px);
+    margin: auto;
+    padding: clamp(24px, 5vw, 36px);
+    overflow-y: auto;
+    color: var(--y-text);
+    background: var(--y-surface);
+    border: 1px solid var(--y-border);
+    border-radius: var(--y-radius-lg);
+    box-shadow: 0 20px 64px rgba(0, 0, 0, .3);
+    text-align: center;
+}
+
+.sesion-expirada::backdrop {
+    background: rgba(0, 0, 0, .4);
+}
+
+html:has(.sesion-expirada[open]) {
+    overflow: hidden;
+}
+
+.sesion-expirada-marca {
+    color: var(--y-gold);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.sesion-expirada h2 {
+    margin: 20px 0 12px;
+    color: var(--y-text);
+    font-size: 26px;
+    line-height: 1.25;
+}
+
+.sesion-expirada p {
+    margin: 0;
+    color: var(--y-text-soft);
+    font-size: 16px;
+}
+
+.sesion-expirada-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.sesion-expirada-acciones a {
+    display: inline-flex;
+    justify-content: center;
+    padding: 12px 18px;
+    border: 1px solid var(--y-gold);
+    border-radius: var(--y-radius-sm);
+    color: var(--y-gold);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.sesion-expirada-acciones .sesion-expirada-login,
+.sesion-expirada-acciones a:hover {
+    color: var(--y-bg);
+    background: var(--y-gold);
+}
+
+.sesion-expirada-acciones a:focus-visible {
+    outline: 3px solid var(--y-gold-light);
+    outline-offset: 4px;
+}

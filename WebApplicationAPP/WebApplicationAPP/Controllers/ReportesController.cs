@@ -59,7 +59,7 @@ namespace WebApplicationAPP.Controllers
         public IActionResult PorFecha()
         {
             if (!TienePermiso("Reportes/Index"))
-                return RedirectToAction("Index", "Dashboard");
+                return StatusCode(403);
 
             return View();
         }
@@ -69,7 +69,7 @@ namespace WebApplicationAPP.Controllers
         public IActionResult PorFecha(DateOnly fecha)
         {
             if (!TienePermiso("Reportes/Index"))
-                return RedirectToAction("Index", "Dashboard");
+                return StatusCode(403);
 
             decimal total = _context.Pagos
                 .Where(p => p.Fecha == fecha)
@@ -96,7 +96,7 @@ namespace WebApplicationAPP.Controllers
         public IActionResult ClientesFrecuentes()
         {
             if (!TienePermiso("Reportes/Index"))
-                return RedirectToAction("Index", "Dashboard");
+                return StatusCode(403);
 
             var clientes = _context.VwClientesFrecuentes
                 .OrderByDescending(c => c.TotalCitas)

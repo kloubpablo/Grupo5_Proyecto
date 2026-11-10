@@ -1,0 +1,90 @@
+.estado-page {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 24px;
+}
+
+.estado-card {
+    width: 100%;
+    max-width: 640px;
+    padding: clamp(24px, 6vw, 56px);
+    text-align: center;
+    background: var(--y-surface);
+    border: 1px solid var(--y-border);
+    border-radius: var(--y-radius-lg);
+    box-shadow: var(--y-shadow);
+}
+
+.estado-brand {
+    display: inline-block;
+    color: var(--y-gold);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.estado-brand span {
+    display: block;
+    color: var(--y-muted);
+    font-size: 11px;
+    letter-spacing: 4px;
+}
+
+.estado-code {
+    margin: 24px 0 8px;
+    color: var(--y-gold);
+    font-size: clamp(64px, 16vw, 96px);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.estado-card h1 {
+    margin: 20px 0 16px;
+    font-size: clamp(24px, 5vw, 32px);
+}
+
+.estado-message {
+    margin: 0;
+    color: var(--y-text-soft);
+    font-size: 16px;
+}
+
+.estado-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.estado-link {
+    padding: 12px 20px;
+    border: 1px solid var(--y-gold);
+    border-radius: var(--y-radius-sm);
+    color: var(--y-gold);
+    font-weight: 600;
+}
+
+.estado-link-primary,
+.estado-link:hover {
+    background: var(--y-gold);
+    color: var(--y-bg);
+}
+
+.estado-link-primary:hover {
+    background: var(--y-gold-light);
+    color: var(--y-bg);
+}
+
+.estado-card a:focus-visible {
+    outline: 3px solid var(--y-gold-light);
+    outline-offset: 5px;
+}
+
+.estado-help {
+    margin: 24px 0 0;
+    color: var(--y-muted);
+    font-size: 14px;
+}

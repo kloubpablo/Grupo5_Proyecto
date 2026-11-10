@@ -17,19 +17,22 @@ namespace WebApplicationAPP.Controllers
         private readonly IConfiguration _config;
         private readonly ILogger<SeguridadController> _logger;
         private readonly GmailApiEmailSender _gmailApi;
+        private readonly SessionLifetime _sessionLifetime;
 
         public SeguridadController(
             YampiBarbershopContext context,
             IPasswordHasher<Usuario> hasher,
             IConfiguration config,
             ILogger<SeguridadController> logger,
-            GmailApiEmailSender gmailApi)
+            GmailApiEmailSender gmailApi,
+            SessionLifetime sessionLifetime)
         {
             _context = context;
             _hasher = hasher;
             _config = config;
             _logger = logger;
             _gmailApi = gmailApi;
+            _sessionLifetime = sessionLifetime;
         }
 
         // ==========================================
@@ -234,6 +237,17 @@ namespace WebApplicationAPP.Controllers
                 user.Nombre
             );
 
+            _sessionLifetime.Renew(HttpContext);
+            // Marca de navegacion; no autentica ni concede permisos.
+            Response.Cookies.Append("Yampi.SesionIniciada", "1", new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = Request.IsHttps,
+                SameSite = SameSiteMode.Lax,
+                IsEssential = true,
+                Path = Request.PathBase.HasValue ? Request.PathBase.Value : "/"
+            });
+
             if (user.ContraTemp)
                 return RedirectToAction(nameof(CambiarContrasena));
 
@@ -247,9 +261,9 @@ namespace WebApplicationAPP.Controllers
         [HttpGet]
         public IActionResult Logout()
         {
-            HttpContext.Session.Clear();
+            _sessionLifetime.End(HttpContext);
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "YampiBarberShop");
         }
 
         // ==========================================
@@ -606,7 +620,7 @@ namespace WebApplicationAPP.Controllers
             await transaccion.CommitAsync();
 
             // Limpiar sesión
-            HttpContext.Session.Clear();
+            _sessionLifetime.End(HttpContext);
 
             TempData["Mensaje"] =
                 "Contraseña actualizada correctamente. Ya puedes iniciar sesión.";

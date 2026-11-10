@@ -1,0 +1,14 @@
+@model bool
+<link rel="stylesheet" href="~/css/sesion-expirada.css" asp-append-version="true" />
+<dialog id="sesionExpirada" class="sesion-expirada" aria-labelledby="sesionExpiradaTitulo"
+        aria-describedby="sesionExpiradaMensaje" data-expired="@(Model ? "true" : "false")"
+        data-status-url="@Url.Action("EstadoSesion", "Home")">
+    <span class="sesion-expirada-marca">YAMPI BARBERSHOP</span>
+    <h2 id="sesionExpiradaTitulo">Tu sesión ha expirado</h2>
+    <p id="sesionExpiradaMensaje">Tu sesión ha expirado por inactividad. ¿Quieres iniciar sesión otra vez?</p>
+    <div class="sesion-expirada-acciones">
+        <a class="sesion-expirada-login" asp-controller="Seguridad" asp-action="Index" asp-route-sesionFinalizada="true" autofocus>Sí, iniciar sesión</a>
+        <a asp-controller="Seguridad" asp-action="Logout">Volver al inicio</a>
+    </div>
+</dialog>
+<script src="~/js/sesion-expirada.js" asp-append-version="true" defer></script>

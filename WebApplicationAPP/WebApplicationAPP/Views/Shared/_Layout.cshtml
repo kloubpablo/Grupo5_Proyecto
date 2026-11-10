@@ -764,6 +764,10 @@
     
     <script src="~/js/layout-responsive.js" asp-append-version="true"></script>
 
+    @if (usuarioNav != null)
+    {
+        @await Html.PartialAsync("_SesionExpirada", false)
+    }
 </body>
 
 </html>

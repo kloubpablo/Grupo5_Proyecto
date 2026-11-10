@@ -49,11 +49,11 @@ namespace WebApplicationAPP.Controllers
                 Servicios = await _context.Servicios
                     .AsNoTracking()
                     .OrderBy(s => s.Nombre)
-                    .ToListAsync(),
+                    .ToListAsync(HttpContext.RequestAborted),
 
                 Contacto = await _context.Contactos
                     .AsNoTracking()
-                    .FirstOrDefaultAsync()
+                    .FirstOrDefaultAsync(HttpContext.RequestAborted)
             };
 
             string carpeta = Path.Combine(_env.WebRootPath, "imagenes", "galeria");

@@ -54,7 +54,7 @@ namespace WebApplicationAPP.Controllers
         public IActionResult Index()
         {
             if (!EsAdministradorActual())
-                return RedirectToAction("Index", "Dashboard");
+                return StatusCode(403);
 
             var roles = _context.Roles
                 .OrderByDescending(r => r.IdRol)
@@ -71,7 +71,7 @@ namespace WebApplicationAPP.Controllers
         public IActionResult Crear()
         {
             if (!EsAdministradorActual())
-                return RedirectToAction("Index", "Dashboard");
+                return StatusCode(403);
 
             return RedirectToAction(nameof(Index));
         }

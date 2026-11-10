@@ -3,8 +3,13 @@
 @inject YampiBarbershopContext PublicDb
 @{
     string? titulo = ViewData["Title"]?.ToString();
-    var footerContacto = (ViewData.Model as InicioPublicoViewModel)?.Contacto
-        ?? await PublicDb.Contactos.AsNoTracking().FirstOrDefaultAsync();
+    var inicio = ViewData.Model as InicioPublicoViewModel;
+    Contacto? footerContacto = inicio?.Contacto;
+    // El inicio ya cargo el contacto; las otras vistas lo esperan aqui.
+    if (inicio == null)
+    {
+        footerContacto = await PublicDb.Contactos.AsNoTracking().FirstOrDefaultAsync(Context.RequestAborted);
+    }
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -31,10 +36,14 @@
         <div id="publicoMain">
             @RenderBody()
         </div>
-        @await Html.PartialAsync("_YampiPublicFooter", footerContacto)
+        @await Html.PartialAsync("_YampiPublicFooter", footerContacto, new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { Model = footerContacto })
     </div>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/inicio-publico.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
+    @if (Context.Session.GetInt32("IdUsuario").HasValue)
+    {
+        @await Html.PartialAsync("_SesionExpirada", false)
+    }
 </body>
 </html>

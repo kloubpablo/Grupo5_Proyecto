@@ -11,7 +11,7 @@ namespace WebApplicationAPP.Controllers
     {
         private readonly YampiBarbershopContext _context;
 
-        public DashboardController(YampiBarbershopContext context)
+        public DashboardController([FromKeyedServices("DashboardLectura")] YampiBarbershopContext context)
         {
             _context = context;
         }
@@ -102,7 +102,7 @@ namespace WebApplicationAPP.Controllers
             if (usuario == null) return RedirectToAction("Index", "Seguridad");
             if (usuario.IdRolNavigation.Nombre == "Barbero")
             {
-                if (!PermisosHelper.TienePermiso(_context, "Barbero", "Dashboard/Index"))
+                if (!PermisosHelper.TienePermiso(_context, usuario, "Dashboard/Index"))
                     return StatusCode(403);
                 return await DashboardPersonal(usuario);
             }

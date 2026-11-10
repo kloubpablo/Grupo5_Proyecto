@@ -29,7 +29,9 @@ public class AtencionController : Controller
         PermisosHelper.TienePermiso(_db, u, clave);
 
     private IActionResult SinAcceso(Usuario? u) =>
-        u == null ? RedirectToAction("Index", "Seguridad") : StatusCode(403);
+        u == null && !HttpContext.Session.GetInt32("IdUsuario").HasValue
+            ? RedirectToAction("Index", "Seguridad")
+            : StatusCode(403);
 
     [HttpGet]
     public IActionResult Index()
