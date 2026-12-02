@@ -347,20 +347,22 @@ namespace WebApplicationAPP.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditarContacto(
-            int id,
-            string direccion,
-            string telefonos,
-            string correo,
-            string horarios,
-            string whatsapp,
-            string instagram,
-            string facebook,
-            string tiktok,
-            string ubicacion)
+     int id,
+     string direccion,
+     string telefonos,
+     string correo,
+     string horarios,
+     string whatsapp,
+     string instagram,
+     string facebook,
+     string tiktok,
+     string ubicacion)
         {
-            if (!EsAdministradorActual()) return StatusCode(403);
-            var contacto = _context.Contactos
-                .FirstOrDefault(c => c.Id == id);
+            if (!EsAdministradorActual())
+                return StatusCode(403);
+
+            var contacto = await _context.Contactos
+                .FirstOrDefaultAsync(c => c.Id == id);
 
             if (contacto == null)
             {
@@ -368,23 +370,31 @@ namespace WebApplicationAPP.Controllers
                 return RedirectToAction(nameof(ControlContacto));
             }
 
+            string ubicacionAnterior = contacto.Ubicacion ?? "";
+
             string enlace = (ubicacion ?? "").Trim();
 
-            if (!string.IsNullOrWhiteSpace(enlace))
+            if (!string.Equals(
+                enlace,
+                ubicacionAnterior,
+                StringComparison.Ordinal))
             {
-                string? mapaEmbed =
-                    await ConvertirGoogleMapsAsync(enlace);
-
-                if (string.IsNullOrWhiteSpace(mapaEmbed))
+                if (!string.IsNullOrWhiteSpace(enlace))
                 {
-                    TempData["Error"] =
-                        "No se pudo obtener la ubicacion del enlace. " +
-                        "Comprueba que sea un enlace valido de Google Maps.";
+                    string? mapaEmbed =
+                        await ConvertirGoogleMapsAsync(enlace);
 
-                    return RedirectToAction(nameof(ControlContacto));
+                    if (string.IsNullOrWhiteSpace(mapaEmbed))
+                    {
+                        TempData["Error"] =
+                            "No se pudo obtener la ubicacion del enlace. " +
+                            "Comprueba que sea un enlace valido de Google Maps.";
+
+                        return RedirectToAction(nameof(ControlContacto));
+                    }
+
+                    enlace = mapaEmbed;
                 }
-
-                enlace = mapaEmbed;
             }
 
             contacto.Direccion = direccion;
@@ -397,7 +407,7 @@ namespace WebApplicationAPP.Controllers
             contacto.Tiktok = tiktok;
             contacto.Ubicacion = enlace;
 
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
             TempData["Mensaje"] =
                 "Informacion de contacto actualizada correctamente.";
