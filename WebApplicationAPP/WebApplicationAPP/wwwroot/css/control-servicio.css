@@ -331,6 +331,8 @@
 }
 
 .servicio-card-footer {
+  display: grid;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -553,6 +555,21 @@ textarea.servicio-form-input {
 .servicio-btn-cancel:hover {
   background: var(--y-card);
   color: var(--y-text);
+}
+
+.servicio-btn-delete {
+  border-color: var(--y-danger);
+  color: var(--y-danger);
+}
+
+.servicio-btn-delete:hover {
+  background: var(--y-danger-soft, var(--y-card));
+  color: var(--y-danger);
+}
+
+.servicio-btn-delete:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 @media (max-width: 1050px) {

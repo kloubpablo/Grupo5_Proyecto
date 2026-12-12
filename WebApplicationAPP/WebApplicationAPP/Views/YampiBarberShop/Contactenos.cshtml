@@ -55,7 +55,7 @@
 
                 <div class="info-item">
                     <h5>🕒 Horario</h5>
-                    <p>@Model.Horarios</p>
+                    <p style="white-space: pre-line">@Model.Horarios</p>
                 </div>
 
                 <div class="info-item">
@@ -89,14 +89,13 @@
 
 
 
-                    <iframe src="@Model.Ubicacion" 
-                    width="600" 
-                    height="450" 
-                    style="border:0;" 
-                    allowfullscreen="" 
-                    loading="lazy" 
-                    referrerpolicy="strict-origin-when-cross-origin">
-                    </iframe>
+                    @if (WebApplicationAPP.Services.GoogleMapsService.ParaInsertar(Model.Ubicacion) is string mapaUrl)
+                    {
+                        <iframe src="@mapaUrl" title="Ubicación de Yampi BarberShop"
+                                width="600" height="450" style="border:0;" allowfullscreen
+                                loading="lazy" referrerpolicy="strict-origin-when-cross-origin">
+                        </iframe>
+                    }
 
                 </div>
 

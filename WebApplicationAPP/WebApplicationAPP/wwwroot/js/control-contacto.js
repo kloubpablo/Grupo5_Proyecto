@@ -40,6 +40,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function cerrarEdicion() {
 
+        if (errores) {
+            window.location.replace(formulario.dataset.vistaUrl);
+            return;
+        }
+
         formulario.reset();
 
         edicion.hidden = true;

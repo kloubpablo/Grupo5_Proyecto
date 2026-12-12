@@ -1,66 +1,98 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    // ==========================================
-    // ELEMENTOS DE FOTO
-    // ==========================================
-
+    const pagina = document.getElementById("perfilPagina");
+    const formulario = document.getElementById("perfilFormulario");
     const avatarButton = document.getElementById("perfilAvatarButton");
     const avatarImagen = document.getElementById("perfilAvatarImagen");
+    const fotoCabecera = document.getElementById("yampiFotoPerfil");
     const avatarIniciales = document.getElementById("perfilIniciales");
-
     const fotoInput = document.getElementById("perfilFotoInput");
     const btnCambiarFoto = document.getElementById("perfilCambiarFoto");
     const btnEliminarFoto = document.getElementById("perfilEliminarFoto");
+    const fotoEstado = document.getElementById("perfilFotoEstado");
 
-    const usuarioId = window.perfilUsuarioId;
+    let vistaPreviaUrl;
 
-    const claveFoto = `yampi_perfil_foto_${usuarioId}`;
+    function mostrarEstado(mensaje = "", error = false) {
+        fotoEstado.textContent = mensaje;
+        fotoEstado.hidden = !mensaje;
+        fotoEstado.classList.toggle("error", error);
+        fotoEstado.classList.toggle("success", Boolean(mensaje) && !error);
+    }
 
-    // ==========================================
-    // CARGAR FOTO GUARDADA
-    // ==========================================
+    function bloquearControles(bloqueado) {
+        avatarButton.disabled = bloqueado;
+        btnCambiarFoto.disabled = bloqueado;
+        btnEliminarFoto.disabled = bloqueado;
+        fotoInput.disabled = bloqueado;
+    }
 
     function mostrarFoto(imagen) {
-
-        avatarImagen.src = imagen;
-        avatarImagen.hidden = false;
-
-        avatarIniciales.hidden = true;
-        btnEliminarFoto.hidden = false;
-    }
-
-    function mostrarIniciales() {
-
-        avatarImagen.removeAttribute("src");
-        avatarImagen.hidden = true;
-
-        avatarIniciales.hidden = false;
-        btnEliminarFoto.hidden = true;
-    }
-
-    function cargarFoto() {
-
-        try {
-
-            const imagenGuardada = localStorage.getItem(claveFoto);
-
-            if (imagenGuardada) {
-                mostrarFoto(imagenGuardada);
-            } else {
-                mostrarIniciales();
+        const urlAnterior = vistaPreviaUrl;
+        vistaPreviaUrl = imagen ? URL.createObjectURL(imagen) : undefined;
+        if (vistaPreviaUrl) {
+            avatarImagen.src = vistaPreviaUrl;
+            if (fotoCabecera) fotoCabecera.src = vistaPreviaUrl;
+        } else {
+            avatarImagen.removeAttribute("src");
+            if (fotoCabecera) {
+                fotoCabecera.hidden = true;
+                fotoCabecera.removeAttribute("src");
             }
+        }
+        if (urlAnterior) URL.revokeObjectURL(urlAnterior);
 
+        avatarImagen.hidden = !imagen;
+        avatarIniciales.hidden = Boolean(imagen);
+        btnEliminarFoto.hidden = !imagen;
+    }
+
+    async function solicitarFoto(url, cuerpo, mensajeError) {
+        let respuesta;
+        try {
+            respuesta = await fetch(url, {
+                method: cuerpo ? "POST" : "GET",
+                body: cuerpo,
+                cache: "no-store",
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            });
+        } catch {
+            throw new Error(mensajeError);
+        }
+
+        if (respuesta.status === 204) return null;
+        if (!cuerpo && respuesta.ok && respuesta.headers.get("Content-Type") === "image/jpeg") {
+            return respuesta.blob();
+        }
+        if (respuesta.status === 401 || respuesta.status === 403) {
+            throw new Error("Inicia sesión de nuevo para administrar tu foto.");
+        }
+        if (!respuesta.ok && respuesta.headers.get("Content-Type")?.includes("application/json")) {
+            const error = await respuesta.json().catch(() => null);
+            if (error?.mensaje) throw new Error(error.mensaje);
+        }
+        throw new Error(mensajeError);
+    }
+
+    function crearFormularioFoto() {
+        const datos = new FormData();
+        const token = formulario.querySelector('input[name="__RequestVerificationToken"]');
+        datos.append(token.name, token.value);
+        return datos;
+    }
+
+    async function cargarFoto() {
+        bloquearControles(true);
+        try {
+            const imagen = await solicitarFoto(pagina.dataset.fotoUrl, null, "No se pudo cargar la foto de perfil.");
+            mostrarFoto(imagen);
         } catch (error) {
-
-            console.warn("No se pudo cargar la foto de perfil.", error);
-            mostrarIniciales();
+            mostrarEstado(error.message, true);
+        } finally {
+            bloquearControles(false);
         }
     }
-
-    // ==========================================
-    // ABRIR SELECTOR DE ARCHIVOS
-    // ==========================================
 
     function abrirSelectorFoto() {
         fotoInput.click();
@@ -68,135 +100,86 @@ document.addEventListener("DOMContentLoaded", function () {
 
     avatarButton.addEventListener("click", abrirSelectorFoto);
     btnCambiarFoto.addEventListener("click", abrirSelectorFoto);
-
-    // ==========================================
-    // SELECCIONAR Y GUARDAR FOTO
-    // ==========================================
-
-    fotoInput.addEventListener("change", function () {
-
-        const archivo = this.files[0];
-
-        if (!archivo) return;
-
-        const formatosPermitidos = [
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        ];
-
-        if (!formatosPermitidos.includes(archivo.type)) {
-
-            alert("Selecciona una imagen JPG, PNG o WEBP.");
-            fotoInput.value = "";
-            return;
-        }
-
-        if (archivo.size > 2 * 1024 * 1024) {
-
-            alert("La imagen no puede superar los 2 MB.");
-            fotoInput.value = "";
-            return;
-        }
-
-        const lector = new FileReader();
-
-        lector.onload = function (evento) {
-
-            const imagenOriginal = new Image();
-
-            imagenOriginal.onload = function () {
-
-                // Redimensionar para ahorrar espacio
-                // dentro del almacenamiento del navegador.
-
-                const canvas = document.createElement("canvas");
-
-                const tamaño = 320;
-
-                canvas.width = tamaño;
-                canvas.height = tamaño;
-
-                const contexto = canvas.getContext("2d");
-
-                const lado = Math.min(
-                    imagenOriginal.width,
-                    imagenOriginal.height
-                );
-
-                const origenX = (
-                    imagenOriginal.width - lado
-                ) / 2;
-
-                const origenY = (
-                    imagenOriginal.height - lado
-                ) / 2;
-
-                contexto.drawImage(
-                    imagenOriginal,
-                    origenX,
-                    origenY,
-                    lado,
-                    lado,
-                    0,
-                    0,
-                    tamaño,
-                    tamaño
-                );
-
-                const imagenFinal = canvas.toDataURL(
-                    "image/jpeg",
-                    0.82
-                );
-
-                try {
-
-                    localStorage.setItem(
-                        claveFoto,
-                        imagenFinal
-                    );
-
-                    mostrarFoto(imagenFinal);
-
-                } catch (error) {
-
-                    alert(
-                        "No se pudo guardar la foto. El almacenamiento del navegador puede estar lleno o deshabilitado."
-                    );
-
-                }
-
-                fotoInput.value = "";
-            };
-
-            imagenOriginal.onerror = function () {
-                alert("No se pudo procesar la imagen.");
-                fotoInput.value = "";
-            };
-
-            imagenOriginal.src = evento.target.result;
-        };
-
-        lector.readAsDataURL(archivo);
+    avatarImagen.addEventListener("error", () => {
+        mostrarFoto(null);
+        mostrarEstado("No se pudo mostrar la foto de perfil.", true);
     });
 
-    // ==========================================
-    // ELIMINAR FOTO
-    // ==========================================
-
-    btnEliminarFoto.addEventListener("click", function () {
-
-        const confirmar = confirm(
-            "¿Deseas eliminar tu foto de perfil?"
-        );
-
-        if (!confirmar) return;
-
+    async function prepararFoto(archivo) {
+        const url = URL.createObjectURL(archivo);
         try {
-            localStorage.removeItem(claveFoto);
-            mostrarIniciales();
+            const original = new Image();
+            original.src = url;
+            await original.decode();
+
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 320;
+            const lado = Math.min(original.naturalWidth, original.naturalHeight);
+            const origenX = (original.naturalWidth - lado) / 2;
+            const origenY = (original.naturalHeight - lado) / 2;
+
+            canvas.getContext("2d").drawImage(
+                original, origenX, origenY, lado, lado, 0, 0, canvas.width, canvas.height
+            );
+
+            return await new Promise((resolve, reject) => {
+                canvas.toBlob(imagen => {
+                    if (imagen) resolve(imagen);
+                    else reject(new Error("No se pudo preparar la foto."));
+                }, "image/jpeg", 0.82);
+            });
+        } catch {
+            throw new Error("No se pudo procesar la imagen.");
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    }
+
+    fotoInput.addEventListener("change", async () => {
+        const archivo = fotoInput.files[0];
+        fotoInput.value = "";
+        if (!archivo) return;
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(archivo.type)) {
+            mostrarEstado("Selecciona una imagen JPG, PNG o WebP.", true);
+            return;
+        }
+        if (archivo.size > 2 * 1024 * 1024) {
+            mostrarEstado("La imagen no puede superar los 2 MB.", true);
+            return;
+        }
+
+        bloquearControles(true);
+        mostrarEstado();
+        try {
+            const imagen = await prepararFoto(archivo);
+            const datos = crearFormularioFoto();
+            datos.append("foto", imagen, "perfil.jpg");
+            await solicitarFoto(pagina.dataset.guardarFotoUrl, datos, "No se pudo guardar la foto de perfil.");
+            mostrarFoto(imagen);
+            mostrarEstado("Foto guardada en tu cuenta.");
         } catch (error) {
-            alert("No se pudo eliminar la foto almacenada.");
+            mostrarEstado(error.message, true);
+        } finally {
+            bloquearControles(false);
+        }
+    });
+
+    btnEliminarFoto.addEventListener("click", async () => {
+        if (!confirm("¿Deseas eliminar tu foto de perfil?")) return;
+
+        bloquearControles(true);
+        mostrarEstado();
+        try {
+            await solicitarFoto(
+                pagina.dataset.eliminarFotoUrl, crearFormularioFoto(), "No se pudo eliminar la foto de perfil."
+            );
+            mostrarFoto(null);
+            mostrarEstado("Foto de perfil eliminada.");
+        } catch (error) {
+            mostrarEstado(error.message, true);
+        } finally {
+            bloquearControles(false);
         }
     });
 
@@ -336,10 +319,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // VALIDAR CONTRASEÑA ANTES DE GUARDAR
     // ==========================================
 
-    const formulario = document.getElementById(
-        "perfilFormulario"
-    );
-
     formulario.addEventListener("submit", function (evento) {
 
         if (!passwordDrawer.classList.contains("open")) {
@@ -387,6 +366,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // INICIALIZAR
     // ==========================================
 
-    cargarFoto();
+    void cargarFoto();
 
 });

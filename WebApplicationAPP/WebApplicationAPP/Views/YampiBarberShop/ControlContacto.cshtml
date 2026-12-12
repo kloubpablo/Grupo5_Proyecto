@@ -44,7 +44,7 @@
                     id="btnEditarContacto">
 
                 <i class="bi bi-pencil-square"></i>
-                <span>Editar informacion</span>
+                <span>Editar información</span>
 
             </button>
         }
@@ -332,48 +332,9 @@
 
             <div class="contacto-map-card">
 
-                @{
-                    Uri? mapaUri = null;
-
-                    bool mapaValido =
-                        !string.IsNullOrWhiteSpace(Model.Ubicacion) &&
-                        Uri.TryCreate(
-                            Model.Ubicacion,
-                            UriKind.Absolute,
-                            out mapaUri
-                        ) &&
-                        mapaUri != null &&
-                        mapaUri.Scheme == Uri.UriSchemeHttps &&
-                        (
-                            mapaUri.Host == "www.google.com" ||
-                            mapaUri.Host == "google.com"
-                        ) &&
-                        mapaUri.AbsolutePath.StartsWith(
-                            "/maps",
-                            StringComparison.OrdinalIgnoreCase
-                        ) &&
-                        mapaUri.Query.Contains(
-                            "output=embed",
-                            StringComparison.OrdinalIgnoreCase
-                        )
-                        ||
-                        (
-                            mapaUri != null &&
-                            mapaUri.Scheme == Uri.UriSchemeHttps &&
-                            (
-                                mapaUri.Host == "www.google.com" ||
-                                mapaUri.Host == "google.com"
-                            ) &&
-                            mapaUri.AbsolutePath.StartsWith(
-                                "/maps/embed",
-                                StringComparison.OrdinalIgnoreCase
-                            )
-                        );
-                }
-
-                @if (mapaValido)
+                @if (WebApplicationAPP.Services.GoogleMapsService.ParaInsertar(Model.Ubicacion) is string mapaUrl)
                 {
-                    <iframe src="@Model.Ubicacion"
+                    <iframe src="@mapaUrl"
                             title="Ubicacion de Yampi BarberShop"
                             loading="lazy"
                             allowfullscreen
@@ -433,6 +394,7 @@
             <form asp-controller="YampiBarberShop"
                   asp-action="EditarContacto"
                   method="post"
+                  data-vista-url="@Url.Action("ControlContacto", "YampiBarberShop")"
                   id="formContacto"
                   class="contacto-edit-form">
 
@@ -518,6 +480,7 @@
                                       name="horarios"
                                       rows="3"
                                       class="contacto-input">@Model.Horarios</textarea>
+                            <small>Escribe un horario por línea. Por ejemplo, Domingo: Cerrado.</small>
 
                         </div>
 
@@ -619,54 +582,28 @@
                         <i class="bi bi-map"></i>
 
                         <div>
-                            <h3>Ubicacion</h3>
-                            <p>
-                                Enlace de insercion del mapa.
-                            </p>
+                            <h3>Ubicación</h3>
+                            <p>Pega el enlace de Google Maps que obtienes al seleccionar Compartir y Copiar enlace.</p>
                         </div>
-
                     </div>
-
 
                     <div class="contacto-field">
-
                         <label for="contactoUbicacion">
-                            URL de Google Maps
+                            <i class="bi bi-geo-alt"></i>
+                            Enlace de Google Maps
                         </label>
-
-                        
-                        
-                        <div class="contacto-field">
-
-                            <label for="contactoUbicacion">
-                                <i class="bi bi-geo-alt"></i>
-                                Enlace de Google Maps
-                            </label>
-
-                            <input type="url"
-                                id="contactoUbicacion"
-                                name="ubicacion"
-                                value="@Model.Ubicacion"
-                                class="contacto-input"
-                                placeholder="https://maps.app.goo.gl/..." />
-
-                            <small>
-                                Pega un enlace de Google Maps.
-                                El sistema intentara mostrar automaticamente
-                                la ubicacion dentro de la pagina.
-                            </small>
-
-                        </div>
-
-
-
-                        <small>
-                            Utiliza la URL que aparece dentro
-                            del atributo src al insertar un mapa.
+                        <input type="url"
+                               id="contactoUbicacion"
+                               name="ubicacion"
+                               value="@Model.Ubicacion"
+                               class="contacto-input"
+                               placeholder="https://maps.app.goo.gl/..."
+                               aria-describedby="ayudaUbicacion" />
+                        <small id="ayudaUbicacion">
+                            Al guardar se convierte en una URL de inserción. También puedes pegar esa URL directamente.
                         </small>
-
+                        <span asp-validation-for="Ubicacion" class="text-danger"></span>
                     </div>
-
                 </div>
 
 

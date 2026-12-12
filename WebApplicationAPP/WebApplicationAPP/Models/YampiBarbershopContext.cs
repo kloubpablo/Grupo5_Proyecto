@@ -35,6 +35,8 @@ public partial class YampiBarbershopContext : DbContext
 
     public virtual DbSet<Usuario> Usuarios { get; set; }
 
+    public virtual DbSet<UsuarioFoto> UsuariosFotos { get; set; }
+
     public virtual DbSet<VwCitasDelDium> VwCitasDelDia { get; set; }
 
     public virtual DbSet<VwClientesFrecuente> VwClientesFrecuentes { get; set; }
@@ -49,6 +51,20 @@ public partial class YampiBarbershopContext : DbContext
 
     public virtual DbSet<Contacto> Contactos { get; set; }
 
+    public async Task<Contacto> ObtenerContactoAsync(CancellationToken cancellationToken)
+    {
+        // Si la tabla está vacía, el administrador puede guardar estos datos desde el panel.
+        return await Contactos.OrderBy(c => c.Id).FirstOrDefaultAsync(cancellationToken)
+            ?? new Contacto
+            {
+                Telefonos = "60003390",
+                Whatsapp = "60003390",
+                Instagram = "jeanpibarbershop",
+                Horarios = "Lunes a sábado: 7:00 AM - 9:00 PM\nDomingo: Cerrado",
+                Ubicacion = "https://www.google.com/maps?q=9.9905829%2C-84.1138621&output=embed"
+            };
+    }
+
     public virtual DbSet<Servicio> Servicios { get; set; }
 
     public virtual DbSet<RecuperacionContrasena> RecuperacionesContrasena { get; set; }
@@ -60,6 +76,17 @@ public partial class YampiBarbershopContext : DbContext
         modelBuilder.Entity<Usuario>(entity =>
         {
             entity.ToTable("usuarios");
+        });
+
+        modelBuilder.Entity<UsuarioFoto>(entity =>
+        {
+            entity.ToTable("usuarios_fotos");
+            entity.HasKey(f => f.IdUsuario);
+            entity.Property(f => f.IdUsuario).HasColumnName("id_usuario").ValueGeneratedNever();
+            entity.Property(f => f.Imagen).HasColumnName("imagen").HasColumnType("mediumblob");
+            entity.HasOne<Usuario>().WithOne()
+                .HasForeignKey<UsuarioFoto>(f => f.IdUsuario)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Cliente>(entity =>

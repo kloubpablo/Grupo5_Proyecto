@@ -13,6 +13,16 @@
     const isPhone = () => window.matchMedia('(max-width: 767px)').matches;
     const profileToggle = document.getElementById('yampiProfileToggle');
     const profileMenu = document.getElementById('yampiProfileMenu');
+    const fotoPerfil = document.getElementById('yampiFotoPerfil');
+    if (fotoPerfil) {
+      // Las iniciales permanecen debajo de la foto si la cuenta no tiene imagen.
+      fotoPerfil.addEventListener('load', () => { fotoPerfil.hidden = false; });
+      fotoPerfil.addEventListener('error', () => { fotoPerfil.hidden = true; });
+      // En Mi perfil se reutiliza la vista previa de perfil.js.
+      if (!document.getElementById('perfilPagina')) {
+        fotoPerfil.src = fotoPerfil.dataset.fotoUrl;
+      }
+    }
     const controlsToggle = document.getElementById('yampiControlsToggle');
     const controlsMenu = document.getElementById('yampiControlsMenu');
     if (!nav || !brand || !primary || !actions || !moreWrap || !moreToggle || !moreMenu) return;

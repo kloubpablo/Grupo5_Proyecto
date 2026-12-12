@@ -7,6 +7,15 @@ using WebApplicationAPP.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHttpClient<GoogleMapsService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+{
+    AllowAutoRedirect = false,
+    UseCookies = false
+});
+
 builder.Services.AddHttpClient<GmailApiEmailSender>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(25);

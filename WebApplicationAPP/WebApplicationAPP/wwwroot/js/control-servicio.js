@@ -376,4 +376,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+    const modalEliminar = document.getElementById("modalEliminarServicio");
+    if (modalEliminar) {
+        const eliminarId = document.getElementById("servicioEliminarId");
+        const eliminarNombre = document.getElementById("servicioEliminarNombre");
+        const btnEliminar = document.getElementById("btnEliminarServicio");
+
+        modalEliminar.addEventListener("show.bs.modal", event => {
+            const servicio = event.relatedTarget?.dataset;
+            eliminarId.value = servicio?.id ?? "";
+            eliminarNombre.textContent = servicio?.nombre?.trim() || "este servicio";
+            btnEliminar.disabled = !eliminarId.value;
+        });
+    }
+
 });

@@ -121,6 +121,24 @@
   transition: background .2s ease, border-color .2s ease;
 }
 
+#page-wrapper #nav .yampi-profile-toggle {
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+  border-color: var(--y-gold-dark);
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1;
+}
+
+#yampiFotoPerfil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 #page-wrapper #nav :is(.yampi-more-toggle, .yampi-profile-toggle):is(:hover, :focus-visible),
 #page-wrapper #nav :is(.yampi-more-toggle, .yampi-profile-toggle)[aria-expanded="true"] {
   background: var(--y-gold-tint);

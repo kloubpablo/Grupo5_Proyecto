@@ -55,17 +55,7 @@
     string? tiktok = RedSocialSegura(contacto?.Tiktok, "tiktok.com", true);
     string? whatsapp = WhatsappSeguro(contacto?.Whatsapp);
 
-    string? mapaUrl = null;
-    if (Uri.TryCreate(contacto?.Ubicacion, UriKind.Absolute, out Uri? uriMapa)
-        && uriMapa.Scheme == Uri.UriSchemeHttps
-        && (uriMapa.Host.Equals("google.com", StringComparison.OrdinalIgnoreCase)
-            || uriMapa.Host.EndsWith(".google.com", StringComparison.OrdinalIgnoreCase)
-            || uriMapa.Host.Equals("google.co.cr", StringComparison.OrdinalIgnoreCase)
-            || uriMapa.Host.EndsWith(".google.co.cr", StringComparison.OrdinalIgnoreCase))
-        && uriMapa.AbsolutePath.StartsWith("/maps", StringComparison.OrdinalIgnoreCase))
-    {
-        mapaUrl = uriMapa.ToString();
-    }
+    var mapaUrl = WebApplicationAPP.Services.GoogleMapsService.ParaInsertar(contacto?.Ubicacion);
 }
 
 <main class="yp-landing" id="ypLanding">

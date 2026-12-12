@@ -50,12 +50,13 @@
                      </tr>
 
                      <tr> 
-                         <td><strong> Horarios</strong></td> 
+                         <td><strong>Correo electrónico</strong></td>
+                         <td><input type="email" name="correo" value="@Model.Correo" class="form-control" /></td>
+                     </tr>
+                     <tr>
+                         <td><strong>Horarios</strong></td>
                          <td> 
-                             <textarea name="horarios" 
-                                 class="form-control" 
-                                 rows="3">@Model.Horarios
-                                 </textarea> 
+                             <textarea name="horarios" class="form-control" rows="3">@Model.Horarios</textarea>
                          </td> 
                      </tr>
 
@@ -101,10 +102,8 @@
                      <tr> 
                          <td><strong> Ubicación</strong></td> 
                          <td>
-                             <textarea name="ubicacion" 
-                                       class="form-control" 
-                                       rows="4">@Model.Ubicacion
-                             </textarea> 
+                             <input type="url" name="ubicacion" class="form-control"
+                                    placeholder="https://maps.app.goo.gl/..." value="@Model.Ubicacion" />
                         </td> 
                         </tr>
 

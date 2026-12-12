@@ -4,13 +4,6 @@
 @{
     ViewData["Title"] = "Mi Perfil";
 
-    var nombre = Model.Nombre ?? "Usuario";
-
-    var iniciales = string.Join("",
-        nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-              .Take(2)
-              .Select(p => p.Substring(0, 1).ToUpper()));
-
     var rol = Model.IdRolNavigation?.Nombre ?? "Usuario";
 }
 
@@ -18,7 +11,11 @@
       href="~/css/perfil.css"
       asp-append-version="true" />
 
-<div class="perfil-page">
+<div class="perfil-page"
+     id="perfilPagina"
+     data-foto-url="@Url.Action("FotoPerfil", "Usuarios")"
+     data-guardar-foto-url="@Url.Action("GuardarFotoPerfil", "Usuarios")"
+     data-eliminar-foto-url="@Url.Action("EliminarFotoPerfil", "Usuarios")">
 
     <!-- ENCABEZADO -->
 
@@ -91,7 +88,7 @@
 
                     <span class="perfil-avatar-initials"
                           id="perfilIniciales">
-                        @iniciales
+                        @Model.Iniciales
                     </span>
 
                     <img id="perfilAvatarImagen"
@@ -157,10 +154,12 @@
             </button>
 
             <span class="perfil-photo-hint">
-                JPG, PNG o WEBP. Maximo 2 MB. 
+                JPG, PNG o WebP. Máximo 2 MB.
             </span>
 
         </div>
+
+        <div id="perfilFotoEstado" class="perfil-alert" role="status" hidden></div>
 
         <!-- FORMULARIO -->
 
@@ -474,10 +473,6 @@
     </div>
 
 </div>
-
-<script>
-    window.perfilUsuarioId = @Model.IdUsuario;
-</script>
 
 <script src="~/js/perfil.js"
         asp-append-version="true"></script>

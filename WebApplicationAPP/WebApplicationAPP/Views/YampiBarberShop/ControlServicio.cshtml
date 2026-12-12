@@ -222,7 +222,7 @@
                         </div>
 
 
-                        <!-- BOTON EDITAR -->
+                        <!-- ACCIONES DEL SERVICIO -->
                         <div class="servicio-card-footer">
 
                             <button type="button"
@@ -237,6 +237,16 @@
                                 <i class="bi bi-pencil-square"></i>
                                 Editar servicio
 
+                            </button>
+
+                            <button type="button"
+                                    class="servicio-btn-edit servicio-btn-delete"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalEliminarServicio"
+                                    data-id="@servicio.Id"
+                                    data-nombre="@servicio.Nombre">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                Eliminar servicio
                             </button>
 
                         </div>
@@ -562,6 +572,50 @@
 
 </div>
 
+
+@if (servicios.Any())
+{
+    <div class="modal fade"
+         id="modalEliminarServicio"
+         tabindex="-1"
+         aria-labelledby="modalEliminarServicioTitulo"
+         aria-describedby="modalEliminarServicioDescripcion"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content servicio-modal">
+                <div class="modal-header servicio-modal-header">
+                    <h5 class="modal-title" id="modalEliminarServicioTitulo">Eliminar servicio</h5>
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Cerrar"></button>
+                </div>
+
+                <form asp-controller="YampiBarberShop"
+                      asp-action="EliminarServicio"
+                      asp-antiforgery="true"
+                      method="post">
+                    <input type="hidden" name="id" id="servicioEliminarId" />
+                    <div class="modal-body servicio-modal-body">
+                        <p class="servicio-modal-description" id="modalEliminarServicioDescripcion">
+                            ¿Querés eliminar <strong id="servicioEliminarNombre"></strong> del catálogo?
+                        </p>
+                    </div>
+                    <div class="modal-footer servicio-modal-footer">
+                        <button type="button" class="servicio-btn-cancel" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit"
+                                class="servicio-btn-cancel servicio-btn-delete"
+                                id="btnEliminarServicio"
+                                disabled>
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                            Eliminar servicio
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
 
 <!-- ==========================================
      JAVASCRIPT

@@ -8,6 +8,9 @@ namespace WebApplicationAPP.Controllers
 {
     public class UsuariosController : Controller
     {
+        private const int MaximoBytesFoto = 2 * 1024 * 1024;
+        private const int LadoFoto = 320;
+
         private readonly YampiBarbershopContext _context;
         private readonly IPasswordHasher<Usuario> _hasher;
 
@@ -398,6 +401,120 @@ namespace WebApplicationAPP.Controllers
                 return RedirectToAction("Index", "Seguridad");
 
             return View(usuario);
+        }
+
+        [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> FotoPerfil(CancellationToken cancellationToken)
+        {
+            var idUsuario = await ObtenerIdParaFotoAsync(cancellationToken);
+            if (idUsuario is not int id)
+                return Unauthorized(new { mensaje = "Inicia sesión para consultar tu foto." });
+
+            var imagen = await _context.UsuariosFotos
+                .Where(f => f.IdUsuario == id)
+                .Select(f => f.Imagen)
+                .SingleOrDefaultAsync(cancellationToken);
+
+            if (imagen == null)
+                return NoContent();
+
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return File(imagen, "image/jpeg");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(MaximoBytesFoto + 16 * 1024)]
+        public async Task<IActionResult> GuardarFotoPerfil(IFormFile? foto, CancellationToken cancellationToken)
+        {
+            var idUsuario = await ObtenerIdParaFotoAsync(cancellationToken);
+            if (idUsuario is not int id)
+                return Unauthorized(new { mensaje = "Inicia sesión para guardar tu foto." });
+
+            if (foto == null || foto.Length == 0 || foto.Length > MaximoBytesFoto ||
+                !string.Equals(foto.ContentType, "image/jpeg", StringComparison.OrdinalIgnoreCase))
+            {
+                return Error("Envía una imagen JPEG de hasta 2 MB.");
+            }
+
+            using var datos = new MemoryStream((int)foto.Length);
+            await foto.CopyToAsync(datos, cancellationToken);
+            var imagen = datos.ToArray();
+            if (!EsJpegDePerfil(imagen))
+                return Error("La foto debe ser una imagen JPEG de 320 × 320 píxeles.");
+
+            // La clave primaria permite insertar o reemplazar la foto en una sola operación.
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                INSERT INTO usuarios_fotos (id_usuario, imagen)
+                VALUES ({id}, {imagen})
+                ON DUPLICATE KEY UPDATE imagen = VALUES(imagen)", cancellationToken);
+
+            return NoContent();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EliminarFotoPerfil(CancellationToken cancellationToken)
+        {
+            var idUsuario = await ObtenerIdParaFotoAsync(cancellationToken);
+            if (idUsuario is not int id)
+                return Unauthorized(new { mensaje = "Inicia sesión para eliminar tu foto." });
+
+            await _context.UsuariosFotos
+                .Where(f => f.IdUsuario == id)
+                .ExecuteDeleteAsync(cancellationToken);
+
+            return NoContent();
+        }
+
+        private async Task<int?> ObtenerIdParaFotoAsync(CancellationToken cancellationToken)
+        {
+            int? idUsuario = HttpContext.Session.GetInt32("IdUsuario");
+            if (idUsuario is not int id)
+                return null;
+
+            var activo = await _context.Usuarios.AnyAsync(
+                u => u.IdUsuario == id && u.Estado && !u.ContraTemp && u.IdRolNavigation.Estado,
+                cancellationToken);
+            return activo ? id : null;
+        }
+
+        private static bool EsJpegDePerfil(ReadOnlySpan<byte> imagen)
+        {
+            if (imagen.Length < 4 || imagen[0] != 0xff || imagen[1] != 0xd8 ||
+                imagen[^2] != 0xff || imagen[^1] != 0xd9)
+                return false;
+
+            // Los encabezados SOF0 y SOF2 de JPEG contienen las dimensiones.
+            int posicion = 2;
+            while (posicion + 3 < imagen.Length && imagen[posicion++] == 0xff)
+            {
+                while (posicion < imagen.Length && imagen[posicion] == 0xff)
+                    posicion++;
+
+                if (posicion + 2 >= imagen.Length)
+                    return false;
+
+                byte marcador = imagen[posicion++];
+                int longitud = (imagen[posicion] << 8) | imagen[posicion + 1];
+                if (longitud < 2 || longitud > imagen.Length - posicion || marcador == 0xda)
+                    return false;
+
+                if (marcador is 0xc0 or 0xc2)
+                {
+                    if (longitud < 11 || imagen[posicion + 2] != 8)
+                        return false;
+
+                    int alto = (imagen[posicion + 3] << 8) | imagen[posicion + 4];
+                    int ancho = (imagen[posicion + 5] << 8) | imagen[posicion + 6];
+                    return alto == LadoFoto && ancho == LadoFoto;
+                }
+
+                posicion += longitud;
+            }
+
+            return false;
         }
 
         // ==========================================

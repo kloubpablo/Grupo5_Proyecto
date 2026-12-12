@@ -2,12 +2,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Data.Common;
 using System.Diagnostics;
 using System.IO;
 using WebApplicationAPP.Models;
-using System.Net;
-using System.Text.RegularExpressions;
-using System.Globalization;
+using WebApplicationAPP.Services;
 
 namespace WebApplicationAPP.Controllers
 {
@@ -51,9 +50,7 @@ namespace WebApplicationAPP.Controllers
                     .OrderBy(s => s.Nombre)
                     .ToListAsync(HttpContext.RequestAborted),
 
-                Contacto = await _context.Contactos
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(HttpContext.RequestAborted)
+                Contacto = await _context.ObtenerContactoAsync(HttpContext.RequestAborted)
             };
 
             string carpeta = Path.Combine(_env.WebRootPath, "imagenes", "galeria");
@@ -180,13 +177,19 @@ namespace WebApplicationAPP.Controllers
         public IActionResult EliminarServicio(int id)
         {
             if (!EsAdministradorActual()) return StatusCode(403);
-            var servicio = _context.Servicios
-                .FirstOrDefault(s => s.Id == id);
 
-            if (servicio != null)
+            try
             {
-                _context.Servicios.Remove(servicio);
-                _context.SaveChanges();
+                var eliminados = _context.Servicios.Where(s => s.Id == id).ExecuteDelete();
+                if (eliminados == 0)
+                    TempData["Error"] = "El servicio ya no está disponible.";
+                else
+                    TempData["Mensaje"] = "Servicio eliminado correctamente.";
+            }
+            catch (DbException ex)
+            {
+                _logger.LogError(ex, "No se pudo eliminar el servicio {ServicioId}.", id);
+                TempData["Error"] = "No se pudo eliminar el servicio.";
             }
 
             return RedirectToAction(nameof(ControlServicio));
@@ -286,22 +289,19 @@ namespace WebApplicationAPP.Controllers
         // Contactenos
         // ============================
 
-        public IActionResult Contactenos()
+        public async Task<IActionResult> Contactenos()
         {
-            var contacto = _context.Contactos.FirstOrDefault();
-            return View(contacto);
+            return View(await _context.ObtenerContactoAsync(HttpContext.RequestAborted));
         }
 
         // ============================
         // Control Contacto
         // ============================
 
-        public IActionResult ControlContacto()
+        public async Task<IActionResult> ControlContacto()
         {
             if (!EsAdministradorActual()) return StatusCode(403);
-            var contacto = _context.Contactos.FirstOrDefault();
-
-            return View(contacto);
+            return View(await _context.ObtenerContactoAsync(HttpContext.RequestAborted));
         }
 
         // ============================
@@ -347,71 +347,45 @@ namespace WebApplicationAPP.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditarContacto(
-     int id,
-     string direccion,
-     string telefonos,
-     string correo,
-     string horarios,
-     string whatsapp,
-     string instagram,
-     string facebook,
-     string tiktok,
-     string ubicacion)
+            [FromForm] Contacto datos, [FromServices] GoogleMapsService mapas)
         {
-            if (!EsAdministradorActual())
-                return StatusCode(403);
+            if (!EsAdministradorActual()) return StatusCode(403);
 
-            var contacto = await _context.Contactos
-                .FirstOrDefaultAsync(c => c.Id == id);
-
-            if (contacto == null)
+            var token = HttpContext.RequestAborted;
+            var contacto = await _context.ObtenerContactoAsync(token);
+            if (datos.Id != contacto.Id)
             {
-                TempData["Error"] = "No se encontro el contacto.";
+                TempData["Error"] = "El contacto cambió. Vuelve a abrir la edición.";
                 return RedirectToAction(nameof(ControlContacto));
             }
 
-            string ubicacionAnterior = contacto.Ubicacion ?? "";
-
-            string enlace = (ubicacion ?? "").Trim();
-
-            if (!string.Equals(
-                enlace,
-                ubicacionAnterior,
-                StringComparison.Ordinal))
+            var enlace = datos.Ubicacion?.Trim();
+            if (!string.IsNullOrEmpty(enlace) && enlace != contacto.Ubicacion)
             {
-                if (!string.IsNullOrWhiteSpace(enlace))
-                {
-                    string? mapaEmbed =
-                        await ConvertirGoogleMapsAsync(enlace);
-
-                    if (string.IsNullOrWhiteSpace(mapaEmbed))
-                    {
-                        TempData["Error"] =
-                            "No se pudo obtener la ubicacion del enlace. " +
-                            "Comprueba que sea un enlace valido de Google Maps.";
-
-                        return RedirectToAction(nameof(ControlContacto));
-                    }
-
-                    enlace = mapaEmbed;
-                }
+                enlace = await mapas.ConvertirAsync(enlace, token);
+                if (enlace == null)
+                    ModelState.AddModelError(nameof(datos.Ubicacion),
+                        "No se pudo abrir la ubicación. Revisa el enlace de Google Maps o pega la URL de inserción.");
             }
 
-            contacto.Direccion = direccion;
-            contacto.Telefonos = telefonos;
-            contacto.Correo = correo;
-            contacto.Horarios = horarios;
-            contacto.Whatsapp = whatsapp;
-            contacto.Instagram = instagram;
-            contacto.Facebook = facebook;
-            contacto.Tiktok = tiktok;
+            if (!ModelState.IsValid)
+                return View(nameof(ControlContacto), datos);
+
+            contacto.Direccion = datos.Direccion;
+            contacto.Telefonos = datos.Telefonos;
+            contacto.Correo = datos.Correo;
+            contacto.Horarios = datos.Horarios;
+            contacto.Whatsapp = datos.Whatsapp;
+            contacto.Instagram = datos.Instagram;
+            contacto.Facebook = datos.Facebook;
+            contacto.Tiktok = datos.Tiktok;
             contacto.Ubicacion = enlace;
 
-            await _context.SaveChangesAsync();
+            if (contacto.Id == 0)
+                _context.Contactos.Add(contacto);
 
-            TempData["Mensaje"] =
-                "Informacion de contacto actualizada correctamente.";
-
+            await _context.SaveChangesAsync(token);
+            TempData["Mensaje"] = "Información de contacto actualizada correctamente.";
             return RedirectToAction(nameof(ControlContacto));
         }
 
@@ -510,141 +484,5 @@ namespace WebApplicationAPP.Controllers
 
             return RedirectToAction(nameof(ControlGaleria));
         }
-        private static bool EsDominioGoogleMaps(Uri url)
-        {
-            if (url.Scheme != Uri.UriSchemeHttps)
-                return false;
-
-            string host = url.Host.ToLowerInvariant();
-
-            return host == "maps.app.goo.gl"
-                || host == "goo.gl"
-                || host == "google.com"
-                || host.EndsWith(".google.com")
-                || host == "google.co.cr"
-                || host.EndsWith(".google.co.cr");
-        }
-
-        private static string? ObtenerCoordenadas(string enlace)
-        {
-
-            var coordenadasLugar = Regex.Match(
-                enlace,
-                @"!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)"
-            );
-
-            if (coordenadasLugar.Success)
-            {
-                return coordenadasLugar.Groups[1].Value
-                    + ","
-                    + coordenadasLugar.Groups[2].Value;
-            }
-
-            var coordenadasMapa = Regex.Match(
-                enlace,
-                @"@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)"
-            );
-
-            if (coordenadasMapa.Success)
-            {
-                return coordenadasMapa.Groups[1].Value
-                    + ","
-                    + coordenadasMapa.Groups[2].Value;
-            }
-
-            return null;
-        }
-
-        private async Task<string?> ConvertirGoogleMapsAsync(
-            string enlace)
-        {
-            if (!Uri.TryCreate(
-                enlace,
-                UriKind.Absolute,
-                out Uri? url))
-            {
-                return null;
-            }
-
-            if (!EsDominioGoogleMaps(url))
-                return null;
-
-            if (
-                (url.Host == "www.google.com" ||
-                url.Host == "google.com") &&
-                url.AbsolutePath.StartsWith(
-                    "/maps/embed",
-                    StringComparison.OrdinalIgnoreCase)
-            )
-            {
-                return enlace;
-            }
-
-            string urlFinal = enlace;
-
-            if (
-                url.Host == "maps.app.goo.gl" ||
-                url.Host == "goo.gl"
-            )
-            {
-                using var handler = new HttpClientHandler
-                {
-                    AllowAutoRedirect = false
-                };
-
-                using var cliente = new HttpClient(handler)
-                {
-                    Timeout = TimeSpan.FromSeconds(10)
-                };
-
-                Uri actual = url;
-
-                for (int intento = 0; intento < 8; intento++)
-                {
-                    if (!EsDominioGoogleMaps(actual))
-                        return null;
-
-                    using var respuesta = await cliente.GetAsync(
-                        actual,
-                        HttpCompletionOption.ResponseHeadersRead
-                    );
-
-                    int estado = (int)respuesta.StatusCode;
-
-                    if (
-                        estado >= 300 &&
-                        estado < 400 &&
-                        respuesta.Headers.Location != null
-                    )
-                    {
-                        actual = new Uri(
-                            actual,
-                            respuesta.Headers.Location
-                        );
-
-                        continue;
-                    }
-
-                    if (!respuesta.IsSuccessStatusCode)
-                        return null;
-
-                    break;
-                }
-
-                urlFinal = actual.ToString();
-            }
-
-            string? coordenadas =
-                ObtenerCoordenadas(urlFinal);
-
-            if (string.IsNullOrWhiteSpace(coordenadas))
-                return null;
-
-            return "https://www.google.com/maps?q="
-                + Uri.EscapeDataString(coordenadas)
-                + "&output=embed";
-        }
-
-
     }
 }

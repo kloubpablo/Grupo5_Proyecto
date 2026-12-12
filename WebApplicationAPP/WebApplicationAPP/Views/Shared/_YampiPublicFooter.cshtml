@@ -51,7 +51,6 @@
 <footer id="footer" class="yampi-footer">
     <div class="yampi-footer-container">
         <div class="yampi-footer-grid">
-            <!-- Marca: misma estructura e icono que el footer con sesion -->
             <div class="yampi-footer-brand">
                 <div class="yampi-footer-logo">
                     <span class="yampi-footer-logo-icon" aria-hidden="true"><i class="bi bi-scissors"></i></span>
@@ -132,21 +131,24 @@
                 
                     <div class="yampi-footer-hours">
 
-                        <div class="yampi-footer-hours-row">
-                            <span>Lunes a sábado</span>
-                            <strong>7:00 AM - 9:00 PM</strong>
-                        </div>
-
-                        <div class="yampi-footer-hours-row">
-                            <span>Domingo</span>
-                            <strong>Cerrado</strong>
-                        </div>
+                        @foreach (var linea in (contacto?.Horarios ?? "").Split(
+                            new[] { '\r', '\n', ';' }, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            var partes = linea.Split(": ", 2, StringSplitOptions.TrimEntries);
+                            <div class="yampi-footer-hours-row">
+                                @if (partes.Length == 2)
+                                {
+                                    <span>@partes[0]</span>
+                                }
+                                <strong>@partes[^1]</strong>
+                            </div>
+                        }
 
                     </div>
 
                     <div class="yampi-footer-hours-note">
                         <i class="bi bi-clock" aria-hidden="true"></i>
-                        <span>Reserva tu cita desde el sistema al iniciar sesión.</span>
+                        <span>Consulta la disponibilidad al reservar tu cita.</span>
                     </div>
                 </div>
 
