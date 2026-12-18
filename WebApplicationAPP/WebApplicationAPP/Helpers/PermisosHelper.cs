@@ -8,7 +8,7 @@ namespace WebApplicationAPP.Helpers
 {
     public static class PermisosHelper
     {
-        // Contrasta los permisos de MariaDB con la politica compatible.
+        // El rol activo aporta los privilegios asignados y la política determina cuáles son efectivos.
         // Las asignaciones antiguas ajenas al rol no generan acceso efectivo.
         public static HashSet<string> ObtenerPermisos(YampiBarbershopContext db, Usuario usuario)
         {
@@ -18,6 +18,7 @@ namespace WebApplicationAPP.Helpers
             var rol = db.Roles.AsNoTracking()
                 .Include(r => r.IdPrivilegios)
                 .FirstOrDefault(r => r.IdRol == usuario.IdRol && r.Estado);
+            // El administrador se comprueba por separado en TienePermiso y en los consumidores de esta lista.
             if (rol == null || PoliticaPermisos.EsAdministrador(rol.Nombre)) return vacio;
 
             var asignados = new HashSet<string>(
@@ -27,7 +28,7 @@ namespace WebApplicationAPP.Helpers
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
         }
 
-        // Preferir esta sobrecarga: verifica que el usuario este activo en BD.
+        // El llamador entrega el usuario actual. Aquí se vuelve a consultar su rol con los privilegios vigentes.
         public static bool TienePermiso(YampiBarbershopContext db, Usuario? usuario, string permiso)
         {
             if (usuario == null || string.IsNullOrWhiteSpace(permiso) ||
@@ -44,8 +45,7 @@ namespace WebApplicationAPP.Helpers
             return PoliticaPermisos.EstaHabilitado(asignados, permiso);
         }
 
-        // Compatibilidad con vistas antiguas. NO verifica la identidad del usuario;
-        // no utilizar para autorizar solicitudes mutables: preferir Usuario.
+        // Esta sobrecarga solo evalúa el rol. Las operaciones que modifican datos deben comprobar también la cuenta.
         public static bool TienePermiso(YampiBarbershopContext db, string? nombreRol, string permiso)
         {
             if (string.IsNullOrWhiteSpace(nombreRol) || string.IsNullOrWhiteSpace(permiso))

@@ -7,21 +7,20 @@
 
     var pagos = Model ?? new List<WebApplicationAPP.Models.Pago>();
 
-    // Total historico de pagos
+    // El histórico incluye todos los pagos que el controlador autorizó para esta cuenta.
     decimal totalGeneral = pagos.Sum(p => p.Monto);
 
-    // Fecha actual
+    // La fecha de caja corresponde al día local de la barbería.
     var fechaActual = DateOnly.FromDateTime(WebApplicationAPP.Services.AgendaBarberoService.AhoraCostaRica());
 
-    // Solo pagos de hoy que siguen abiertos
+    // El barbero ve todos sus cobros del día. La caja administrativa suma solo los pagos abiertos.
     var pagosHoy = pagos
         .Where(p => p.Fecha == fechaActual && (esBarbero || !p.Cerrado))
         .ToList();
 
-    // Saldo actual de caja
+    // El total y el desglose se calculan sobre el mismo conjunto de pagos.
     decimal totalHoy = pagosHoy.Sum(p => p.Monto);
 
-    // Desglose por metodo de pago
     decimal totalEfectivo = pagosHoy
         .Where(p => p.Metodo == "Efectivo")
         .Sum(p => p.Monto);
@@ -30,10 +29,9 @@
         .Where(p => p.Metodo == "Tarjeta")
         .Sum(p => p.Monto);
 
-    // Cantidad de pagos abiertos
     int cantidadHoy = pagosHoy.Count;
 
-    // Metodo mas utilizado en la caja
+    // La frecuencia se mide por cantidad de transacciones, independientemente de los montos.
     string metodoMasUsado = pagosHoy
         .GroupBy(p => p.Metodo)
         .OrderByDescending(g => g.Count())
@@ -65,7 +63,7 @@
                     <i class="bi bi-wallet2"></i>
                 </span>
 
-                @(esBarbero ? "Mis Pagos" : "Gestion de Pagos")
+                @(esBarbero ? "Mis Pagos" : "Gestión de Pagos")
 
             </h1>
 
@@ -192,6 +190,7 @@
          BOTONES PRINCIPALES
     ========================================== -->
 
+    @* El barbero accede al cobro desde Atención. El administrador dispone también del registro manual. *@
     @if (esBarbero)
     {
         <div class="pagos-toolbar">
@@ -278,7 +277,7 @@
 
                 <input type="text"
                        id="buscarPagos"
-                       placeholder="Buscar cliente, metodo, fecha o estado..."
+                       placeholder="Buscar cliente, método, fecha o estado..."
                        autocomplete="off" />
 
             </div>
@@ -307,7 +306,7 @@
 
                         <th>Monto</th>
 
-                        <th>Metodo</th>
+                        <th>Método</th>
 
                         <th>Fecha</th>
 
@@ -334,7 +333,7 @@
                                     </h3>
 
                                     <p>
-                                        Los pagos apareceran aqui
+                                        Los pagos aparecerán aquí
                                         cuando sean registrados.
                                     </p>
 
@@ -479,7 +478,7 @@
 
             <i class="bi bi-search"></i>
 
-            No se encontraron pagos con esa busqueda.
+            No se encontraron pagos con esa búsqueda.
 
         </div>
 
@@ -492,7 +491,7 @@
             <button type="button"
                     class="pagos-page-btn"
                     id="pagosPaginaAnterior"
-                    aria-label="Pagina anterior">
+                    aria-label="Página anterior">
 
                 <i class="bi bi-chevron-left"></i>
 
@@ -505,7 +504,7 @@
             <button type="button"
                     class="pagos-page-btn"
                     id="pagosPaginaSiguiente"
-                    aria-label="Pagina siguiente">
+                    aria-label="Página siguiente">
 
                 <i class="bi bi-chevron-right"></i>
 
@@ -521,6 +520,7 @@
 
 </div>
 
+@* Los formularios de caja solo se generan para la vista administrativa. *@
 @if (!esBarbero)
 {
 <!-- ==========================================
@@ -601,7 +601,7 @@
 
                 <input type="search"
                        id="pagoCliente"
-                       placeholder="Buscar por nombre, telefono o ID..."
+                       placeholder="Buscar por nombre, teléfono o ID..."
                        autocomplete="off"
                        aria-label="Buscar cliente para el pago"
                        aria-controls="opcionesClientePago"
@@ -651,7 +651,7 @@
 
                     <i class="bi bi-credit-card"></i>
 
-                    Metodo de pago
+                    Método de pago
 
                 </label>
 
@@ -666,7 +666,7 @@
                             aria-hidden="true">
 
                         <option value="">
-                            Seleccione un metodo
+                            Seleccione un método
                         </option>
 
                         <option value="Efectivo">
@@ -691,7 +691,7 @@
                             <i class="bi bi-credit-card"></i>
 
                             <span id="pagosSelectTexto">
-                                Seleccione un metodo
+                                Seleccione un método
                             </span>
 
                         </span>
@@ -703,7 +703,7 @@
                     <div class="pagos-select-options"
                          id="pagosSelectOpciones"
                          role="listbox"
-                         aria-label="Metodo de pago"
+                         aria-label="Método de pago"
                          hidden>
 
                         <!-- EFECTIVO -->
@@ -816,7 +816,7 @@
 
                 <p>
                     Resumen de los ingresos pendientes
-                    del dia actual.
+                    del día actual.
                 </p>
 
             </div>
@@ -952,7 +952,7 @@
                 <div>
 
                     <span>
-                        Metodo mas utilizado
+                        Método más utilizado
                     </span>
 
                     <strong>
@@ -971,9 +971,9 @@
 
                 <p>
                     Al aplicar el cierre, todos los pagos
-                    pendientes de hoy quedaran marcados
-                    como cerrados. La caja regresara a cero
-                    y los registros permaneceran en el
+                    pendientes de hoy quedarán marcados
+                    como cerrados. La caja regresará a cero
+                    y los registros permanecerán en el
                     historial de pagos.
                 </p>
 
@@ -998,6 +998,7 @@
 
                     </button>
 
+                    @* El cierre queda disponible mientras haya pagos pendientes del día. *@
                     @if (cantidadHoy > 0)
                     {
                         <button type="submit"

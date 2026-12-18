@@ -30,7 +30,7 @@
                 </span>
 
                 <span class="galeria-pro-index">
-                    PORTAFOLIO / GALERIA
+                    PORTAFOLIO / GALERÍA
                 </span>
 
             </div>
@@ -40,7 +40,7 @@
                 <div class="galeria-pro-title-group">
 
                     <h1>
-                        El arte esta
+                        El arte está
                         <span>en los detalles.</span>
                     </h1>
 
@@ -50,7 +50,7 @@
 
                     <p>
                         Cada corte tiene su propio estilo.
-                        Explora nuestra galeria y conoce
+                        Explora nuestra galería y conoce
                         algunos de los trabajos que realizamos
                         en Yampi BarberShop.
                     </p>
@@ -68,7 +68,7 @@
 
                 <span>
                     @imagenes.Count
-                    @(imagenes.Count == 1 ? "FOTOGRAFIA" : "FOTOGRAFIAS")
+                    @(imagenes.Count == 1 ? "FOTOGRAFÍA" : "FOTOGRAFÍAS")
                 </span>
 
             </div>
@@ -92,11 +92,11 @@
                     <i class="bi bi-images"></i>
 
                     <h2>
-                        Pronto veras nuestros trabajos
+                        Pronto verás nuestros trabajos
                     </h2>
 
                     <p>
-                        Estamos preparando nuevas fotografias
+                        Estamos preparando nuevas fotografías
                         para compartir contigo.
                     </p>
 
@@ -107,15 +107,18 @@
                 <div class="galeria-pro-grid"
                      data-count="@imagenes.Count">
 
+                    @* Cada fotografía conserva su índice en el visor aunque la primera ocupe más espacio en la cuadrícula. *@
                     @for (int i = 0; i < imagenes.Count; i++)
                     {
                         string nombreArchivo = imagenes[i];
 
+                        // El nombre se codifica como un segmento de la URL para conservar espacios y caracteres especiales.
                         string urlImagen = Url.Content(
                             "~/imagenes/galeria/" +
                             Uri.EscapeDataString(nombreArchivo)
                         );
 
+                        // Destacar la primera imagen requiere al menos dos fotografías más para completar la cuadrícula.
                         bool destacada = i == 0 && imagenes.Count >= 3;
 
                         <button type="button"
@@ -161,7 +164,7 @@
                         <i class="bi bi-arrows-fullscreen"></i>
 
                         <span>
-                            Selecciona una fotografia para verla
+                            Selecciona una fotografía para verla
                             en pantalla completa.
                         </span>
 
@@ -192,16 +195,16 @@
                 <div class="galeria-pro-reservation-content">
 
                     <span class="galeria-pro-eyebrow">
-                        TU PROXIMA VISITA
+                        TU PRÓXIMA VISITA
                     </span>
 
                     <h2>
-                        Tu estilo comienza aqui.
+                        Tu estilo comienza aquí.
                     </h2>
 
                     <p>
                         Descubre nuestros servicios
-                        y reserva tu proxima cita.
+                        y reserva tu próxima cita.
                     </p>
 
                 </div>
@@ -241,14 +244,14 @@
          class="galeria-publico-visor"
          role="dialog"
          aria-modal="true"
-         aria-label="Visor de fotografias"
+         aria-label="Visor de fotografías"
          aria-hidden="true"
          hidden>
 
         <button type="button"
                 id="galeriaCerrar"
                 class="galeria-publico-visor-cerrar"
-                aria-label="Cerrar fotografia">
+                aria-label="Cerrar fotografía">
 
             <i class="bi bi-x-lg"></i>
 
@@ -257,7 +260,7 @@
         <button type="button"
                 id="galeriaAnterior"
                 class="galeria-publico-visor-navegacion"
-                aria-label="Fotografia anterior">
+                aria-label="Fotografía anterior">
 
             <i class="bi bi-chevron-left"></i>
 
@@ -267,7 +270,7 @@
 
             <img id="galeriaImagenGrande"
                  src=""
-                 alt="Fotografia ampliada" />
+                 alt="Fotografía ampliada" />
 
             <span id="galeriaContador"
                   class="galeria-publico-visor-contador">
@@ -278,7 +281,7 @@
         <button type="button"
                 id="galeriaSiguiente"
                 class="galeria-publico-visor-navegacion"
-                aria-label="Fotografia siguiente">
+                aria-label="Fotografía siguiente">
 
             <i class="bi bi-chevron-right"></i>
 

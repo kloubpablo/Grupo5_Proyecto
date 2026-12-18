@@ -7,13 +7,13 @@ using WebApplicationAPP.Services;
 
 namespace WebApplicationAPP.Controllers;
 
-// Un solo punto para la agenda y el ciclo de vida de la atencion.
-// Las citas reservadas se leen de Citas; solo se crea Atencion al registrar la llegada.
+// La agenda muestra las reservas pendientes y la cola refleja a los clientes que ya llegaron.
 public class AtencionController : Controller
 {
     private readonly YampiBarbershopContext _db;
     public AtencionController(YampiBarbershopContext db) => _db = db;
 
+    // Se vuelve a consultar la cuenta para aplicar cambios de rol o de estado durante la sesión.
     private Usuario? Actual()
     {
         int? id = HttpContext.Session.GetInt32("IdUsuario");
@@ -48,7 +48,7 @@ public class AtencionController : Controller
             .Include(a => a.IdCitaNavigation).AsQueryable();
         if (!admin) query = query.Where(a => a.IdBarbero == u.IdUsuario);
 
-        // Historial limitado para no cargar indefinidamente la pagina.
+        // El personal ve toda su cola activa. Solo el historial se limita a los 150 registros más recientes.
         var activos = query.Where(a => a.Estado == "En espera" || a.Estado == "En servicio")
             .OrderBy(a => a.IdAtencion).ToList();
         var historial = Permiso(u, "Atencion/Historial")
@@ -56,6 +56,7 @@ public class AtencionController : Controller
                 .OrderByDescending(a => a.IdAtencion).Take(150).ToList()
             : new List<Atencion>();
 
+        // Una cita recibida ya aparece en la cola o en el historial y debe salir de la lista de llegadas pendientes.
         var agendas = _db.Citas.AsNoTracking()
             .Include(c => c.IdClienteNavigation)
             .Where(c => c.Estado == "Activa" && c.Fecha >= hoy &&
@@ -87,6 +88,7 @@ public class AtencionController : Controller
     {
         var u = Actual();
         if (u == null || !Permiso(u, "Atencion/Agregar")) return SinAcceso(u);
+        // Solo el administrador puede consultar el ingreso de otro barbero.
         int id = AgendaBarberoService.EsAdministrador(u) ? (idBarbero ?? 0) : u.IdUsuario;
         var barbero = AgendaBarberoService.BuscarBarbero(_db, id);
         if (barbero == null) return BadRequest(new { error = "Selecciona un barbero valido." });
@@ -96,6 +98,7 @@ public class AtencionController : Controller
         if (fecha.DayOfWeek == DayOfWeek.Sunday)
             return Json(new { horasOcupadas = Array.Empty<string>(), horariosPermitidos = Array.Empty<string>(),
                 mensaje = "Hoy domingo la barberia esta cerrada. Puedes reservar otro dia desde Citas." });
+        // El selector excluye las reservas y los bloqueos del día antes de ofrecer los turnos presenciales.
         var ocupadas = _db.Citas.AsNoTracking().Where(c => c.Fecha == fecha &&
             (c.Estado == "Activa" || c.Estado == "Bloqueada") &&
             (c.IdBarbero == id || (c.IdBarbero == null && c.Barbero == barbero.Nombre)))
@@ -111,8 +114,8 @@ public class AtencionController : Controller
         });
     }
 
-    // Cliente que llega sin reserva: crea Cita + Atencion EN LA MISMA TRANSACCION.
-    // La cita ocupa de inmediato un turno real visible para reservas web.
+    // El ingreso sin reserva crea el cliente, la cita y la atención en una misma transacción.
+    // La cita reserva el turno también para las consultas de disponibilidad de la web.
     [HttpPost, ValidateAntiForgeryToken]
     public IActionResult Agregar(string nombre, string? telefono, DateOnly fecha, TimeOnly hora, int? idBarbero)
     {
@@ -138,6 +141,7 @@ public class AtencionController : Controller
 
         try
         {
+            // Se vuelve a comprobar la disponibilidad al guardar porque pudo cambiar mientras se llenaba el formulario.
             using var tx = _db.Database.BeginTransaction(IsolationLevel.Serializable);
             if (AgendaBarberoService.Ocupado(_db, barberoId, barbero.Nombre, fecha, hora))
             {
@@ -145,13 +149,14 @@ public class AtencionController : Controller
                 return RedirectToAction(nameof(Index));
             }
 
-            // No buscar por nombre: dos clientes con nombre igual pueden ser distintos.
+            // Se crea una ficha independiente para evitar vincular a dos personas que comparten nombre.
             var cliente = new Cliente
             {
                 Nombre = nombre,
                 Telefono = string.IsNullOrWhiteSpace(telefono) ? "00000000" : telefono,
                 FechaRegistro = AgendaBarberoService.AhoraCostaRica()
             };
+            // Los guardados intermedios obtienen los ID del cliente y la cita. La transacción confirma los tres registros juntos.
             _db.Clientes.Add(cliente);
             _db.SaveChanges();
 
@@ -185,7 +190,7 @@ public class AtencionController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Registrar llegada del cliente con cita. POST idempotente ante dobles clics.
+    // Un segundo envío para la misma cita debe dejar una sola atención en la cola.
     [HttpPost, ValidateAntiForgeryToken]
     public IActionResult RegistrarDesdeCita(int id)
     {
@@ -200,6 +205,7 @@ public class AtencionController : Controller
             TempData["ErrorAtencion"] = "La cita no esta activa.";
             return RedirectToAction(nameof(Index));
         }
+        // El personal solo puede recibir reservas de la fecha local de hoy, incluso si la agenda muestra días futuros.
         var hoy = DateOnly.FromDateTime(AgendaBarberoService.AhoraCostaRica());
         if (cita.Fecha != hoy)
         {
@@ -232,7 +238,7 @@ public class AtencionController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Retiro de cliente en espera: se cancela la cita para liberar su turno.
+    // Retirar al cliente cancela también la cita activa y libera el turno.
     [HttpPost, ValidateAntiForgeryToken]
     public IActionResult Cancelar(int id)
     {
@@ -248,6 +254,7 @@ public class AtencionController : Controller
             TempData["ErrorAtencion"] = "Solo se pueden retirar ingresos en espera.";
             return RedirectToAction(nameof(Index));
         }
+        // Un pago registrado impide retirar la atención desde la cola de espera.
         if (_db.Pagos.Any(p => p.IdAtencion == id))
         {
             TempData["ErrorAtencion"] = "Una atencion con pago no puede cancelarse.";
@@ -262,7 +269,7 @@ public class AtencionController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // POST, nunca GET: una visita a un enlace no puede iniciar un servicio.
+    // Iniciar cambia el estado de la atención y requiere un envío explícito del formulario.
 
     [HttpPost, ValidateAntiForgeryToken]
     public IActionResult Iniciar(int id)
@@ -286,7 +293,7 @@ public class AtencionController : Controller
             u, atencion.IdBarbero))
             return StatusCode(403);
 
-        // Validar que la atencion este en espera
+        // Solo se admite la transición de espera a servicio.
         if (atencion.Estado != "En espera")
         {
             TempData["ErrorAtencion"] =
@@ -298,8 +305,8 @@ public class AtencionController : Controller
         var ahora = AgendaBarberoService.AhoraCostaRica();
         var hoy = DateOnly.FromDateTime(ahora);
 
-        // Validar estado y fecha, pero permitir
-        // iniciar antes de la hora programada.
+        // La cita debe seguir activa y corresponder a hoy. Se permite adelantar el inicio
+        // si el barbero ya está disponible.
         if (atencion.IdCitaNavigation != null)
         {
             var cita = atencion.IdCitaNavigation;
@@ -323,7 +330,7 @@ public class AtencionController : Controller
 
         try
         {
-            // Verificar que el barbero este libre
+            // Un barbero puede tener varias llegadas en espera, pero solo un servicio en curso.
             if (atencion.IdBarbero.HasValue &&
                 _db.Atencions.Any(a =>
                     a.IdBarbero == atencion.IdBarbero &&
@@ -336,7 +343,7 @@ public class AtencionController : Controller
                 return RedirectToAction(nameof(Index));
             }
 
-            // Iniciar la atencion
+            // La hora de inicio refleja el comienzo real del servicio.
             atencion.Estado = "En servicio";
             atencion.HoraInicio = TimeOnly.FromDateTime(ahora);
 
@@ -356,7 +363,7 @@ public class AtencionController : Controller
     }
 
 
-    // GET compatible: solo muestra el formulario de cobro, no modifica datos.
+    // Esta ruta abre el cobro. La atención se finaliza cuando se confirma el pago.
     [HttpGet]
     public IActionResult Finalizar(int id)
     {

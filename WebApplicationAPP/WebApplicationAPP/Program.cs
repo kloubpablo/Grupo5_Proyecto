@@ -7,6 +7,7 @@ using WebApplicationAPP.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// GoogleMapsService revisa cada redirección antes de seguirla. El cliente HTTP le entrega cada respuesta intermedia.
 builder.Services.AddHttpClient<GoogleMapsService>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(10);
@@ -16,24 +17,25 @@ builder.Services.AddHttpClient<GoogleMapsService>(client =>
     UseCookies = false
 });
 
+// El correo usa otro cliente para que el intercambio de credenciales y el envío tengan su propio tiempo de espera.
 builder.Services.AddHttpClient<GmailApiEmailSender>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(25);
 });
 
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
-// MVC
+// La compilación en tiempo de ejecución permite aplicar cambios a las vistas Razor al solicitarlas.
 builder.Services.AddControllersWithViews()
     .AddRazorRuntimeCompilation();
 
-// SESIONES
+// El reloj y el plazo de inactividad se comparten entre la sesión del servidor y las consultas del navegador.
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddScoped<SessionLifetime>();
 
 builder.Services.AddSession(options =>
 {
-    // Un minuto de inactividad para pruebas; ajustar Session:IdleTimeoutMinutes.
+    // Si falta el ajuste de inactividad, la sesión vence al cabo de un minuto.
     options.IdleTimeout = TimeSpan.FromMinutes(
         builder.Configuration.GetValue<int>("Session:IdleTimeoutMinutes", 1));
     options.Cookie.HttpOnly = true;
@@ -44,8 +46,8 @@ builder.Services.AddDbContext<YampiBarbershopContext>(options =>
         builder.Configuration.GetConnectionString("MySqlConnection"),
         new MariaDbServerVersion(new Version(11, 4, 12))));
 
-// El Dashboard solo lee datos. Sus reintentos no afectan las transacciones
-// explicitas de citas, atencion o pagos que utilizan el contexto habitual.
+// Los reintentos se limitan a las lecturas del panel. Las escrituras de citas, atención y pagos
+// usan el contexto habitual y controlan sus propias transacciones.
 builder.Services.AddKeyedScoped<YampiBarbershopContext>("DashboardLectura", (services, _) =>
 {
     var configuration = services.GetRequiredService<IConfiguration>();
@@ -59,7 +61,7 @@ builder.Services.AddKeyedScoped<YampiBarbershopContext>("DashboardLectura", (ser
 
 var app = builder.Build();
 
-// ERRORES
+// Fuera de desarrollo se presenta una vista de error y se habilita la política de transporte seguro.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -70,17 +72,18 @@ app.UseHttpsRedirection();
 
 app.UseStaticFiles();
 
-// Mostrar una vista conservando la URL y el codigo HTTP original.
+// La página de estado conserva la URL y el código HTTP de la solicitud original.
 // Las respuestas que ya incluyen contenido (por ejemplo JSON) se conservan.
 app.UseStatusCodePagesWithReExecute("/Home/Estado/{0}");
 
 app.UseRouting();
 
+// La comprobación de vencimiento necesita leer la sesión antes de ejecutar el controlador.
 app.UseSession();
 
 app.UseMiddleware<SessionExpirationMiddleware>();
 
-// Guardar la ultima vista correcta para volver desde una URL sin acceso.
+// Tras ejecutar la acción, solo se guarda una navegación HTML exitosa como destino de regreso.
 app.Use(async (context, next) =>
 {
     await next();
@@ -99,6 +102,7 @@ app.Use(async (context, next) =>
 
 app.UseAuthorization();
 
+// La ruta sin controlador ni acción abre la portada pública de la barbería.
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=YampiBarberShop}/{action=Index}/{id?}");

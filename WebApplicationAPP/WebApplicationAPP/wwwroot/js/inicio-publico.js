@@ -22,6 +22,7 @@
         menuToggle.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
     });
 
+    // Solo se interceptan enlaces a secciones presentes en la página. Los demás conservan su navegación normal.
     document.addEventListener('click', (event) => {
         const enlace = event.target.closest?.('a[href*="#"]');
         if (!enlace) {
@@ -54,6 +55,7 @@
     const secciones = [...document.querySelectorAll('#ypLanding .yp-anchor')];
     const links = [...document.querySelectorAll('.yp-nav-link[data-yp-section]')];
     if ('IntersectionObserver' in window) {
+        // La sección visible determina el enlace activo y la ubicación anunciada por el lector de pantalla.
         const observadorMenu = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (!entry.isIntersecting) return;
@@ -99,6 +101,7 @@
             String(heroIndex + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
     };
     const pausarHero = () => { if (heroInterval) clearInterval(heroInterval); heroInterval = null; };
+    // Se respeta la preferencia de movimiento reducido y se pausa la portada cuando la pestaña queda oculta.
     const iniciarHero = () => {
         pausarHero();
         if (slides.length <= 1 || reducedMotion.matches || document.hidden || heroPausado) return;
@@ -134,6 +137,7 @@
     const paginacion = document.getElementById('ypGalleryPageNumber');
     let paginaActual = 0;
 
+    // Los controles de la galería cambian de grupo y desactivan la navegación al alcanzar cada extremo.
     const mostrarPagina = (numero) => {
         if (!paginas.length) return;
         paginaActual = Math.max(0, Math.min(numero, paginas.length - 1));
@@ -170,6 +174,7 @@
         if (caption) caption.textContent = 'TRABAJO ' + String(imageIndex + 1).padStart(2, '0')
             + ' / ' + String(cards.length).padStart(2, '0');
     };
+    // La apertura guarda el contexto del usuario para devolver el foco al cerrar la fotografía.
     const abrirVisor = (numero) => {
         if (!lightbox) return;
         previousFocus = document.activeElement;
@@ -190,6 +195,7 @@
     prevImage?.addEventListener('click', () => mostrarFoto(imageIndex - 1));
     nextImage?.addEventListener('click', () => mostrarFoto(imageIndex + 1));
     lightbox?.addEventListener('click', (event) => { if (event.target === lightbox) cerrarVisor(); });
+    // Mientras el visor está abierto, las flechas cambian de imagen y Tab recorre los controles del diálogo.
     document.addEventListener('keydown', (event) => {
         if (!lightbox || lightbox.hidden) return;
         if (event.key === 'Escape') { cerrarVisor(); return; }
@@ -206,6 +212,7 @@
     // -------- 6. Animaciones discretas al bajar --------
     const revelar = [...document.querySelectorAll('.yp-reveal')];
     if ('IntersectionObserver' in window && !reducedMotion.matches) {
+        // Las secciones se animan una sola vez cuando entran en el área visible.
         const observador = new IntersectionObserver((entries, observer) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {

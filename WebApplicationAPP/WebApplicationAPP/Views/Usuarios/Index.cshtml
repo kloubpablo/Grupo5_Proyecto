@@ -4,12 +4,13 @@
 @using System.Linq
 
 @{
-    ViewData["Title"] = "Gestion de Usuarios";
+    ViewData["Title"] = "Gestión de Usuarios";
 
     var usuarios = Model?.ToList() ?? new List<Usuario>();
     var roles = ViewBag.Roles as IEnumerable<Role>
         ?? Enumerable.Empty<Role>();
 
+    // Estos totales representan el directorio completo antes de que el buscador oculte filas.
     var total = usuarios.Count;
     var activos = usuarios.Count(u => u.Estado);
     var inactivos = total - activos;
@@ -21,8 +22,8 @@
 
     <header class="usuarios-header">
         <div>
-            <span class="usuarios-kicker">ADMINISTRACION DEL SISTEMA</span>
-            <h1><i class="bi bi-people"></i> Gestion de usuarios</h1>
+            <span class="usuarios-kicker">ADMINISTRACIÓN DEL SISTEMA</span>
+            <h1><i class="bi bi-people"></i> Gestión de usuarios</h1>
             <p>Administra las cuentas y permisos de Yampi Barber Shop.</p>
         </div>
     </header>
@@ -92,7 +93,7 @@
                 </div>
 
                 <div class="usuarios-field">
-                    <label for="crearCorreo">Correo electronico</label>
+                    <label for="crearCorreo">Correo electrónico</label>
                     <input id="crearCorreo" name="correoElectronico"
                            type="email" required maxlength="200" />
                 </div>
@@ -161,9 +162,9 @@
     <section class="usuarios-card usuarios-drawer closed" id="editarUsuarioContainer">
         <div class="usuarios-card-header">
             <div>
-                <span class="usuarios-kicker">ACTUALIZAR INFORMACION</span>
+                <span class="usuarios-kicker">ACTUALIZAR INFORMACIÓN</span>
                 <h2>Editar usuario</h2>
-                <p>Los cambios se guardan sin recargar la pagina.</p>
+                <p>Los cambios se guardan sin recargar la página.</p>
             </div>
             <button type="button" class="usuarios-icon-btn" id="cerrarEditarUsuario"
                     aria-label="Cerrar">
@@ -189,7 +190,7 @@
                 </div>
 
                 <div class="usuarios-field">
-                    <label for="editarCorreo">Correo electronico</label>
+                    <label for="editarCorreo">Correo electrónico</label>
                     <input id="editarCorreo" name="correoElectronico"
                            type="email" required />
                 </div>
@@ -243,7 +244,7 @@
                     <div class="usuarios-password">
                         <input id="editarPassword" name="password"
                                type="password" autocomplete="new-password"
-                               placeholder="Dejar vacio para conservar" />
+                               placeholder="Dejar vacío para conservar" />
                         <button type="button" class="usuarios-toggle-password"
                                 data-target="editarPassword" aria-label="Mostrar contraseña">
                             <i class="bi bi-eye"></i>
@@ -313,6 +314,7 @@
                 </thead>
 
                 <tbody id="usuariosTableBody">
+                    @* Cada fila incluye los valores que usa el editor para reconstruir la selección de rol y estado. *@
                     @foreach (var u in usuarios)
                     {
                         var rolNombre = u.IdRolNavigation?.Nombre ?? "Sin rol";
@@ -388,18 +390,18 @@
             <div class="usuarios-empty" id="usuariosSinResultados" hidden>
                 <i class="bi bi-search"></i>
                 <h3>No se encontraron usuarios</h3>
-                <p>Prueba con otra busqueda.</p>
+                <p>Prueba con otra búsqueda.</p>
             </div>
         </div>
 
         <div class="usuarios-pagination" id="usuariosPaginacion">
             <button type="button" class="usuarios-page-btn" id="usuariosAnterior"
-                    aria-label="Pagina anterior">
+                    aria-label="Página anterior">
                 <i class="bi bi-chevron-left"></i>
             </button>
             <div class="usuarios-page-numbers" id="usuariosNumeros"></div>
             <button type="button" class="usuarios-page-btn" id="usuariosSiguiente"
-                    aria-label="Pagina siguiente">
+                    aria-label="Página siguiente">
                 <i class="bi bi-chevron-right"></i>
             </button>
         </div>
@@ -410,6 +412,7 @@
     <!-- MENU FLOTANTE DE ROL Y ESTADO -->
 
     <div class="usuarios-role-popover" id="usuariosRolePopover" hidden>
+        @* El cambio rápido de rol y estado tiene su propio formulario para mantener intactos los demás datos. *@
         <form id="formCambiarRol" method="post"
               action="@Url.Action("CambiarRol", "Usuarios")">
             @Html.AntiForgeryToken()
@@ -486,11 +489,11 @@
 
             <h2 id="usuariosEliminarTitulo">Eliminar usuario</h2>
             <p>
-                ¿Estas seguro de eliminar a
+                ¿Estás seguro de eliminar a
                 <strong id="eliminarNombreUsuario"></strong>?
             </p>
             <p class="usuarios-modal-warning">
-                Esta accion no se puede deshacer.
+                Esta acción no se puede deshacer.
             </p>
 
             <form id="formEliminarUsuario" method="post"

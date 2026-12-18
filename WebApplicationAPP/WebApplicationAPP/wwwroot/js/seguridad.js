@@ -26,6 +26,7 @@
             const confirmar = formulario.querySelector('input[name="confirmPassword"], input[name="confirmarContrasena"]');
             if (!password || !confirmar) return;
 
+            // Una cadena vacía borra el error de coincidencia en cuanto las dos contraseñas vuelven a coincidir.
             const validar = () => {
                 confirmar.setCustomValidity(
                     confirmar.value && password.value !== confirmar.value
@@ -37,7 +38,7 @@
             confirmar.addEventListener("input", validar);
         });
 
-        // Prevenir doble clic accidental; el servidor sigue verificando todo.
+        // El botón se bloquea solo cuando el formulario pasa la validación del navegador.
         document.querySelectorAll(".seg-page form").forEach((formulario) => {
             formulario.addEventListener("submit", () => {
                 const boton = formulario.querySelector('button[type="submit"]');

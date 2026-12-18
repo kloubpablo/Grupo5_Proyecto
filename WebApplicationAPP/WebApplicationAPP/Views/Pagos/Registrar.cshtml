@@ -23,6 +23,7 @@
         <div class="mb-3">
             <label class="form-label">Cliente</label>
 
+            @* Al cobrar una atención, el cliente ya está definido. El selector se usa para el registro manual. *@
             @if (ViewBag.ClienteAtencion != null)
             {
                 <input class="form-control"

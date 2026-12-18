@@ -1,4 +1,5 @@
 namespace WebApplicationAPP.Models;
+// Cada barbero tiene su propia lista de horas libres para la fecha consultada.
 public sealed class DisponibilidadDiaVM
 {
     public int IdBarbero { get; set; }

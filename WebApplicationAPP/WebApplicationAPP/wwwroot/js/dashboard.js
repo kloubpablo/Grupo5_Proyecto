@@ -17,13 +17,14 @@ document.addEventListener("DOMContentLoaded", function () {
     // ACTUALIZAR DASHBOARD
     // ==========================================
 
+    // El botón y el temporizador comparten esta función para impedir dos recargas simultáneas.
     function actualizarDashboard() {
 
         if (actualizando) {
             return;
         }
 
-        // Evitar recargar una pestana oculta
+        // Se evita actualizar una pestaña oculta.
         if (document.visibilityState !== "visible") {
             return;
         }
@@ -40,7 +41,7 @@ document.addEventListener("DOMContentLoaded", function () {
             `;
         }
 
-        // Vuelve a consultar los datos al servidor
+        // La recarga vuelve a calcular los indicadores con los permisos de la sesión actual.
         window.location.reload();
     }
 

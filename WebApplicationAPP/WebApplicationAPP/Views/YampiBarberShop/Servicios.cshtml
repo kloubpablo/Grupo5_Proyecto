@@ -32,8 +32,8 @@
             </h1>
 
             <p>
-                Conoce nuestros servicios de barberia,
-                pensados para ofrecerte una atencion
+                Conoce nuestros servicios de barbería,
+                pensados para ofrecerte una atención
                 de calidad y un estilo que se adapte a ti.
             </p>
 
@@ -56,7 +56,7 @@
                 <div>
 
                     <span class="servicios-publico-kicker">
-                        CATALOGO DE SERVICIOS
+                        CATÁLOGO DE SERVICIOS
                     </span>
 
                     <h2>
@@ -66,7 +66,7 @@
 
                     <p>
                         Explora nuestros servicios y encuentra
-                        la opcion ideal para tu proxima visita.
+                        la opción ideal para tu próxima visita.
                     </p>
 
                 </div>
@@ -89,11 +89,11 @@
                     </div>
 
                     <h3>
-                        Proximamente nuevos servicios
+                        Próximamente nuevos servicios
                     </h3>
 
                     <p>
-                        Estamos preparando nuestro catalogo.
+                        Estamos preparando nuestro catálogo.
                         Vuelve pronto para conocer
                         todos nuestros servicios.
                     </p>
@@ -106,6 +106,7 @@
 
                 <div class="servicios-publico-grid">
 
+                    @* Las tarjetas ofrecen textos predeterminados para servicios con nombre o descripción vacíos. *@
                     @foreach (var servicio in servicios)
                     {
                         <article class="servicios-publico-card">
@@ -126,13 +127,13 @@
 
                                 <h3>
                                     @(string.IsNullOrWhiteSpace(servicio.Nombre)
-                                        ? "Servicio de barberia"
+                                        ? "Servicio de barbería"
                                         : servicio.Nombre)
                                 </h3>
 
                                 <p>
                                     @(string.IsNullOrWhiteSpace(servicio.Descripcion)
-                                        ? "Consulta con nuestro equipo para obtener mas informacion."
+                                        ? "Consulta con nuestro equipo para obtener más información."
                                         : servicio.Descripcion)
                                 </p>
 
@@ -181,7 +182,7 @@
             </div>
 
             <h2>
-                ¿Listo para tu proximo corte?
+                ¿Listo para tu próximo corte?
             </h2>
 
             <p>

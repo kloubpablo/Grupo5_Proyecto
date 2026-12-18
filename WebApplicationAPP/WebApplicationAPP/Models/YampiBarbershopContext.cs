@@ -53,7 +53,7 @@ public partial class YampiBarbershopContext : DbContext
 
     public async Task<Contacto> ObtenerContactoAsync(CancellationToken cancellationToken)
     {
-        // Si la tabla está vacía, el administrador puede guardar estos datos desde el panel.
+        // Se usa el primer contacto por ID. Si falta, los valores predeterminados solo se guardan al editar el panel.
         return await Contactos.OrderBy(c => c.Id).FirstOrDefaultAsync(cancellationToken)
             ?? new Contacto
             {
@@ -73,11 +73,13 @@ public partial class YampiBarbershopContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
 
+        // Los nombres de tabla se indican explícitamente para respetar las mayúsculas y minúsculas de MariaDB.
         modelBuilder.Entity<Usuario>(entity =>
         {
             entity.ToTable("usuarios");
         });
 
+        // La foto comparte la clave del usuario y se elimina en cascada con la cuenta.
         modelBuilder.Entity<UsuarioFoto>(entity =>
         {
             entity.ToTable("usuarios_fotos");
@@ -164,6 +166,7 @@ public partial class YampiBarbershopContext : DbContext
                 .HasForeignKey(e => e.IdBarbero)
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("fk_atencion_barbero");
+            // El índice único impide registrar dos llegadas para una misma cita.
             entity.HasIndex(e => e.IdCita).IsUnique();
 
             entity.HasOne(d => d.IdCitaNavigation).WithMany(p => p.Atencions)
@@ -213,6 +216,7 @@ public partial class YampiBarbershopContext : DbContext
         {
             entity.HasKey(e => e.IdCita).HasName("PK__Citas__6AEC3C09FAA5DDFC");
 
+            // Este mapeo declara el disparador de citas duplicadas que existe en la base de datos.
             entity.ToTable(tb => tb.HasTrigger("trg_EvitarCitaDuplicada"));
 
             entity.Property(e => e.IdCita).HasColumnName("id_cita");
@@ -243,7 +247,7 @@ public partial class YampiBarbershopContext : DbContext
         {
             entity.HasKey(e => e.IdCliente).HasName("PK__Clientes__677F38F5C6D7EA4B");
 
-            // Relacion confiable usuario-cliente (no comparar nombres).
+            // La cuenta vinculada identifica al propietario de las citas, incluso si varios clientes comparten nombre.
             entity.Property(e => e.IdUsuario).HasColumnName("id_usuario");
             entity.HasIndex(e => e.IdUsuario).IsUnique();
             entity.HasOne(e => e.Usuario).WithOne()
@@ -296,6 +300,7 @@ public partial class YampiBarbershopContext : DbContext
             entity.Property(e => e.Cerrado)
                 .HasColumnName("cerrado");
 
+            // Cada atención admite un solo cobro vinculado. Los pagos manuales pueden dejar esta referencia vacía.
             entity.Property(e => e.IdAtencion).HasColumnName("id_atencion");
             entity.HasIndex(e => e.IdAtencion).IsUnique();
             entity.HasOne(e => e.Atencion).WithOne()
@@ -369,6 +374,7 @@ public partial class YampiBarbershopContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("nombre");
 
+            // La tabla intermedia guarda las asignaciones de privilegios que administra el módulo de roles.
             entity.HasMany(d => d.IdPrivilegios)
                 .WithMany(p => p.IdRols)
                 .UsingEntity<Dictionary<string, object>>(
@@ -441,6 +447,7 @@ public partial class YampiBarbershopContext : DbContext
                 .HasConstraintName("FK_Usuarios_Roles");
         });
 
+        // Las vistas de consulta se mapean sin clave porque sus filas se usan solo para lectura.
         modelBuilder.Entity<VwCitasDelDium>(entity =>
         {
             entity

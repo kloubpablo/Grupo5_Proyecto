@@ -85,6 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
     }
 
+    // Los selectores personalizados mantienen sincronizados el valor enviado, la etiqueta y la opción activa.
     function asignarSelect(input, valor) {
         if (!input) return;
 
@@ -163,6 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // VALIDACIONES
     // ==========================================
 
+    // La contraseña es obligatoria al crear una cuenta y opcional al editarla.
     function validarFormulario(form) {
         const password = form.querySelector('[name="password"]');
         const confirmar = form.querySelector(
@@ -217,6 +219,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // AJAX
     // ==========================================
 
+    // Los formularios comparten el envío y distinguen los errores de validación de una sesión redirigida.
     async function enviarFormulario(form) {
         let respuesta;
 
@@ -238,7 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (respuesta.type === "opaqueredirect" ||
             (respuesta.status >= 300 && respuesta.status < 400)) {
             throw new Error(
-                "El servidor redirigio la solicitud. Revisa la sesion."
+                "El servidor redirigió la solicitud. Revisa la sesión."
             );
         }
 
@@ -252,7 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             throw new Error(
-                "El servidor no devolvio JSON. Comprueba que el controlador actualizado este ejecutandose."
+                "El servidor no devolvió JSON. Comprueba que el controlador actualizado esté ejecutándose."
             );
         }
 
@@ -260,13 +263,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!respuesta.ok || !datos.ok) {
             throw new Error(
-                datos.mensaje || "No se pudo completar la operacion"
+                datos.mensaje || "No se pudo completar la operación"
             );
         }
 
         return datos;
     }
 
+    // El botón se mantiene bloqueado hasta que termina la petición, incluso cuando falla.
     async function guardar(form, alGuardar) {
         if (!validarFormulario(form)) return;
 
@@ -299,6 +303,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return nodo;
     }
 
+    // Las filas nuevas se crean con nodos de texto para que los datos de la cuenta se muestren como texto literal.
     function crearFila(usuario) {
         const tr = elemento("tr", "usuario-fila");
 
@@ -402,6 +407,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function actualizarFila(fila, usuario) {
         if (!fila || !usuario) return;
 
+        // La fila conserva los datos que usarán la próxima edición y el filtro, además de los valores visibles.
         fila.dataset.nombre = usuario.nombre;
         fila.dataset.username = usuario.username;
         fila.dataset.correo = usuario.correoElectronico;
@@ -436,6 +442,7 @@ document.addEventListener("DOMContentLoaded", () => {
         filtrarUsuarios(false);
     }
 
+    // El resumen cuenta todas las filas, incluidas las que el buscador o el paginador mantienen ocultas.
     function actualizarEstadisticas() {
         const todas = filas();
         const activos = todas.filter(
@@ -519,6 +526,7 @@ document.addEventListener("DOMContentLoaded", () => {
         cerrarSelects();
     }
 
+    // El selector de rol se coloca encima del botón si falta espacio en la parte inferior de la ventana.
     function posicionarPopover(boton) {
         if (!boton || popover.hidden) return;
 
@@ -620,6 +628,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const form = evento.currentTarget;
         const fila = filaActual;
 
+        // La fila se elimina de la interfaz solo después de que el servidor confirme la operación.
         await guardar(form, () => {
             fila.remove();
             filaActual = null;
@@ -679,6 +688,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .toLowerCase()
             .trim();
 
+    // Al modificar una cuenta se vuelven a aplicar los filtros sin perder la página actual si sigue siendo válida.
     function filtrarUsuarios(reiniciar = true) {
         const busqueda = normalizar($("buscarUsuarios").value);
 

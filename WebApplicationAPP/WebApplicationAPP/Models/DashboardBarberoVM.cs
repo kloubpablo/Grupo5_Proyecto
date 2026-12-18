@@ -20,6 +20,7 @@ public sealed class DashboardBarberoVM
     public decimal IngresosHoy { get; set; }
     public decimal IngresosMes { get; set; }
     public List<Cita> AgendaHoy { get; set; } = new();
+    // Las dos listas comparten el índice de cada día, incluidos los días sin citas.
     public List<string> DiasGrafico { get; set; } = new();
     public List<int> CantidadesGrafico { get; set; } = new();
 }

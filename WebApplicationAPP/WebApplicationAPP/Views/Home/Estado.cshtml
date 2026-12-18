@@ -1,6 +1,7 @@
 @model int
 @{
     Layout = null;
+    // Un acceso denegado muestra el mismo mensaje que una ruta inexistente. El estado HTTP conserva su valor original.
     var codigoVisible = Model == 403 ? 404 : Model;
     var titulo = Model switch
     {
@@ -43,6 +44,7 @@
         </div>
         }
     </main>
+    @* Un 401 abre el aviso de inmediato. En los demás errores se sigue vigilando la sesión si existe. *@
     @if (Model == 401)
     {
         @await Html.PartialAsync("_SesionExpirada", true)

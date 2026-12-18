@@ -6,6 +6,7 @@
 <h2 class="mb-4">Agregar Servicio</h2>
 
 
+@* El alta envía los datos del catálogo. El servidor comprueba también que el precio sea positivo. *@
 <form asp-action="AgregarServicio" method="post">
 
     <div class="mb-3">
@@ -23,7 +24,7 @@
                required />
     </div>
     <div class="mb-3">
-        <label class="from-label">Descripcion</label>
+        <label class="from-label">Descripción</label>
         <textarea name="descripcion"
                   class="form-control"
                   rows="4"

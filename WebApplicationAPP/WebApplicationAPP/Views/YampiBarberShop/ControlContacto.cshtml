@@ -20,7 +20,7 @@
         <div class="contacto-header-info">
 
             <span class="contacto-kicker">
-                ADMINISTRACION / CONTROLES EXTERNOS
+                ADMINISTRACIÓN / CONTROLES EXTERNOS
             </span>
 
             <h1>
@@ -31,7 +31,7 @@
             </h1>
 
             <p>
-                Administra la informacion que los clientes
+                Administra la información que los clientes
                 pueden consultar para comunicarse con Yampi BarberShop.
             </p>
 
@@ -68,6 +68,7 @@
         </div>
     }
 
+    @* El script reconoce este bloque para volver a abrir la edición y mostrar los errores del servidor. *@
     @if (!ViewData.ModelState.IsValid)
     {
         <div class="contacto-alert contacto-alert-error"
@@ -86,10 +87,10 @@
                 <i class="bi bi-journal-x"></i>
             </div>
 
-            <h2>No hay informacion registrada</h2>
+            <h2>No hay información registrada</h2>
 
             <p>
-                Actualmente no existe informacion de contacto
+                Actualmente no existe información de contacto
                 para mostrar.
             </p>
 
@@ -108,7 +109,7 @@
 
                 <div>
                     <span class="contacto-kicker">
-                        INFORMACION ACTUAL
+                        INFORMACIÓN ACTUAL
                     </span>
 
                     <h2>
@@ -131,7 +132,7 @@
                     </div>
 
                     <div class="contacto-card-content">
-                        <span>Direccion</span>
+                        <span>Dirección</span>
 
                         <strong>
                             @(string.IsNullOrWhiteSpace(Model.Direccion)
@@ -151,7 +152,7 @@
                     </div>
 
                     <div class="contacto-card-content">
-                        <span>Telefonos</span>
+                        <span>Teléfonos</span>
 
                         <strong>
                             @(string.IsNullOrWhiteSpace(Model.Telefonos)
@@ -171,7 +172,7 @@
                     </div>
 
                     <div class="contacto-card-content">
-                        <span>Correo electronico</span>
+                        <span>Correo electrónico</span>
 
                         @if (!string.IsNullOrWhiteSpace(Model.Correo))
                         {
@@ -196,7 +197,7 @@
                     </div>
 
                     <div class="contacto-card-content">
-                        <span>Horario de atencion</span>
+                        <span>Horario de atención</span>
 
                         <strong class="contacto-multiline">
                             @(string.IsNullOrWhiteSpace(Model.Horarios)
@@ -223,7 +224,7 @@
 
                     <h2>
                         <i class="bi bi-share"></i>
-                        Redes y mensajeria
+                        Redes y mensajería
                     </h2>
                 </div>
 
@@ -318,12 +319,12 @@
 
                 <div>
                     <span class="contacto-kicker">
-                        UBICACION DEL NEGOCIO
+                        UBICACIÓN DEL NEGOCIO
                     </span>
 
                     <h2>
                         <i class="bi bi-map"></i>
-                        Mapa de ubicacion
+                        Mapa de ubicación
                     </h2>
                 </div>
 
@@ -332,10 +333,11 @@
 
             <div class="contacto-map-card">
 
+                @* El panel utiliza el mismo conversor de mapas que la vista pública para previsualizar la ubicación. *@
                 @if (WebApplicationAPP.Services.GoogleMapsService.ParaInsertar(Model.Ubicacion) is string mapaUrl)
                 {
                     <iframe src="@mapaUrl"
-                            title="Ubicacion de Yampi BarberShop"
+                            title="Ubicación de Yampi BarberShop"
                             loading="lazy"
                             allowfullscreen
                             referrerpolicy="strict-origin-when-cross-origin">
@@ -350,7 +352,7 @@
                         <strong>Mapa no disponible</strong>
 
                         <span>
-                            Configura la ubicacion del negocio.
+                            Configura la ubicación del negocio.
                         </span>
 
                     </div>
@@ -375,7 +377,7 @@
 
                 <div>
                     <span class="contacto-kicker">
-                        MODIFICAR INFORMACION
+                        MODIFICAR INFORMACIÓN
                     </span>
 
                     <h2>
@@ -413,7 +415,7 @@
                         <i class="bi bi-building"></i>
 
                         <div>
-                            <h3>Informacion general</h3>
+                            <h3>Información general</h3>
                             <p>Datos principales del negocio.</p>
                         </div>
 
@@ -426,7 +428,7 @@
 
                             <label for="contactoDireccion">
                                 <i class="bi bi-geo-alt"></i>
-                                Direccion
+                                Dirección
                             </label>
 
                             <textarea id="contactoDireccion"
@@ -441,7 +443,7 @@
 
                             <label for="contactoTelefonos">
                                 <i class="bi bi-telephone"></i>
-                                Telefonos
+                                Teléfonos
                             </label>
 
                             <input id="contactoTelefonos"
@@ -457,7 +459,7 @@
 
                             <label for="contactoCorreo">
                                 <i class="bi bi-envelope"></i>
-                                Correo electronico
+                                Correo electrónico
                             </label>
 
                             <input id="contactoCorreo"
@@ -498,7 +500,7 @@
 
                         <div>
                             <h3>Redes sociales</h3>
-                            <p>Canales de contacto y comunicacion.</p>
+                            <p>Canales de contacto y comunicación.</p>
                         </div>
 
                     </div>

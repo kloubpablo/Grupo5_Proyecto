@@ -3,7 +3,7 @@
 @model List<string>
 
 @{
-    ViewData["Title"] = "Control de Galeria";
+    ViewData["Title"] = "Control de Galería";
     Layout = "~/Views/Shared/_Layout.cshtml";
 
     int totalImagenes = Model?.Count ?? 0;
@@ -23,19 +23,19 @@
         <div class="galeria-header-info">
 
             <span class="galeria-kicker">
-                ADMINISTRACION / CONTROLES EXTERNOS
+                ADMINISTRACIÓN / CONTROLES EXTERNOS
             </span>
 
             <h1>
                 <span class="galeria-header-icon">
                     <i class="bi bi-images"></i>
                 </span>
-                Control de Galeria
+                Control de Galería
             </h1>
 
             <p>
-                Administra las imagenes que se muestran
-                en la galeria de Yampi BarberShop.
+                Administra las imágenes que se muestran
+                en la galería de Yampi BarberShop.
             </p>
 
         </div>
@@ -63,7 +63,7 @@
         </div>
 
         <div class="galeria-summary-info">
-            <span>Imagenes registradas</span>
+            <span>Imágenes registradas</span>
             <strong>@totalImagenes</strong>
         </div>
 
@@ -108,17 +108,17 @@
 
                 <h2>
                     <i class="bi bi-grid-3x3-gap"></i>
-                    Imagenes de la galeria
+                    Imágenes de la galería
                 </h2>
 
                 <p>
                     Visualiza y administra el contenido
-                    fotografico del negocio.
+                    fotográfico del negocio.
                 </p>
             </div>
 
             <span class="galeria-count">
-                @totalImagenes imagenes
+                @totalImagenes imágenes
             </span>
 
         </div>
@@ -133,11 +133,11 @@
                     <i class="bi bi-image"></i>
                 </div>
 
-                <h3>No hay imagenes registradas</h3>
+                <h3>No hay imágenes registradas</h3>
 
                 <p>
                     Agrega tu primera imagen para comenzar
-                    a mostrar contenido en la galeria.
+                    a mostrar contenido en la galería.
                 </p>
 
                 <button type="button"
@@ -157,6 +157,7 @@
             <!-- GRID DE TARJETAS -->
             <div class="galeria-grid">
 
+                @* El nombre del archivo permite mostrar la imagen y seleccionar la que se retirará de la galería. *@
                 @foreach (var imagen in Model)
                 {
                     <article class="galeria-card">
@@ -165,7 +166,7 @@
                         <div class="galeria-card-image">
 
                             <img src="@Url.Content("~/imagenes/galeria/" + imagen)"
-                                 alt="Imagen de galeria: @imagen"
+                                 alt="Imagen de galería: @imagen"
                                  loading="lazy" />
 
                             <span class="galeria-image-badge">
@@ -267,7 +268,7 @@
 
                     <p class="galeria-upload-description">
                         Selecciona una imagen JPG para agregarla
-                        a la galeria de Yampi BarberShop.
+                        a la galería de Yampi BarberShop.
                     </p>
 
 
@@ -392,8 +393,8 @@
             <div class="modal-body galeria-modal-body">
 
                 <p>
-                    Estas seguro de que deseas eliminar
-                    esta imagen de la galeria?
+                    ¿Estás seguro de que deseas eliminar
+                    esta imagen de la galería?
                 </p>
 
                 <div class="galeria-delete-file">
@@ -404,7 +405,7 @@
                 </div>
 
                 <p class="galeria-modal-warning">
-                    Esta accion no se puede deshacer.
+                    Esta acción no se puede deshacer.
                 </p>
 
             </div>
@@ -420,6 +421,7 @@
 
                 </button>
 
+                @* La confirmación envía por POST el nombre de la imagen elegida en el modal. *@
                 <form asp-controller="YampiBarberShop" asp-action="EliminarImagen" method="post" asp-antiforgery="true" id="formEliminarImagen">
                     <input type="hidden" name="nombre" id="inputNombreEliminar" />
                     <button type="submit" id="btnConfirmarEliminar" class="galeria-btn-confirm-delete">

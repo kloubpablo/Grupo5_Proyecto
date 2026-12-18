@@ -15,7 +15,7 @@ namespace WebApplicationAPP.Controllers
         private readonly ILogger<HomeController> _logger;
         private readonly IWebHostEnvironment _env;
         private readonly YampiBarbershopContext _context;
-        // Autorizacion real de administracion: nunca confiar solo en un boton o en el Rol de Session.
+        // Las consultas públicas comparten datos con el panel. Las modificaciones exigen una cuenta administrativa vigente.
         private bool EsAdministradorActual()
         {
             int? id = HttpContext.Session.GetInt32("IdUsuario");
@@ -43,6 +43,7 @@ namespace WebApplicationAPP.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
+            // La portada combina el catálogo y el contacto de la base de datos con las fotografías del servidor.
             var modelo = new InicioPublicoViewModel
             {
                 Servicios = await _context.Servicios
@@ -62,6 +63,7 @@ namespace WebApplicationAPP.Controllers
             ".jpg", ".jpeg", ".png", ".webp", ".gif"
         };
 
+                // Los nombres numéricos se ordenan por su valor para que la imagen 10 aparezca después de la 9.
                 modelo.ImagenesGaleria = Directory.EnumerateFiles(carpeta)
                     .Where(ruta => extensiones.Contains(Path.GetExtension(ruta)))
                     .Select(Path.GetFileName)
@@ -109,7 +111,7 @@ namespace WebApplicationAPP.Controllers
 
             var imagenes = new List<string>();
 
-            // Comprobar que exista la carpeta
+            // Si aún no se ha creado la carpeta, la galería puede mostrar su estado vacío.
             if (Directory.Exists(carpeta))
             {
                 string[] extensionesPermitidas =
@@ -121,7 +123,7 @@ namespace WebApplicationAPP.Controllers
             ".gif"
         };
 
-                // Obtener los nombres reales de las imagenes
+                // Se filtran las extensiones antes de ordenar los archivos que se ofrecen al visitante.
                 imagenes = Directory.GetFiles(carpeta)
                     .Where(archivo =>
                         extensionesPermitidas.Contains(
@@ -146,7 +148,7 @@ namespace WebApplicationAPP.Controllers
                     .ToList();
             }
 
-            // Enviar las imagenes directamente a la vista
+            // La vista construye las URL públicas a partir de los nombres de archivo.
             return View(imagenes);
         }
 
@@ -180,6 +182,7 @@ namespace WebApplicationAPP.Controllers
 
             try
             {
+                // La cantidad de filas afectadas permite avisar si otro administrador ya eliminó el servicio.
                 var eliminados = _context.Servicios.Where(s => s.Id == id).ExecuteDelete();
                 if (eliminados == 0)
                     TempData["Error"] = "El servicio ya no está disponible.";
@@ -223,6 +226,7 @@ namespace WebApplicationAPP.Controllers
             string descripcion)
         {
             if (!EsAdministradorActual()) return StatusCode(403);
+            // Se cargan los datos actuales para modificar solo los campos editables del servicio.
             var servicio = _context.Servicios
                 .FirstOrDefault(s => s.Id == id);
 
@@ -255,6 +259,7 @@ namespace WebApplicationAPP.Controllers
             string descripcion)
         {
             if (!EsAdministradorActual()) return StatusCode(403);
+            // El alta vuelve al formulario si faltan datos necesarios para publicar el servicio.
             if (string.IsNullOrEmpty(nombre) ||
                 precio <= 0 ||
                 string.IsNullOrEmpty(descripcion))
@@ -291,6 +296,7 @@ namespace WebApplicationAPP.Controllers
 
         public async Task<IActionResult> Contactenos()
         {
+            // La portada, el pie de página y esta vista comparten el mismo registro de contacto.
             return View(await _context.ObtenerContactoAsync(HttpContext.RequestAborted));
         }
 
@@ -336,6 +342,7 @@ namespace WebApplicationAPP.Controllers
                 "imagenes",
                 "galeria");
 
+            // El panel enumera los archivos de la galería para reflejar las altas y bajas del servidor.
             var imagenes = Directory
                 .GetFiles(ruta)
                 .Select(Path.GetFileName)
@@ -353,12 +360,14 @@ namespace WebApplicationAPP.Controllers
 
             var token = HttpContext.RequestAborted;
             var contacto = await _context.ObtenerContactoAsync(token);
+            // Se comprueba que el formulario corresponda al contacto que sigue vigente al guardar.
             if (datos.Id != contacto.Id)
             {
                 TempData["Error"] = "El contacto cambió. Vuelve a abrir la edición.";
                 return RedirectToAction(nameof(ControlContacto));
             }
 
+            // Solo se resuelven enlaces nuevos o modificados para evitar una consulta de red en cada edición.
             var enlace = datos.Ubicacion?.Trim();
             if (!string.IsNullOrEmpty(enlace) && enlace != contacto.Ubicacion)
             {
@@ -368,6 +377,7 @@ namespace WebApplicationAPP.Controllers
                         "No se pudo abrir la ubicación. Revisa el enlace de Google Maps o pega la URL de inserción.");
             }
 
+            // Ante un error de validación se devuelven los valores enviados para que se puedan corregir.
             if (!ModelState.IsValid)
                 return View(nameof(ControlContacto), datos);
 
@@ -381,6 +391,7 @@ namespace WebApplicationAPP.Controllers
             contacto.Tiktok = datos.Tiktok;
             contacto.Ubicacion = enlace;
 
+            // Un contacto con ID cero procede de los valores predeterminados y aún necesita insertarse.
             if (contacto.Id == 0)
                 _context.Contactos.Add(contacto);
 
@@ -417,6 +428,7 @@ namespace WebApplicationAPP.Controllers
                 using (var entrada = archivo.OpenReadStream())
                 {
                     byte[] encabezado = new byte[3];
+                    // Además de la extensión y el tipo declarado, se comprueban los primeros bytes del JPEG.
                     if (await entrada.ReadAsync(encabezado, 0, 3) != 3 ||
                         encabezado[0] != 0xFF || encabezado[1] != 0xD8 || encabezado[2] != 0xFF)
                         return BadRequest("El archivo no contiene una imagen JPEG valida.");
@@ -427,6 +439,7 @@ namespace WebApplicationAPP.Controllers
                     "imagenes",
                     "galeria");
 
+                // El siguiente número se obtiene del mayor nombre existente para conservar el orden de la galería.
                 var numeros = Directory.GetFiles(carpeta)
                     .Select(x => Path.GetFileNameWithoutExtension(x))
                     .Where(x => int.TryParse(x, out _))
@@ -465,6 +478,7 @@ namespace WebApplicationAPP.Controllers
         public IActionResult EliminarImagen(string nombre)
         {
             if (!EsAdministradorActual()) return StatusCode(403);
+            // Antes de construir la ruta se exige un nombre de archivo simple con una extensión admitida.
             if (string.IsNullOrWhiteSpace(nombre) ||
                 nombre != Path.GetFileName(nombre) ||
                 !(nombre.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||

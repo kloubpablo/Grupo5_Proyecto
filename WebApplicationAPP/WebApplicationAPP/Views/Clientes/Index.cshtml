@@ -6,6 +6,7 @@
 
     var clienteEditar = ViewBag.ClienteEditar as WebApplicationAPP.Models.Cliente;
     var totalClientes = Model?.Count ?? 0;
+    // El directorio se puede consultar aunque la cuenta carezca de permiso para registrar o editar.
     bool puedeCrearCliente = ViewBag.PuedeCrear is bool && (bool)ViewBag.PuedeCrear;
     bool puedeEditarCliente = ViewBag.PuedeEditar is bool && (bool)ViewBag.PuedeEditar;
 }
@@ -24,13 +25,13 @@
 
         <div>
             <span class="section-kicker">
-                ADMINISTRACION
+                ADMINISTRACIÓN
             </span>
 
-            <h1>Gestion de clientes</h1>
+            <h1>Gestión de clientes</h1>
 
             <p>
-                Administra la informacion y el registro
+                Administra la información y el registro
                 de tus clientes.
             </p>
         </div>
@@ -154,13 +155,13 @@
 
                         <label for="nuevoTelefono">
                             <i class="bi bi-telephone"></i>
-                            Telefono
+                            Teléfono
                         </label>
 
                         <input type="tel"
                                id="nuevoTelefono"
                                name="telefono"
-                               placeholder="Ingrese el numero de telefono"
+                               placeholder="Ingrese el número de teléfono"
                                maxlength="20"
                                required />
 
@@ -201,6 +202,7 @@
          GAVETA EDITAR CLIENTE
     ===================================================== -->
 
+    @* El editor queda abierto si el servidor ya proporcionó un cliente para modificar. *@
     @if (puedeEditarCliente)
     {
     <div id="editarClienteContainer"
@@ -213,7 +215,7 @@
                 <div>
 
                     <span class="section-kicker">
-                        ACTUALIZAR INFORMACION
+                        ACTUALIZAR INFORMACIÓN
                     </span>
 
                     <h2>
@@ -222,7 +224,7 @@
                     </h2>
 
                     <p>
-                        Modifica la informacion del cliente
+                        Modifica la información del cliente
                         seleccionado.
                     </p>
 
@@ -267,7 +269,7 @@
 
                         <label for="editarTelefono">
                             <i class="bi bi-telephone"></i>
-                            Telefono
+                            Teléfono
                         </label>
 
                         <input type="tel"
@@ -330,7 +332,7 @@
                 </h2>
 
                 <p>
-                    Consulta y actualiza la informacion
+                    Consulta y actualiza la información
                     de tus clientes.
                 </p>
 
@@ -350,7 +352,7 @@
 
                 <input type="search"
                        id="buscarClientes"
-                       placeholder="Buscar por nombre, telefono o ID..."
+                       placeholder="Buscar por nombre, teléfono o ID..."
                        autocomplete="off"
                        aria-label="Buscar clientes" />
 
@@ -391,7 +393,7 @@
                     <tr>
                         <th>ID</th>
                         <th>Cliente</th>
-                        <th>Telefono</th>
+                        <th>Teléfono</th>
                         <th>Fecha de registro</th>
                         <th>Acciones</th>
                     </tr>
@@ -413,7 +415,7 @@
                                     <h3>No hay clientes registrados</h3>
 
                                     <p>
-                                        Todavia no existen clientes
+                                        Todavía no existen clientes
                                         en el sistema.
                                     </p>
 
@@ -480,6 +482,7 @@
 
                                 <td>
 
+                                    @* El botón conserva los datos de la fila para completar el editor compartido sin recargar la vista. *@
                                     @if (puedeEditarCliente)
                                     {
                                     <button type="button"
@@ -519,7 +522,7 @@
 
                 <p>
                     No se encontraron clientes
-                    con esa busqueda.
+                    con esa búsqueda.
                 </p>
 
             </div>
@@ -536,8 +539,8 @@
             <button type="button"
                     id="clientesAnterior"
                     class="clientes-page-btn"
-                    title="Pagina anterior"
-                    aria-label="Pagina anterior">
+                    title="Página anterior"
+                    aria-label="Página anterior">
 
                 <i class="bi bi-chevron-left"></i>
 
@@ -550,8 +553,8 @@
             <button type="button"
                     id="clientesSiguiente"
                     class="clientes-page-btn"
-                    title="Pagina siguiente"
-                    aria-label="Pagina siguiente">
+                    title="Página siguiente"
+                    aria-label="Página siguiente">
 
                 <i class="bi bi-chevron-right"></i>
 

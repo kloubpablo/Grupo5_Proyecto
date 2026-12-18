@@ -2,6 +2,7 @@
 @using System.Globalization
 
 @functions {
+    // El contacto puede guardar una cuenta corta o un enlace HTTPS de la red correspondiente.
     private static string? RedSocialSegura(string? texto, string dominio, bool arroba = false)
     {
         if (string.IsNullOrWhiteSpace(texto)) return null;
@@ -23,6 +24,7 @@
             + Uri.EscapeDataString(cuenta);
     }
 
+    // Se admiten enlaces de WhatsApp conocidos y números locales o internacionales.
     private static string? WhatsappSeguro(string? texto)
     {
         if (string.IsNullOrWhiteSpace(texto)) return null;
@@ -46,6 +48,7 @@
 
     var servicios = Model.Servicios ?? new List<WebApplicationAPP.Models.Servicio>();
     var imagenes = Model.ImagenesGaleria ?? new List<string>();
+    // La galería agrupa cuatro imágenes por página y admite un último grupo incompleto.
     var gruposImagenes = imagenes.Chunk(4).ToList();
     var contacto = Model.Contacto;
     var culturaCR = CultureInfo.GetCultureInfo("es-CR");
@@ -143,6 +146,7 @@
                         </article>
                     }
                 </div>
+                @* El botón de ampliación solo hace falta cuando hay más de seis servicios. *@
                 @if (servicios.Count > 6)
                 {
                     <div class="yp-service-more-wrap">
@@ -180,6 +184,7 @@
                 </div>
 
                 <div class="yp-gallery-pages" id="ypGalleryPages" data-total-pages="@gruposImagenes.Count">
+                    @* Cada grupo forma una página. El índice global permite pasar de una fotografía a otra entre páginas. *@
                     @for (int pagina = 0; pagina < gruposImagenes.Count; pagina++)
                     {
                         var grupo = gruposImagenes[pagina];
@@ -301,6 +306,7 @@
         </div>
     </section>
 
+    @* El acceso flotante de WhatsApp solo aparece si el contacto proporciona un destino válido. *@
     @if (whatsapp != null)
     {
         <a class="yp-whatsapp-float" href="@whatsapp" target="_blank" rel="noopener noreferrer" aria-label="Escribir a Yampi BarberShop por WhatsApp" title="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>

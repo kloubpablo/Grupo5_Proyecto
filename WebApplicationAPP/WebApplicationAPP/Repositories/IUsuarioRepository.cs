@@ -2,6 +2,7 @@
 
 namespace WebApplicationAPP.Repositories
 {
+    // UsuarioBusiness depende de este contrato para consultar duplicados y guardar cambios en las cuentas.
     public interface IUsuarioRepository
     {
         List<Usuario> Listar();

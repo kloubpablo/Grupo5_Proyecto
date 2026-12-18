@@ -41,6 +41,7 @@
     int ocupados = (int)ViewBag.BarberosOcupados;
     int inactivos = (int)ViewBag.BarberosInactivos;
 
+    // Las alturas se calculan respecto del día con más citas para que las barras compartan la misma escala.
     int maximoGrafico = cantidadesGrafico.Any()
         ? Math.Max(1, cantidadesGrafico.Max())
         : 1;
@@ -56,6 +57,7 @@
 
 <link rel="stylesheet" href="~/css/dashboard-barbero.css" asp-append-version="true" />
 
+@* La presencia del resumen personal selecciona el panel del barbero en lugar de las cifras generales. *@
 @if (resumenBarbero != null)
 {
     var personal = resumenBarbero;
@@ -102,6 +104,7 @@
                     <h2><i class="bi bi-bar-chart"></i> Mis citas</h2>
                     <p>Citas asignadas a ti, agrupadas por fecha.</p></div></div>
                 <div class="dashboard-chart">
+                    @* Las etiquetas y las cantidades comparten el mismo índice para cada día del gráfico. *@
                     @for (int i = 0; i < personal.DiasGrafico.Count; i++)
                     {
                         int numero = personal.CantidadesGrafico[i];
@@ -182,7 +185,7 @@ else
         <div class="dashboard-header-info">
 
             <span class="dashboard-kicker">
-                PANEL DE ADMINISTRACION
+                PANEL DE ADMINISTRACIÓN
             </span>
 
             <h1>
@@ -230,7 +233,7 @@ else
 
             <div>
                 <span class="dashboard-kicker">
-                    ESTADISTICAS
+                    ESTADÍSTICAS
                 </span>
 
                 <h2>
@@ -288,7 +291,7 @@ else
                 </div>
 
                 <div class="dashboard-stat-body">
-                    <span>Ingresos del dia</span>
+                    <span>Ingresos del día</span>
 
                     <strong class="dashboard-money">
                         ₡@ingresosHoy.ToString("N2", culturaCR)
@@ -313,7 +316,7 @@ else
                     </div>
 
                     <span class="dashboard-stat-tag">
-                        HISTORICO
+                        HISTÓRICO
                     </span>
 
                 </div>
@@ -437,7 +440,7 @@ else
 
                     <h2>
                         <i class="bi bi-bar-chart"></i>
-                        Citas de los ultimos 7 dias
+                        Citas de los últimos 7 días
                     </h2>
 
                     <p>
@@ -497,7 +500,7 @@ else
 
                 <div>
                     <span class="dashboard-kicker">
-                        OPERACION
+                        OPERACIÓN
                     </span>
 
                     <h2>
@@ -671,6 +674,7 @@ else
         {
             <div class="dashboard-barbers-grid">
 
+                @* El estado de la cuenta y sus citas activas de hoy determinan la disponibilidad que muestra la tarjeta. *@
                 @foreach (var barbero in Model)
                 {
                     string nombre = barbero.Nombre ?? "";
@@ -751,7 +755,7 @@ else
 
             <div>
                 <span class="dashboard-kicker">
-                    AGENDA DEL DIA
+                    AGENDA DEL DÍA
                 </span>
 
                 <h2>
@@ -760,8 +764,8 @@ else
                 </h2>
 
                 <p>
-                    Citas ordenadas desde la hora mas temprana
-                    hasta la ultima.
+                    Citas ordenadas desde la hora más temprana
+                    hasta la última.
                 </p>
             </div>
 
@@ -784,7 +788,7 @@ else
                             <th>HORA</th>
                             <th>BARBERO</th>
                             <th>ESTADO</th>
-                            <th>ACCION</th>
+                            <th>ACCIÓN</th>
                         </tr>
                     </thead>
 
@@ -875,7 +879,7 @@ else
 
 
                                 <!-- ACCION -->
-                                <td data-label="Accion">
+                                <td data-label="Acción">
 
                                     <a asp-controller="Citas"
                                        asp-action="Index"
@@ -906,7 +910,7 @@ else
                 <h3>No hay citas programadas para hoy</h3>
 
                 <p>
-                    Todavia no se han registrado citas
+                    Todavía no se han registrado citas
                     para la fecha actual.
                 </p>
 
@@ -915,7 +919,7 @@ else
                    class="dashboard-empty-link">
 
                     <i class="bi bi-calendar-plus"></i>
-                    Ir a gestion de citas
+                    Ir a gestión de citas
 
                 </a>
 
@@ -933,7 +937,7 @@ else
 
         <span>
             <i class="bi bi-clock-history"></i>
-            Ultima actualizacion:
+            Última actualización:
             <strong>
                 @fechaActual.ToString("dd/MM/yyyy HH:mm:ss")
             </strong>
@@ -941,7 +945,7 @@ else
 
         <span>
             <i class="bi bi-arrow-repeat"></i>
-            Actualizacion automatica cada 60 segundos
+            Actualización automática cada 60 segundos
         </span>
 
     </div>

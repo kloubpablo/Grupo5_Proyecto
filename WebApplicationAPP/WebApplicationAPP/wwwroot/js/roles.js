@@ -42,6 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // PETICIONES AJAX
     // ==========================================
 
+    // Las llamadas comparten el manejo de errores y las escrituras incluyen el token antifalsificación.
     async function peticion(url, metodo = "GET", datos = null) {
         const opciones = {
             method: metodo,
@@ -72,7 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (respuesta.redirected) {
             throw new Error(
-                "El servidor redirigio la solicitud. Revisa los permisos y la sesion."
+                "El servidor redirigió la solicitud. Revisa los permisos y la sesión."
             );
         }
 
@@ -80,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!tipo.includes("application/json")) {
             throw new Error(
-                "El servidor no devolvio JSON. Verifica el controlador."
+                "El servidor no devolvió JSON. Verifica el controlador."
             );
         }
 
@@ -88,7 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!respuesta.ok || !resultado.ok) {
             throw new Error(
-                resultado.mensaje || "No se pudo completar la operacion"
+                resultado.mensaje || "No se pudo completar la operación"
             );
         }
 
@@ -278,6 +279,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
         
+    // La delegación en la tabla permite gestionar también filas creadas después de cargar la página.
     tbody.addEventListener("click", async evento => {
         const boton = evento.target.closest(".btn-toggle-rol");
         if (!boton || guardando) return;
@@ -327,6 +329,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     async function cargarPermisos(idRol) {
+        // El número de consulta evita mostrar permisos de otro rol si el usuario cambia de selección rápidamente.
         const consulta = ++consultaActual;
 
         
@@ -420,6 +423,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 : "Inactivo";
 
             textos.append(nombre, estado);
+            // Los requisitos explican qué otros permisos deben activarse antes de habilitar la acción.
             if (permiso.requiere && permiso.requiere.length) {
                 const requisito = document.createElement("small");
                 requisito.className = "roles-permiso-requisito";
@@ -464,6 +468,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 );
 
+                // El interruptor refleja el estado confirmado por el servidor después de validar las dependencias.
                 permiso.seleccionado = datos.seleccionado;
 
                 item.classList.toggle(
@@ -613,6 +618,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 { id: rolEliminar }
             );
 
+            // Se retira solo la fila cuyo identificador confirmó el servidor.
             const fila = Array.from(
                 tbody.querySelectorAll(".rol-fila")
             ).find(f => f.dataset.id === String(datos.idRol));

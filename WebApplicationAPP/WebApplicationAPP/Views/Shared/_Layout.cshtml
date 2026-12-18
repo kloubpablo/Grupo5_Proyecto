@@ -11,6 +11,7 @@
 
 @{
 
+    // La navegación se construye con la cuenta y el rol vigentes en la base de datos.
     var usuarioSesionId = Context.Session.GetInt32("IdUsuario");
     var usuarioNav = usuarioSesionId.HasValue
         ? Db.Usuarios.AsNoTracking().Include(u => u.IdRolNavigation)
@@ -21,12 +22,14 @@
     var permisosNav = usuarioNav == null || esAdmin
         ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         : PermisosHelper.ObtenerPermisos(Db, usuarioNav);
+    // Estos indicadores controlan los enlaces visibles. Los controladores autorizan cada solicitud por separado.
     bool mostrarDashboard = esAdmin || permisosNav.Contains("Dashboard/Index");
     bool mostrarCitas = esAdmin || new[] { "Citas/Crear", "Citas/MisCitas", "Citas/HorariosDisponibles" }
         .Any(p => permisosNav.Contains(p));
     bool mostrarAtencion = esAdmin || permisosNav.Contains("Atencion/Index");
     bool mostrarPagos = esAdmin || permisosNav.Contains("Pagos/Index");
     bool mostrarClientes = esAdmin || permisosNav.Contains("Clientes/Index");
+    // El enlace de inicio prioriza el primer módulo disponible para la cuenta.
     var controladorInicio = mostrarDashboard ? "Dashboard" : mostrarCitas ? "Citas" :
         mostrarAtencion ? "Atencion" : mostrarPagos ? "Pagos" : "Home";
 }
@@ -78,7 +81,7 @@
 
         ================================================== -->
 
-        <nav id="nav" class="yampi-nav" aria-label="Navegacion principal">
+        <nav id="nav" class="yampi-nav" aria-label="Navegación principal">
 
             <!-- Marca independiente de la lista: la plantilla antigua no puede separarla -->
             <a class="yampi-nav-brand yampi-logo" asp-controller="@controladorInicio" asp-action="Index" aria-label="Yampi BarberShop - Inicio">
@@ -371,6 +374,7 @@
     </div>
 
     @{
+        // Si el formulario tiene errores, el pie usa el contacto guardado para evitar publicar cambios sin validar.
         var contactoGuardado = ViewData.ModelState.IsValid ? ViewData.Model as Contacto : null;
         var footerContacto = contactoGuardado ?? await Db.ObtenerContactoAsync(Context.RequestAborted);
     }
@@ -399,6 +403,7 @@
     
     <script src="~/js/layout-responsive.js" asp-append-version="true"></script>
 
+    @* La comprobación periódica de sesión solo se carga cuando hay una cuenta activa en la navegación. *@
     @if (usuarioNav != null)
     {
         @await Html.PartialAsync("_SesionExpirada", false)

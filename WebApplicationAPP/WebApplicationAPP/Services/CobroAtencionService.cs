@@ -6,19 +6,21 @@ namespace WebApplicationAPP.Services;
 
 public sealed record ResultadoCobro(bool Ok, string Mensaje, int? IdPago = null);
 
-// Ambos formularios (HTML y AJAX) llaman exactamente la misma operacion.
-// Pago y finalizacion se confirman o revierten juntos.
+// Tanto el formulario como el cobro por AJAX pasan por esta operación.
+// El pago, la finalización de la atención y el cambio de estado de la cita se confirman juntos.
 public static class CobroAtencionService
 {
     public static async Task<ResultadoCobro> CobrarAsync(YampiBarbershopContext db,
         int idAtencion, decimal monto, string metodo, Usuario usuario)
     {
+        // Se rechazan importes que requerirían redondeo o que exceden la precisión de la columna.
         if (idAtencion <= 0 || monto <= 0 || monto > 99999999.99m ||
             decimal.Round(monto, 2) != monto)
             return new(false, "Ingresa un monto positivo con maximo dos decimales.");
         if (metodo != "Efectivo" && metodo != "Tarjeta")
             return new(false, "Selecciona Efectivo o Tarjeta.");
 
+        // La lectura del estado y la comprobación de pagos previos forman parte de la misma transacción que el cobro.
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var atencion = await db.Atencions
             .Include(a => a.IdCitaNavigation)
@@ -33,6 +35,7 @@ public static class CobroAtencionService
         if (atencion.IdCitaNavigation != null && atencion.IdCitaNavigation.Estado != "Activa")
             return new(false, "La cita no tiene un estado compatible con la finalizacion.");
 
+        // El cliente procede de la atención y la fecha de caja se calcula con la hora local de la barbería.
         var ahora = AgendaBarberoService.AhoraCostaRica();
         var pago = new Pago
         {

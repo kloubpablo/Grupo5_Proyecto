@@ -29,6 +29,7 @@ document.addEventListener("DOMContentLoaded", function () {
         boton.innerHTML = contenido;
     }
 
+    // Una entrada vacía se convertiría en cero al usar Number, por eso se comprueba también el texto.
     function validarPrecio(input) {
 
         if (!input) return false;
@@ -128,7 +129,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     mostrarError(
                         agregarError,
-                        "Debes ingresar un precio valido."
+                        "Debes ingresar un precio válido."
                     );
 
                     agregarPrecio.focus();
@@ -141,7 +142,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     mostrarError(
                         agregarError,
-                        "Debes ingresar una descripcion."
+                        "Debes ingresar una descripción."
                     );
 
                     agregarDescripcion.focus();
@@ -152,7 +153,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     return;
                 }
 
-                // Evitar enviar dos veces
+                // Se bloquea el envío mientras se registra el servicio.
                 if (btnAgregar) {
 
                     btnAgregar.disabled = true;
@@ -256,7 +257,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     "data-descripcion"
                 ) || "";
 
-                // Asignar valores al formulario
+                // Se reemplazan todos los valores para que el modal no conserve datos de la edición anterior.
                 editarId.value = id;
                 editarNombre.value = nombre;
                 editarPrecio.value = precio;
@@ -316,7 +317,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     mostrarError(
                         editarError,
-                        "Debes ingresar un precio valido."
+                        "Debes ingresar un precio válido."
                     );
 
                     editarPrecio.focus();
@@ -329,7 +330,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     mostrarError(
                         editarError,
-                        "La descripcion no puede estar vacia."
+                        "La descripción no puede estar vacía."
                     );
 
                     editarDescripcion.focus();
@@ -340,7 +341,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     return;
                 }
 
-                // Evitar envios duplicados
+                // Tras validar la edición se evita un segundo envío del mismo formulario.
                 if (btnEditar) {
 
                     btnEditar.disabled = true;
@@ -382,6 +383,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const eliminarNombre = document.getElementById("servicioEliminarNombre");
         const btnEliminar = document.getElementById("btnEliminarServicio");
 
+        // El botón que abrió el modal identifica al servicio. Sin un ID válido se desactiva la confirmación.
         modalEliminar.addEventListener("show.bs.modal", event => {
             const servicio = event.relatedTarget?.dataset;
             eliminarId.value = servicio?.id ?? "";

@@ -11,6 +11,7 @@
       href="~/css/perfil.css"
       asp-append-version="true" />
 
+@* El script carga y guarda la foto mediante rutas independientes del formulario de datos personales. *@
 <div class="perfil-page"
      id="perfilPagina"
      data-foto-url="@Url.Action("FotoPerfil", "Usuarios")"
@@ -36,7 +37,7 @@
             </h1>
 
             <p>
-                Administra tu informacion personal y
+                Administra tu información personal y
                 la seguridad de tu cuenta.
             </p>
 
@@ -163,6 +164,7 @@
 
         <!-- FORMULARIO -->
 
+        @* El token de este formulario se reutiliza al cambiar o eliminar la foto desde el perfil. *@
         <form asp-controller="Usuarios"
               asp-action="Perfil"
               method="post"
@@ -184,7 +186,7 @@
 
                         <span>DATOS DE LA CUENTA</span>
 
-                        <h3>Informacion personal</h3>
+                        <h3>Información personal</h3>
 
                         <p>
                             Actualiza los datos asociados
@@ -246,7 +248,7 @@
                         <label for="perfilCorreo">
 
                             <i class="bi bi-envelope"></i>
-                            Correo electronico
+                            Correo electrónico
 
                         </label>
 
@@ -350,7 +352,7 @@
                                     <span>
                                         La nueva contraseña debe tener
                                         al menos 8 caracteres. Si no deseas
-                                        cambiarla, deja estos campos vacios.
+                                        cambiarla, deja estos campos vacíos.
                                     </span>
 
                                 </div>
@@ -450,7 +452,7 @@
                         <i class="bi bi-info-circle"></i>
 
                         <span>
-                            Los cambios de informacion se guardaran
+                            Los cambios de información se guardarán
                             en tu cuenta.
                         </span>
 

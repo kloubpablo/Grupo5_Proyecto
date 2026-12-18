@@ -47,6 +47,7 @@
         }
 
         <!-- FORMULARIO -->
+        @* Se conserva el token durante la corrección de errores del formulario. Al guardar se comprueba de nuevo su vigencia. *@
         @if (!string.IsNullOrWhiteSpace(token))
         {
             <form asp-controller="Seguridad"

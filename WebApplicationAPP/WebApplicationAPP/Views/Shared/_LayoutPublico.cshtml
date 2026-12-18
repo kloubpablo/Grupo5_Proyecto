@@ -2,6 +2,7 @@
 @inject YampiBarbershopContext PublicDb
 @{
     string? titulo = ViewData["Title"]?.ToString();
+    // Se reutiliza el contacto de la vista cuando está disponible para evitar otra consulta al cargar el pie.
     var footerContacto = (ViewData.Model as InicioPublicoViewModel)?.Contacto
         ?? ViewData.Model as Contacto
         ?? await PublicDb.ObtenerContactoAsync(Context.RequestAborted);
@@ -36,6 +37,7 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/inicio-publico.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
+    @* Las páginas públicas mantienen el aviso de vencimiento para quienes las visitan con una sesión iniciada. *@
     @if (Context.Session.GetInt32("IdUsuario").HasValue)
     {
         @await Html.PartialAsync("_SesionExpirada", false)

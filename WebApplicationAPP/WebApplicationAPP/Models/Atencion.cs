@@ -18,6 +18,7 @@ public partial class Atencion
 
     public string Estado { get; set; } = null!;
 
+    // La llegada deja al cliente en espera. El inicio del servicio y el cobro fijan estas horas por separado.
     public TimeOnly? HoraInicio { get; set; }
 
     public TimeOnly? HoraFin { get; set; }

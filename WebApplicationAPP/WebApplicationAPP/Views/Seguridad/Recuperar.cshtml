@@ -18,6 +18,7 @@
                     <p>Ingresa el correo asociado a tu cuenta para recibir las instrucciones de recuperación.</p>
                 </header>
 
+                @* Una solicitud procesada recibe un mensaje genérico para proteger la privacidad de la cuenta. *@
                 @if (ViewBag.Mensaje != null)
                 {
                     <div class="seg-alert seg-alert-success" role="status">

@@ -7,6 +7,7 @@ namespace WebApplicationAPP.Services;
 
 public sealed class GoogleMapsService(HttpClient cliente)
 {
+    // Los enlaces admitidos usan HTTPS en el puerto predeterminado y carecen de credenciales en la URL.
     private static bool EsEnlaceSeguro(Uri url) =>
         url.Scheme == Uri.UriSchemeHttps && url.IsDefaultPort && url.UserInfo.Length == 0;
 
@@ -28,6 +29,7 @@ public sealed class GoogleMapsService(HttpClient cliente)
         try
         {
             // Validar cada salto antes de hacer otra solicitud. Al llegar al mapa basta su URL.
+            // El límite de cinco saltos evita seguir indefinidamente cadenas de enlaces cortos.
             for (int i = 0; i < 5 && EsCorto(url); i++)
             {
                 using var respuesta = await cliente.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
@@ -38,11 +40,13 @@ public sealed class GoogleMapsService(HttpClient cliente)
             }
         }
         catch (HttpRequestException) { return null; }
+        // Un tiempo de espera deja el mapa sin resolver. La cancelación de la solicitud se propaga al controlador.
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return null; }
 
         return ParaInsertar(url.AbsoluteUri);
     }
 
+    // Las vistas pueden validar enlaces ya guardados sin realizar otra solicitud HTTP.
     public static string? ParaInsertar(string? enlace)
     {
         if (!Uri.TryCreate(enlace, UriKind.Absolute, out var url) || !EsEnlaceSeguro(url) || !EsMapa(url))
@@ -51,6 +55,7 @@ public sealed class GoogleMapsService(HttpClient cliente)
         if (url.AbsolutePath == "/maps/embed" || url.AbsolutePath.StartsWith("/maps/embed/"))
             return url.AbsoluteUri;
 
+        // Se prefieren las coordenadas del lugar a las del centro del mapa, que pueden señalar puntos distintos.
         var parametros = QueryHelpers.ParseQuery(url.Query);
         var ruta = WebUtility.UrlDecode(url.AbsolutePath);
         var lugar = Regex.Match(ruta, @"!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)");
@@ -72,6 +77,7 @@ public sealed class GoogleMapsService(HttpClient cliente)
 
         if (string.IsNullOrWhiteSpace(consulta)) return null;
         consulta = consulta.Trim();
+        // Las coordenadas usan punto decimal en la URL, independientemente de la cultura del servidor.
         var coordenadas = Regex.Match(consulta, @"^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$");
         if (coordenadas.Success)
         {

@@ -1,5 +1,6 @@
 @model bool
 <link rel="stylesheet" href="~/css/sesion-expirada.css" asp-append-version="true" />
+@* El modelo indica si el aviso debe abrirse al cargar o esperar la comprobación del servidor. *@
 <dialog id="sesionExpirada" class="sesion-expirada" aria-labelledby="sesionExpiradaTitulo"
         aria-describedby="sesionExpiradaMensaje" data-expired="@(Model ? "true" : "false")"
         data-status-url="@Url.Action("EstadoSesion", "Home")">

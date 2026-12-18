@@ -12,6 +12,7 @@ namespace WebApplicationAPP.Business
             _repo = repo;
         }
 
+        // Las consultas se delegan al repositorio. Las operaciones de escritura devuelven un mensaje al llamador.
         public List<Usuario> Listar()
         {
             return _repo.Listar();
@@ -24,11 +25,11 @@ namespace WebApplicationAPP.Business
 
         public string Insertar(Usuario u)
         {
-            // VALIDAR USERNAME
+            // Se informa primero si el nombre de usuario está ocupado para evitar una segunda consulta innecesaria.
             if (_repo.ExisteUsername(u.Username))
                 return "El username ya existe";
 
-            // VALIDAR CORREO
+            // El correo también debe ser único, aunque el nombre de usuario esté disponible.
             if (_repo.ExisteCorreo(u.CorreoElectronico))
                 return "El correo ya existe";
 
@@ -44,6 +45,7 @@ namespace WebApplicationAPP.Business
             if (existente == null)
                 return "No existe";
 
+            // Se copian los campos editables sobre el registro actual para conservar su estado y la marca de contraseña temporal.
             existente.Nombre = u.Nombre;
             existente.Username = u.Username;
             existente.CorreoElectronico = u.CorreoElectronico;

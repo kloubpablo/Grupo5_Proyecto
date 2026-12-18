@@ -110,6 +110,7 @@ namespace WebApplicationAPP.Controllers
                 return View();
             }
 
+            // El alta pública exige que el rol configurado con ID 7 siga activo y corresponda a Cliente.
             var rolCliente = _context.Roles
                 .FirstOrDefault(r =>
                     r.IdRol == 7 &&
@@ -134,10 +135,11 @@ namespace WebApplicationAPP.Controllers
                 Estado = true
             };
 
-            // Guardar contraseña con hashing seguro
+            // Se calcula el hash con el mismo servicio que valida las credenciales al iniciar sesión.
             usuario.PasswordHash =
                 _hasher.HashPassword(usuario, password);
 
+            // Un único guardado crea la cuenta y la ficha que identificará al cliente en sus reservas.
             _context.Usuarios.Add(usuario);
 
             _context.Clientes.Add(new Cliente
@@ -184,6 +186,7 @@ namespace WebApplicationAPP.Controllers
                 return View();
             }
 
+            // El inicio de sesión requiere que tanto la cuenta como su rol estén activos.
             var user = _context.Usuarios
                 .Include(u => u.IdRolNavigation)
                 .FirstOrDefault(u =>
@@ -209,7 +212,7 @@ namespace WebApplicationAPP.Controllers
                 return View();
             }
 
-            // Actualizar hash si el algoritmo lo requiere
+            // Si Identity lo recomienda, se renueva el hash aprovechando la contraseña ya verificada.
             if (verificacion ==
                 PasswordVerificationResult.SuccessRehashNeeded)
             {
@@ -219,7 +222,7 @@ namespace WebApplicationAPP.Controllers
                 _context.SaveChanges();
             }
 
-            // Crear sesión
+            // Se descartan los datos de la sesión anterior antes de guardar la identidad autenticada.
             HttpContext.Session.Clear();
 
             HttpContext.Session.SetInt32(
@@ -238,7 +241,7 @@ namespace WebApplicationAPP.Controllers
             );
 
             _sessionLifetime.Renew(HttpContext);
-            // Marca de navegacion; no autentica ni concede permisos.
+            // Esta cookie permite reconocer una sesión perdida. La identidad sigue almacenada en el servidor.
             Response.Cookies.Append("Yampi.SesionIniciada", "1", new CookieOptions
             {
                 HttpOnly = true,
@@ -248,6 +251,7 @@ namespace WebApplicationAPP.Controllers
                 Path = Request.PathBase.HasValue ? Request.PathBase.Value : "/"
             });
 
+            // Las cuentas con clave temporal deben completar el cambio antes de entrar al módulo de su rol.
             if (user.ContraTemp)
                 return RedirectToAction(nameof(CambiarContrasena));
 
@@ -300,7 +304,7 @@ namespace WebApplicationAPP.Controllers
             if (user == null)
                 return RedirectToAction(nameof(Index));
 
-            // Guardar contraseña con hash
+            // El cambio guarda el nuevo hash y levanta la restricción de contraseña temporal.
             user.PasswordHash =
                 _hasher.HashPassword(user, nuevaContrasena);
 
@@ -319,6 +323,7 @@ namespace WebApplicationAPP.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Recuperar(string correo)
         {
+            // Se usa el mismo mensaje para las cuentas desconocidas y las solicitudes aceptadas.
             const string respuesta =
                 "Si el correo está registrado, recibirás un enlace para recuperar tu contraseña.";
 
@@ -344,7 +349,7 @@ namespace WebApplicationAPP.Controllers
 
             DateTime ahora = DateTime.UtcNow;
 
-            // Evitar solicitudes repetidas durante 2 minutos
+            // El límite de dos minutos se aplica por cuenta y se calcula con la hora UTC.
             bool solicitudReciente =
                 await _context.RecuperacionesContrasena
                     .AnyAsync(r =>
@@ -397,7 +402,7 @@ namespace WebApplicationAPP.Controllers
                 return View();
             }
 
-            // Reutilizar la URL ya validada
+            // Construir el enlace desde la dirección configurada evita depender del host recibido en la solicitud.
             Uri baseUri = uri!;
 
             // ==========================================
@@ -413,6 +418,7 @@ namespace WebApplicationAPP.Controllers
                 "/Seguridad/Restablecer?token=" +
                 Uri.EscapeDataString(token);
 
+            // El enlace lleva el token original. La base conserva su huella y el vencimiento de treinta minutos.
             var recuperacion = new RecuperacionContrasena
             {
                 IdUsuario = usuario.IdUsuario,
@@ -465,7 +471,7 @@ namespace WebApplicationAPP.Controllers
                     usuario.IdUsuario
                 );
 
-                // Eliminar solicitud si no se pudo enviar
+                // Se retira la solicitud fallida para que el límite temporal permita volver a pedir el correo.
                 _context.RecuperacionesContrasena.Remove(recuperacion);
 
                 await _context.SaveChangesAsync();
@@ -500,6 +506,7 @@ namespace WebApplicationAPP.Controllers
 
             DateTime ahora = DateTime.UtcNow;
 
+            // Abrir el enlace comprueba su vigencia sin consumirlo. El uso se registra al guardar la contraseña.
             bool existe =
                 await _context.RecuperacionesContrasena
                     .AnyAsync(r =>
@@ -563,11 +570,11 @@ namespace WebApplicationAPP.Controllers
 
             DateTime ahora = DateTime.UtcNow;
 
-            // Iniciar transacción
+            // El uso del enlace y el cambio de contraseña deben confirmarse o revertirse juntos.
             await using var transaccion =
                 await _context.Database.BeginTransactionAsync();
 
-            // Consumir token de forma atómica
+            // La condición del UPDATE deja que solo una solicitud consuma el token, incluso ante envíos simultáneos.
             int actualizados =
                 await _context.Database.ExecuteSqlInterpolatedAsync(
                     $"UPDATE recuperaciones_contrasena SET fecha_uso = {ahora} WHERE token_hash = {hashToken} AND fecha_uso IS NULL AND fecha_expiracion > {ahora}"
@@ -612,14 +619,14 @@ namespace WebApplicationAPP.Controllers
 
             await _context.SaveChangesAsync();
 
-            // Invalidar otros enlaces pendientes
+            // Al cambiar la contraseña también vencen los demás enlaces pendientes de la misma cuenta.
             await _context.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE recuperaciones_contrasena SET fecha_uso = {ahora} WHERE id_usuario = {usuario.IdUsuario} AND fecha_uso IS NULL"
             );
 
             await transaccion.CommitAsync();
 
-            // Limpiar sesión
+            // Se limpia la sesión actual para solicitar el ingreso con la contraseña nueva.
             _sessionLifetime.End(HttpContext);
 
             TempData["Mensaje"] =
@@ -656,6 +663,7 @@ namespace WebApplicationAPP.Controllers
         // REDIRECCIÓN SEGÚN ROL
         // ==========================================
 
+        // Cada rol tiene una página de entrada. Los módulos de destino comprueban sus propios permisos.
         private IActionResult IrSegunRol(string rol)
         {
             if (rol == "Administrador")

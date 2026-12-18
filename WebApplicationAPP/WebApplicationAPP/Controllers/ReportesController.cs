@@ -9,7 +9,7 @@ namespace WebApplicationAPP.Controllers
     public class ReportesController : Controller
     {
         private readonly YampiBarbershopContext _context;
-        // Autorizacion real de administracion: nunca confiar solo en un boton o en el Rol de Session.
+        // Los reportes muestran totales del negocio. Se comprueba el rol vigente en la base de datos.
         private bool EsAdministradorActual()
         {
             int? id = HttpContext.Session.GetInt32("IdUsuario");
@@ -26,12 +26,12 @@ namespace WebApplicationAPP.Controllers
 
         private bool TienePermiso(string permiso) => EsAdministradorActual();
 
-        //DASHBOARD DE REPORTES
+        // El informe interactivo recibe los datos de una vez para recalcular los filtros en el navegador.
 
         public IActionResult Index()
         {
             if (!EsAdministradorActual()) return StatusCode(403);
-            // Mantener aqui tu validacion de permisos actual
+            // Los pagos incluyen al cliente para mostrar el detalle y agrupar los ingresos.
 
             var pagos = _context.Pagos
                 .Include(p => p.IdClienteNavigation)
@@ -39,8 +39,8 @@ namespace WebApplicationAPP.Controllers
                 .OrderByDescending(p => p.Fecha)
                 .ToList();
 
-            // Las fechas de las citas permiten calcular
-            // cuantos registros hubo en cada intervalo.
+            // Cada fecha representa una cita. Se conservan las repeticiones para contar varias citas el mismo día.
+            // El formato ISO permite comparar las fechas sin depender de la configuración regional del navegador.
 
             var fechasCitas = _context.Citas
                 .AsNoTracking()
@@ -55,7 +55,7 @@ namespace WebApplicationAPP.Controllers
         }
 
 
-        //REPORTE POR FECHA (GET)
+        // La primera visita presenta el selector sin consultar los movimientos de una fecha.
         public IActionResult PorFecha()
         {
             if (!TienePermiso("Reportes/Index"))
@@ -64,7 +64,7 @@ namespace WebApplicationAPP.Controllers
             return View();
         }
 
-        //REPORTE POR FECHA (POST)
+        // Las citas y los pagos se cuentan por separado porque una reserva puede existir sin cobro.
         [HttpPost]
         public IActionResult PorFecha(DateOnly fecha)
         {
@@ -92,7 +92,7 @@ namespace WebApplicationAPP.Controllers
         }
 
 
-        //CLIENTES FRECUENTES
+        // La vista de la base de datos calcula la frecuencia y aquí se ordenan los resultados.
         public IActionResult ClientesFrecuentes()
         {
             if (!TienePermiso("Reportes/Index"))

@@ -40,6 +40,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function cerrarEdicion() {
 
+        // Tras un error del servidor, cancelar debe recuperar los valores guardados en lugar de los que fallaron.
         if (errores) {
             window.location.replace(formulario.dataset.vistaUrl);
             return;
@@ -72,6 +73,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const errores = document.getElementById("contactoValidationErrors");
 
+    // Si Razor devolvió errores, se abre directamente la edición para conservar los datos enviados.
     if (errores) {
         abrirEdicion();
     }

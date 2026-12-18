@@ -11,6 +11,7 @@ public class PagosController : Controller
     private readonly YampiBarbershopContext _db;
     public PagosController(YampiBarbershopContext db) => _db = db;
 
+    // Cada acción consulta la cuenta y el rol vigentes antes de decidir qué cobros puede ver o registrar.
     private Usuario? Actual()
     {
         int? id = HttpContext.Session.GetInt32("IdUsuario");
@@ -43,8 +44,8 @@ public class PagosController : Controller
         if (!esAdmin)
         {
             if (u.IdRolNavigation.Nombre != "Barbero") return StatusCode(403);
-            // Filtro aplicado ANTES de materializar la lista. Nunca traer toda la caja.
-            // Los pagos historicos/manuales sin IdAtencion NO son atribuibles por nombre.
+            // El filtro por barbero se aplica en SQL antes de cargar los pagos.
+            // Un pago sin atención vinculada carece de una asignación fiable de barbero.
             int idBarbero = u.IdUsuario;
             consulta = consulta.Where(p => p.IdAtencion.HasValue &&
                 p.Atencion != null && p.Atencion.IdBarbero == idBarbero);
@@ -61,6 +62,7 @@ public class PagosController : Controller
     {
         var u = Actual();
         if (u == null || !Permiso(u, "Pagos/Crear")) return SinAcceso(u);
+        // El registro manual está reservado al administrador. El barbero debe partir de una atención propia.
         if (!idAtencion.HasValue && !AgendaBarberoService.EsAdministrador(u))
             return StatusCode(403);
         ViewBag.IdAtencion = idAtencion;
@@ -84,6 +86,7 @@ public class PagosController : Controller
         var u = Actual();
         if (u == null || !Permiso(u, "Pagos/Crear")) return SinAcceso(u);
 
+        // El servicio de cobro confirma el pago junto con la finalización de la atención y de su cita.
         if (idAtencion.HasValue)
         {
             try
@@ -102,13 +105,14 @@ public class PagosController : Controller
                 ViewBag.Error = "La atencion fue modificada o ya tiene un pago. Recarga la pagina.";
             }
             ViewBag.IdAtencion = idAtencion;
-            // No confiar en cliente del POST; solo se presenta informacion desde la BD.
+            // Al mostrar un error se recupera el cliente de la atención guardada.
             ViewBag.ClienteAtencion = _db.Atencions.AsNoTracking()
                 .Where(a => a.IdAtencion == idAtencion.Value)
                 .Select(a => a.IdClienteNavigation.Nombre).FirstOrDefault();
             return View();
         }
 
+        // Sin atención se valida de nuevo el acceso administrativo y la existencia del cliente seleccionado.
         if (!AgendaBarberoService.EsAdministrador(u)) return StatusCode(403);
         if (!idCliente.HasValue || !_db.Clientes.Any(c => c.IdCliente == idCliente.Value) ||
             monto <= 0 || monto > 99999999.99m || decimal.Round(monto, 2) != monto ||
@@ -118,7 +122,7 @@ public class PagosController : Controller
             ViewBag.Error = "Selecciona un cliente existente, un monto y un metodo valido.";
             return View();
         }
-        // Nunca se asocia a un cliente solo porque coincida su nombre.
+        // El pago manual se asocia al ID elegido en el buscador.
         _db.Pagos.Add(new Pago
         {
             IdCliente = idCliente.Value,
@@ -138,6 +142,7 @@ public class PagosController : Controller
             return StatusCode(403, new { ok = false, mensaje = "Acceso denegado." });
         try
         {
+            // El modal usa el mismo servicio que el formulario y devuelve el resultado en JSON.
             var resultado = await CobroAtencionService.CobrarAsync(_db,
                 idAtencion, monto, metodo ?? "", u);
             if (!resultado.Ok) return BadRequest(new { ok = false, mensaje = resultado.Mensaje });
@@ -156,6 +161,7 @@ public class PagosController : Controller
         if (u == null || !AgendaBarberoService.EsAdministrador(u)) return SinAcceso(u);
         var ahora = AgendaBarberoService.AhoraCostaRica();
         var hoy = DateOnly.FromDateTime(ahora);
+        // El resumen incluye solo pagos de hoy que siguen pendientes de cierre.
         var pagosHoy = _db.Pagos.AsNoTracking().Where(p => p.Fecha == hoy && !p.Cerrado).ToList();
         ViewBag.Fecha = ahora.ToString("dd/MM/yyyy");
         ViewBag.Total = pagosHoy.Sum(p => p.Monto);
@@ -173,6 +179,7 @@ public class PagosController : Controller
         var u = Actual();
         if (u == null || !AgendaBarberoService.EsAdministrador(u)) return SinAcceso(u);
         var hoy = DateOnly.FromDateTime(AgendaBarberoService.AhoraCostaRica());
+        // Se consulta de nuevo al confirmar para incluir pagos recientes y omitir los que ya se cerraron.
         var pagos = _db.Pagos.Where(p => p.Fecha == hoy && !p.Cerrado).ToList();
         foreach (var pago in pagos) pago.Cerrado = true;
         _db.SaveChanges();

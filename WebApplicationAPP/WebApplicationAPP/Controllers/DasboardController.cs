@@ -16,6 +16,7 @@ namespace WebApplicationAPP.Controllers
             _context = context;
         }
 
+        // El panel se elige con los datos vigentes de la cuenta y su rol.
         private Usuario? UsuarioActual()
         {
             int? id = HttpContext.Session.GetInt32("IdUsuario");
@@ -28,7 +29,7 @@ namespace WebApplicationAPP.Controllers
 
         private async Task<IActionResult> DashboardPersonal(Usuario barbero)
         {
-            // Todas las consultas se limitan en SQL por la identidad de la sesion.
+            // Las consultas personales se filtran por el ID de la sesión antes de calcular cualquier total.
             int id = barbero.IdUsuario;
             DateOnly hoy = DateOnly.FromDateTime(AgendaBarberoService.AhoraCostaRica());
             DateOnly inicioSemana = hoy.AddDays(-6);
@@ -36,7 +37,7 @@ namespace WebApplicationAPP.Controllers
 
             var citas = _context.Citas.AsNoTracking().Where(c => c.IdBarbero == id);
             var atenciones = _context.Atencions.AsNoTracking().Where(a => a.IdBarbero == id);
-            // Los pagos sin IdAtencion historicamente no pertenecen a un barbero identificable.
+            // Solo una atención vinculada permite atribuir el ingreso a un barbero.
             var pagos = _context.Pagos.AsNoTracking().Where(p =>
                 p.IdAtencion.HasValue && p.Atencion != null && p.Atencion.IdBarbero == id);
 
@@ -46,6 +47,7 @@ namespace WebApplicationAPP.Controllers
             var fechasSemana = await citas.Where(c => c.Fecha >= inicioSemana && c.Fecha <= hoy)
                 .Select(c => c.Fecha).ToListAsync();
 
+            // Los importes diarios y mensuales se calculan sobre los pagos de los servicios de este barbero.
             var vm = new DashboardBarberoVM
             {
                 NombreBarbero = barbero.Nombre,
@@ -67,14 +69,15 @@ namespace WebApplicationAPP.Controllers
 
             for (int i = 0; i < 7; i++)
             {
+                // Se agrega una posición por día para que el gráfico muestre también las fechas sin reservas.
                 var dia = inicioSemana.AddDays(i);
                 vm.DiasGrafico.Add(dia.ToString("dd/MM"));
                 vm.CantidadesGrafico.Add(fechasSemana.Count(f => f == dia));
             }
 
             ViewBag.ResumenBarbero = vm;
-            // El dashboard preexistente lee estos datos al inicio de Razor.
-            // Se suministran valores personales/ceros, nunca totales generales.
+            // Razor lee estas variables antes de elegir el panel. Se rellenan con datos personales
+            // o valores neutros para evitar consultar totales del negocio en la vista del barbero.
             ViewBag.CitasHoy = vm.CitasHoy;
             ViewBag.CitasActivasHoy = vm.CitasActivasHoy;
             ViewBag.CitasCanceladasHoy = vm.CitasCanceladasHoy;
@@ -100,6 +103,7 @@ namespace WebApplicationAPP.Controllers
         {
             var usuario = UsuarioActual();
             if (usuario == null) return RedirectToAction("Index", "Seguridad");
+            // La rama personal termina aquí, antes de consultar las cifras administrativas.
             if (usuario.IdRolNavigation.Nombre == "Barbero")
             {
                 if (!PermisosHelper.TienePermiso(_context, usuario, "Dashboard/Index"))
@@ -158,7 +162,7 @@ namespace WebApplicationAPP.Controllers
 
             // ==========================================
             // CLIENTES ATENDIDOS
-            // Total historico de atenciones finalizadas.
+            // Este indicador cuenta servicios finalizados en todo el historial. Un cliente puede aparecer varias veces.
             // ==========================================
 
             int clientesAtendidos = await _context.Atencions
@@ -179,8 +183,7 @@ namespace WebApplicationAPP.Controllers
 
             // ==========================================
             // BARBEROS
-            // IdRol 2 es el rol de barbero en el codigo
-            // original de este proyecto.
+            // La consulta utiliza el nombre del rol para incluir a los barberos activos e inactivos.
             // ==========================================
 
             var barberos = await _context.Usuarios
@@ -199,6 +202,7 @@ namespace WebApplicationAPP.Controllers
             // BARBEROS CON CITAS ACTIVAS HOY
             // ==========================================
 
+            // El indicador diario compara nombres sin distinguir mayúsculas y cuenta a cada barbero una vez.
             var nombresBarberosConCita = new HashSet<string>(
                 citasProgramadas
                     .Where(c =>
@@ -221,6 +225,7 @@ namespace WebApplicationAPP.Controllers
                 )
             );
 
+            // Este indicador cuenta a los barberos activos sin citas activas hoy, aunque otros aún tengan turnos libres.
             int barberosDisponibles = barberos.Count(b =>
                 b.Estado &&
                 (
@@ -237,6 +242,7 @@ namespace WebApplicationAPP.Controllers
 
             DateOnly fechaInicio = hoy.AddDays(-6);
 
+            // Para el gráfico basta con cargar las fechas del intervalo y contar las coincidencias de cada día.
             var fechasCitas = await _context.Citas
                 .AsNoTracking()
                 .Where(c =>

@@ -28,6 +28,7 @@ document.addEventListener("DOMContentLoaded", function () {
         fotoInput.disabled = bloqueado;
     }
 
+    // La misma URL temporal permite actualizar las imágenes del perfil y de la barra de navegación.
     function mostrarFoto(imagen) {
         const urlAnterior = vistaPreviaUrl;
         vistaPreviaUrl = imagen ? URL.createObjectURL(imagen) : undefined;
@@ -48,6 +49,7 @@ document.addEventListener("DOMContentLoaded", function () {
         btnEliminarFoto.hidden = !imagen;
     }
 
+    // El servidor devuelve una imagen para la consulta y una respuesta sin contenido cuando falta la foto o termina un cambio.
     async function solicitarFoto(url, cuerpo, mensajeError) {
         let respuesta;
         try {
@@ -75,6 +77,7 @@ document.addEventListener("DOMContentLoaded", function () {
         throw new Error(mensajeError);
     }
 
+    // Los cambios de foto se envían por separado con el token del formulario de perfil.
     function crearFormularioFoto() {
         const datos = new FormData();
         const token = formulario.querySelector('input[name="__RequestVerificationToken"]');
@@ -112,6 +115,7 @@ document.addEventListener("DOMContentLoaded", function () {
             original.src = url;
             await original.decode();
 
+            // Se recorta un cuadrado centrado y se escala a las dimensiones JPEG que espera el servidor.
             const canvas = document.createElement("canvas");
             canvas.width = canvas.height = 320;
             const lado = Math.min(original.naturalWidth, original.naturalHeight);
@@ -155,6 +159,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const imagen = await prepararFoto(archivo);
             const datos = crearFormularioFoto();
             datos.append("foto", imagen, "perfil.jpg");
+            // La vista previa se actualiza después de que el servidor confirme el guardado.
             await solicitarFoto(pagina.dataset.guardarFotoUrl, datos, "No se pudo guardar la foto de perfil.");
             mostrarFoto(imagen);
             mostrarEstado("Foto guardada en tu cuenta.");
@@ -253,8 +258,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         toggleTexto.textContent = "Cambiar contraseña";
 
-        // Limpiar para no enviar contraseñas
-        // cuando la gaveta esta cerrada.
+        // Se vacían los campos al cerrar la sección para que un cambio de perfil
+        // no envíe una contraseña que el usuario descartó.
 
         inputPassword.value = "";
         inputConfirmar.value = "";
@@ -330,8 +335,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         passwordError.hidden = true;
 
-        // Ambos vacios significa que no se cambia
-        // la contraseña.
+        // Si ambos campos están vacíos se conservan las credenciales actuales.
 
         if (!password && !confirmar) {
             return;

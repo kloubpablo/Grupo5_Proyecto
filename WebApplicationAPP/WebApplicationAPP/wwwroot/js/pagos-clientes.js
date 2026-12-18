@@ -15,6 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     buscar.addEventListener("input", () => {
+        // Al escribir de nuevo se invalida el ID anterior para evitar cobrar al cliente equivocado.
         id.value = "";
         clearTimeout(timer);
         ++secuencia;
@@ -33,8 +34,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 const url = new URL("/Citas/BuscarClientes", location.origin);
                 url.searchParams.set("q", termino);
                 const res = await fetch(url, { credentials: "same-origin", signal: controlador.signal });
-                if (!res.ok) throw new Error("Error de busqueda");
+                if (!res.ok) throw new Error("Error de búsqueda");
                 const clientes = await res.json();
+                // Solo la búsqueda más reciente puede actualizar las opciones del modal.
                 if (actual !== secuencia) return;
                 limpiar();
                 if (!clientes.length) {
@@ -47,7 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     const titulo = document.createElement("strong");
                     titulo.textContent = c.nombre;
                     const detalle = document.createElement("small");
-                    detalle.textContent = `${c.telefono || "Sin telefono"} · #${c.id}`;
+                    detalle.textContent = `${c.telefono || "Sin teléfono"} · #${c.id}`;
                     boton.append(titulo, detalle);
                     boton.addEventListener("click", () => {
                         id.value = c.id;
@@ -77,7 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
         estado.textContent = "Selecciona un cliente de los resultados.";
         limpiar();
     });
-    // Capture: el JS original tambien valida el submit en fase de burbujeo.
+    // La fase de captura permite validar la selección antes de que el formulario bloquee el botón de pago.
     formulario.addEventListener("submit", e => {
         if (!id.value) {
             e.preventDefault();

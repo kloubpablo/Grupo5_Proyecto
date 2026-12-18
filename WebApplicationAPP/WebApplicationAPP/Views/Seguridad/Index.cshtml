@@ -18,6 +18,7 @@
                     <p>Ingresa tus datos para administrar tus próximas citas.</p>
                 </header>
 
+                @* El mensaje de registro o restablecimiento se conserva durante la redirección al inicio de sesión. *@
                 @if (TempData["Mensaje"] != null)
                 {
                     <div class="seg-alert seg-alert-success" role="status">

@@ -1,4 +1,5 @@
 ﻿@* Barra publica: sustituye SOLO la navegacion antigua de _LayoutPublico.cshtml por <partial name="_YampiPublicNav" /> *@
+@* Las anclas incluyen la ruta de la portada para funcionar también desde las demás páginas públicas. *@
 @{
     string inicioUrl = Url.Action("Index", "YampiBarberShop") ?? "/YampiBarberShop";
 }

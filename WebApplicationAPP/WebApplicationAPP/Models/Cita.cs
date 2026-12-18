@@ -9,6 +9,7 @@ public partial class Cita
 
     public int IdCliente { get; set; }
 
+    // Las citas antiguas pueden conservar solo el nombre del barbero. La agenda usa el ID cuando está disponible.
     public int? IdBarbero { get; set; }
 
     public virtual Usuario? BarberoUsuario { get; set; }

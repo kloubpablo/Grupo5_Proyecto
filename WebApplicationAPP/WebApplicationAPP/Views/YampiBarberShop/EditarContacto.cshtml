@@ -8,9 +8,10 @@
 <h2 class="mb-4">🖼️ Editar Contacto</h2>
 
 
+@* Si falta el registro se omite el formulario para evitar acceder a propiedades de un modelo vacío. *@
 @if (Model == null){
     <div class ="alert alert-warning">
-        Hoy informacionde contacto registrada
+        No hay información de contacto registrada
         </div>
 }else
 {
@@ -24,7 +25,7 @@
            <thead class="table-dark">
                <tr>
                    <th>Campo</th>
-                   <th>Informacion</th>
+                   <th>Información</th>
                </tr>
             </thead>
 

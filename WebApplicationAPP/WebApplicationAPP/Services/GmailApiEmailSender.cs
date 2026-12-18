@@ -38,6 +38,7 @@ public sealed class GmailApiEmailSender
         string clientSecret = Requerido("GmailApi:ClientSecret");
         string refreshToken = Requerido("GmailApi:RefreshToken");
 
+        // El token de renovación se intercambia por un token de acceso que autoriza el envío.
         using var formulario = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["client_id"] = clientId,
@@ -68,7 +69,7 @@ public sealed class GmailApiEmailSender
         mensaje.To.Add(MailboxAddress.Parse(destinatario));
         mensaje.Subject = asunto;
 
-        // Version de texto y version HTML dentro de un mismo mensaje MIME.
+        // La versión de texto permite leer el mensaje en clientes que no muestran HTML.
         mensaje.Body = string.IsNullOrWhiteSpace(contenidoHtml)
             ? new TextPart("plain") { Text = contenido }
             : new BodyBuilder
@@ -77,6 +78,7 @@ public sealed class GmailApiEmailSender
                 HtmlBody = contenidoHtml
             }.ToMessageBody();
 
+        // Gmail recibe el mensaje MIME completo en el campo raw, codificado en Base64 URL sin relleno.
         using var memoria = new MemoryStream();
         await mensaje.WriteToAsync(memoria, cancellationToken);
 
@@ -102,6 +104,7 @@ public sealed class GmailApiEmailSender
         }
     }
 
+    // Los errores de configuración identifican la clave ausente sin exponer el valor de las credenciales.
     private string Requerido(string nombre)
     {
         string? valor = _config[nombre];

@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!modal) return;
 
-        // Evitar dos ventanas abiertas simultaneamente.
+        // Los modales de registro y de cierre comparten el fondo y se abren de uno en uno.
 
         if (modalActivo && modalActivo !== modal) {
             modalActivo.hidden = true;
@@ -218,12 +218,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (evento.key !== "Tab") return;
 
-        // Si el selector esta abierto, cerrarlo.
+        // Escape cierra primero el selector de método si está desplegado.
 
         cerrarSelectPago();
 
         const controles = obtenerControles(modalActivo);
 
+        // Se mantiene el recorrido de teclado dentro del diálogo activo.
         if (controles.length === 0) return;
 
         const primero = controles[0];
@@ -303,6 +304,7 @@ document.addEventListener("DOMContentLoaded", function () {
         );
     }
 
+    // El selector personalizado actualiza el control del formulario y avisa a los demás manejadores del cambio.
     function seleccionarMetodoPago(valor) {
 
         if (!selectNativo || !customSelect) return;
@@ -318,7 +320,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             selectTexto.textContent = opcion
                 ? opcion.dataset.value
-                : "Seleccione un metodo";
+                : "Seleccione un método";
         }
 
         customSelect.classList.toggle(
@@ -352,7 +354,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (selectTexto) {
-            selectTexto.textContent = "Seleccione un metodo";
+            selectTexto.textContent = "Seleccione un método";
         }
 
         if (customSelect) {
@@ -493,7 +495,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            // El metodo es obligatorio.
+            // Se exige un método de pago antes de bloquear el envío.
 
             if (
                 !selectNativo ||
@@ -503,7 +505,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 evento.preventDefault();
 
                 alert(
-                    "Debes seleccionar un metodo de pago."
+                    "Debes seleccionar un método de pago."
                 );
 
                 selectTrigger?.focus();
@@ -523,14 +525,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 evento.preventDefault();
 
-                alert("Ingresa un monto valido.");
+                alert("Ingresa un monto válido.");
 
                 monto.focus();
 
                 return;
             }
 
-            // Evitar envios duplicados.
+            // Se desactiva el botón mientras se procesa el pago para evitar cobros repetidos.
 
             enviandoPago = true;
 
@@ -562,8 +564,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            // El modal ya muestra el resumen
-            // y permite confirmar el cierre.
+            // El usuario ya revisó el resumen en el modal. Se bloquea el botón durante la confirmación.
 
             enviandoCierre = true;
 
@@ -702,8 +703,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (totalPaginas > 1) {
 
-                // Mostrar primera, ultima y paginas
-                // cercanas a la seleccionada.
+                // Se conservan los extremos y las páginas cercanas a la actual para limitar el número de botones.
 
                 const paginasVisibles = new Set([
                     1,
@@ -832,6 +832,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (buscarPagos) {
 
+        // La búsqueda parte del historial completo para que coincidan pagos de cualquier página.
         buscarPagos.addEventListener("input", function () {
 
             const busqueda = normalizarTexto(this.value);

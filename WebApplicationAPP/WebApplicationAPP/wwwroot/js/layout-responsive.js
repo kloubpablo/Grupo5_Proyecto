@@ -67,19 +67,19 @@
 
     function relayout() {
       closeAll();
-      // Empezar siempre con el estado original para que el menu no quede atascado.
+      // Se restablece el orden original antes de medir para recuperar enlaces cuando vuelve a haber espacio.
       moreWrap.hidden = true;
       items.forEach(item => primary.appendChild(item));
 
-      // En telefono siempre hay hamburguesa y todos los accesos van al lateral.
-      // Las opciones ya llegan del servidor filtradas segun el rol y los permisos.
+      // En teléfonos se trasladan todos los accesos al panel lateral.
+      // El servidor ya filtró las opciones según el rol y los permisos.
       if (isPhone()) {
         items.forEach(item => moreMenu.appendChild(item));
         moreWrap.hidden = false;
         return;
       }
 
-      // En escritorio y laptop conservar el overflow inteligente actual.
+      // En escritorio se mueven los últimos enlaces hasta que los restantes caben en la barra.
       if (primaryWidth() <= availableWidth()) return;
       moreWrap.hidden = false; // Ahora el calculo ya reserva espacio para la hamburguesa.
       for (let i = items.length - 1; i >= 0 && primaryWidth() > availableWidth(); i--) {
@@ -87,6 +87,7 @@
       }
       if (!moreMenu.children.length) moreWrap.hidden = true;
     }
+    // Los cambios de tamaño sucesivos se agrupan en una medición por fotograma.
     const schedule = () => {
       if (pending) return;
       pending = true;
@@ -152,7 +153,7 @@
     const main = document.getElementById('main');
     if (!main) return;
     main.querySelectorAll('table').forEach(table => {
-      // Citas ya tiene presentacion especifica y tarjetas propias en telefono.
+      // Citas ya ofrece sus propias tarjetas para teléfonos.
       if (table.matches('.agenda-table') || table.closest('.yc-mobile-only')) return;
       const headings = Array.from(table.querySelectorAll(':scope > thead > tr:last-child > th'));
       if (!headings.length) return;
@@ -162,6 +163,7 @@
         const cells = Array.from(row.children).filter(c => c.matches('td,th'));
         let indice = 0;
         cells.forEach(td => {
+          // Las celdas combinadas ocupan varias columnas y desplazan el encabezado que corresponde a la siguiente.
           const colspan = Number(td.getAttribute('colspan') || 1);
           if (colspan > 1) td.dataset.yampiFull = 'true';
           else if (td.dataset.yampiLabel !== (labels[indice] || `Dato ${indice+1}`)) {
@@ -178,6 +180,7 @@
     prepararTablas();
     const main=document.getElementById('main');
     if (main && window.MutationObserver) {
+      // También se preparan las filas añadidas por los formularios AJAX después de la carga inicial.
       const observer = new MutationObserver(agendar);
       observer.observe(main,{childList:true,subtree:true});
     }

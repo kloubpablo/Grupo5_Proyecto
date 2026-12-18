@@ -26,6 +26,7 @@
                     </div>
                 }
 
+                @* La cuenta se obtiene de la sesión. El formulario solo solicita la nueva contraseña y su confirmación. *@
                 <form asp-controller="Seguridad" asp-action="CambiarContrasena" method="post" asp-antiforgery="true" class="seg-form" data-confirm-form>
                     <div class="seg-field">
                         <label for="segNuevaContrasena">Nueva contraseña</label>

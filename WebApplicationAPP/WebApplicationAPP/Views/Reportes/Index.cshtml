@@ -12,6 +12,7 @@
     var fechasCitas = ViewBag.FechasCitas as List<string>
         ?? new List<string>();
 
+    // Se proyectan solo los campos que necesita el informe y se serializan las fechas en formato ISO.
     var datos = new
     {
         pagos = pagos.Select(p => new
@@ -44,7 +45,7 @@
         <div class="rep-header-content">
 
             <span class="rep-kicker">
-                YAMPI BARBER SHOP / ANALITICA
+                YAMPI BARBER SHOP / ANALÍTICA
             </span>
 
             <h1>
@@ -105,7 +106,7 @@
                 </h2>
 
                 <p>
-                    Todos los indicadores y graficos
+                    Todos los indicadores y gráficos
                     se actualizan al cambiar los filtros.
                 </p>
             </div>
@@ -140,13 +141,13 @@
                     <button type="button"
                             class="rep-preset"
                             data-rango="7d">
-                        7 dias
+                        7 días
                     </button>
 
                     <button type="button"
                             class="rep-preset"
                             data-rango="30d">
-                        30 dias
+                        30 días
                     </button>
 
                     <button type="button"
@@ -215,7 +216,7 @@
 
                 <label class="rep-filter-label">
                     <i class="bi bi-credit-card"></i>
-                    Metodo de pago
+                    Método de pago
                 </label>
 
                 <div class="rep-metodos"
@@ -305,7 +306,7 @@
 
                 <span class="rep-trend"
                       id="repVariacion">
-                    Sin comparacion
+                    Sin comparación
                 </span>
 
                 <small>
@@ -438,7 +439,7 @@
             </div>
 
             <div>
-                <span>Dia con mayores ingresos</span>
+                <span>Día con mayores ingresos</span>
                 <strong id="repMejorDia">Sin datos</strong>
             </div>
 
@@ -462,11 +463,11 @@
 
                 <h2>
                     <i class="bi bi-graph-up"></i>
-                    Evolucion de ingresos
+                    Evolución de ingresos
                 </h2>
 
                 <p>
-                    Observa como cambian las ventas
+                    Observa cómo cambian las ventas
                     a lo largo del tiempo.
                 </p>
 
@@ -478,7 +479,7 @@
                 <button type="button"
                         class="active"
                         data-agrupa="dia">
-                    Dia
+                    Día
                 </button>
 
                 <button type="button"
@@ -538,17 +539,17 @@
                 <div>
 
                     <span class="rep-section-kicker">
-                        DISTRIBUCION
+                        DISTRIBUCIÓN
                     </span>
 
                     <h2>
                         <i class="bi bi-pie-chart"></i>
-                        Metodos de pago
+                        Métodos de pago
                     </h2>
 
                     <p>
-                        Proporcion de ingresos
-                        por metodo utilizado.
+                        Proporción de ingresos
+                        por método utilizado.
                     </p>
 
                 </div>
@@ -583,11 +584,11 @@
 
                     <h2>
                         <i class="bi bi-bar-chart"></i>
-                        Ventas por dia de semana
+                        Ventas por día de semana
                     </h2>
 
                     <p>
-                        Total acumulado por dia
+                        Total acumulado por día
                         dentro del intervalo.
                     </p>
 
@@ -616,7 +617,7 @@
             <div>
 
                 <span class="rep-section-kicker">
-                    ANALISIS DE CLIENTES
+                    ANÁLISIS DE CLIENTES
                 </span>
 
                 <h2>
@@ -697,7 +698,7 @@
 
                         <th>Cliente</th>
 
-                        <th>Metodo</th>
+                        <th>Método</th>
 
                         <th>
                             <button type="button"
@@ -731,7 +732,7 @@
 
             <p>
                 Prueba otro intervalo de fechas,
-                metodo o nombre de cliente.
+                método o nombre de cliente.
             </p>
 
         </div>
@@ -745,7 +746,7 @@
             <button type="button"
                     class="rep-page-btn"
                     id="repAnterior"
-                    aria-label="Pagina anterior">
+                    aria-label="Página anterior">
 
                 <i class="bi bi-chevron-left"></i>
 
@@ -758,7 +759,7 @@
             <button type="button"
                     class="rep-page-btn"
                     id="repSiguiente"
-                    aria-label="Pagina siguiente">
+                    aria-label="Página siguiente">
 
                 <i class="bi bi-chevron-right"></i>
 
@@ -778,7 +779,7 @@
 
         Los ingresos se calculan usando los pagos registrados.
         Las citas se cuentan por fecha y no se filtran por
-        metodo de pago ni por nombre del cliente.
+        método de pago ni por nombre del cliente.
 
     </footer>
 
@@ -786,6 +787,7 @@
 
 
 <!-- DATOS DEL CONTROLADOR -->
+@* El JSON se guarda como datos para que reportes.js pueda actualizar los gráficos sin recargar la página. *@
 <script type="application/json" id="repDatosJson">@Html.Raw(datosJson)</script>
 
 <!-- LIBRERIA DE GRAFICOS -->

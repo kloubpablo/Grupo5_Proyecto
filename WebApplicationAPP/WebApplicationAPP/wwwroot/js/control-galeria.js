@@ -57,6 +57,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // LIMPIAR VISTA PREVIA
     // ==========================================
 
+    // Se libera la URL temporal cuando la vista previa deja de usar el archivo.
     function limpiarPreview() {
 
         if (imagenURL) {
@@ -87,6 +88,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // VALIDAR ARCHIVO
     // ==========================================
 
+    // Se comprueban extensión y tipo antes de generar la vista previa. El servidor revisa también el encabezado.
     function archivoValido(imagen) {
 
         if (!imagen) {
@@ -123,7 +125,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!archivoValido(imagen)) {
 
                 mostrarError(
-                    "Selecciona una imagen JPG o JPEG valida."
+                    "Selecciona una imagen JPG o JPEG válida."
                 );
 
                 archivo.value = "";
@@ -164,7 +166,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            // Evitar doble envio
+            // Se bloquea el botón mientras se procesa la carga para evitar envíos repetidos.
             if (btnGuardar) {
                 btnGuardar.disabled = true;
                 btnGuardar.innerHTML =
@@ -243,7 +245,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 // Mostrar nombre en el modal
                 nombreEliminar.textContent = nombreImagen;
 
-                // La eliminacion ahora es POST con antiforgery, no un enlace GET.
+                // El formulario de eliminación recibe el nombre elegido y conserva su token antifalsificación.
                 inputNombreEliminar.value = nombreImagen;
                 btnEliminar.disabled = false;
 

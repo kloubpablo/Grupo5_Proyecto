@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // GAVETAS
     // ==========================================
 
+    // El alta presencial y el historial comparten el comportamiento de apertura y el estado accesible del botón.
     function configurarGaveta(opciones) {
         const boton = $(opciones.boton);
         const contenedor = $(opciones.contenedor);
@@ -65,7 +66,7 @@ document.addEventListener("DOMContentLoaded", function () {
         cerrar: "cerrarHistorialAtencion",
         texto: "textoBotonHistorial",
         textoAbierto: "Ocultar historial",
-        textoCerrado: "Ver historial de atencion"
+        textoCerrado: "Ver historial de atención"
     });
 
     // ==========================================
@@ -90,6 +91,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let paginaActual = 1;
     let filasFiltradas = [...filas];
 
+    // La búsqueda elimina los acentos de ambos textos para admitir consultas con o sin tildes.
     function normalizar(texto) {
         return String(texto ?? "")
             .normalize("NFD")
@@ -137,7 +139,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (numeros) {
             numeros.replaceChildren();
 
-            // Solo 3 numeros en telefono y 5 en escritorio; nunca desborda.
+            // La ventana de números muestra tres páginas en teléfono y cinco en escritorio.
             const ventana = window.innerWidth <= 767 ? 3 : 5;
             const desde = Math.max(1, Math.min(
                 paginaActual - Math.floor(ventana / 2), paginas - ventana + 1
@@ -148,7 +150,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 boton.type = "button";
                 boton.className = "atencion-page-number";
                 boton.textContent = i;
-                boton.setAttribute("aria-label", `Ir a la pagina ${i} de ${paginas}`);
+                boton.setAttribute("aria-label", `Ir a la página ${i} de ${paginas}`);
                 if (i === paginaActual) {
                     boton.classList.add("active");
                     boton.setAttribute("aria-current", "page");
@@ -159,7 +161,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
                 numeros.appendChild(boton);
             }
-            numeros.setAttribute("aria-label", `Pagina ${paginaActual} de ${paginas}`);
+            numeros.setAttribute("aria-label", `Página ${paginaActual} de ${paginas}`);
         }
 
         if (anterior) {
@@ -182,6 +184,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    // El filtro parte de todas las filas del historial, incluidas las que están en otras páginas.
     function filtrarHistorial() {
         const texto = normalizar(buscar?.value);
 
@@ -252,7 +255,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }, 5000);
     }
 
-    // Mostrar el resultado de los POST como notificacion, sin pagina intermedia.
+    // Los mensajes del servidor se muestran al regresar de una operación que recargó la vista.
     document.querySelectorAll(".atencion-server-flash").forEach(flash => {
         const mensaje = (flash.textContent || "").trim();
         if (mensaje) notificar(mensaje, flash.dataset.error === "true");
@@ -275,6 +278,7 @@ document.addEventListener("DOMContentLoaded", function () {
         metodoTrigger.setAttribute("aria-expanded", "false");
     }
 
+    // El método visible debe coincidir con el valor que el formulario enviará al cobrar.
     function seleccionarMetodo(valor) {
         if (!metodoSelect || !metodoTexto) return;
 
@@ -286,7 +290,7 @@ document.addEventListener("DOMContentLoaded", function () {
         };
 
         metodoTexto.textContent =
-            nombres[valor] || "Seleccione un metodo";
+            nombres[valor] || "Seleccione un método";
 
         metodoDropdown?.classList.toggle(
             "has-value",
@@ -352,6 +356,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let enviando = false;
     let ultimoBoton = null;
 
+    // El mismo modal sirve para distintas atenciones. Cada apertura toma los datos del botón seleccionado.
     function abrirPago(id, cliente) {
         if (!modal || !formulario || enviando) return;
 
@@ -438,12 +443,13 @@ document.addEventListener("DOMContentLoaded", function () {
     formulario?.addEventListener("submit", async evento => {
         evento.preventDefault();
 
+        // Se bloquean los envíos repetidos mientras el servicio confirma el pago.
         if (enviando) return;
 
         if (!formulario.reportValidity()) return;
 
         if (!metodoSelect?.value) {
-            notificar("Seleccione un metodo de pago.", true);
+            notificar("Seleccione un método de pago.", true);
             metodoTrigger?.focus();
             return;
         }
@@ -465,6 +471,7 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         try {
+            // FormData conserva el token del formulario. Una redirección de sesión requiere un tratamiento distinto del JSON de cobro.
             const respuesta = await fetch(formulario.action, {
                 method: "POST",
                 credentials: "same-origin",
@@ -478,7 +485,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (respuesta.type === "opaqueredirect") {
                 throw new Error(
-                    "El servidor redirigio la solicitud. Comprueba tu sesion y el permiso Pagos/Crear."
+                    "El servidor redirigió la solicitud. Comprueba tu sesión y el permiso Pagos/Crear."
                 );
             }
 
@@ -500,19 +507,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 if (respuesta.status === 400) {
                     throw new Error(
-                        "Solicitud rechazada (400). Comprueba el token antifalsificacion y los campos enviados."
+                        "Solicitud rechazada (400). Comprueba el token antifalsificación y los campos enviados."
                     );
                 }
 
                 if (respuesta.status === 401 ||
                     respuesta.status === 403) {
                     throw new Error(
-                        "Acceso denegado. Comprueba tu sesion y el permiso Pagos/Crear."
+                        "Acceso denegado. Comprueba tu sesión y el permiso Pagos/Crear."
                     );
                 }
 
                 throw new Error(
-                    `El servidor devolvio HTTP ${respuesta.status} en lugar de JSON. Revisa la consola y Network.`
+                    `El servidor devolvió HTTP ${respuesta.status} en lugar de JSON. Revisa la consola y Network.`
                 );
             }
 
@@ -525,6 +532,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
             }
 
+            // La recarga actualiza la cola y el historial tras la confirmación del servidor.
             window.location.reload();
 
         } catch (error) {

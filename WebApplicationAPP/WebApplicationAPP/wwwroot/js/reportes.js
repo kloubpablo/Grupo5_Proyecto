@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     const $ = id => document.getElementById(id);
+    // La vista entrega pagos y fechas de citas por separado para poder aplicar filtros distintos a cada indicador.
     const datos = JSON.parse($("repDatosJson").textContent);
 
     const pagos = (datos.pagos || []).map((p, id) => ({
@@ -104,6 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
+    // Se destruye el gráfico anterior antes de reutilizar su lienzo con los resultados de otro filtro.
     function actualizarGrafico(id, configuracion) {
         if (graficos[id]) graficos[id].destroy();
         graficos[id] = new Chart($(id), configuracion);
@@ -251,6 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    // Cada semana se identifica por su lunes y cada mes por el prefijo de año y mes.
     function claveFecha(fecha) {
         if (estado.agrupacion === "mes") {
             return fecha.slice(0, 7);
@@ -284,7 +287,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!inicio || !fin || inicio > fin) {
             $("repErrorFechas").hidden = false;
-            texto("repErrorFechas", "Selecciona un intervalo de fechas valido.");
+            texto("repErrorFechas", "Selecciona un intervalo de fechas válido.");
             return;
         }
 
@@ -292,6 +295,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const busqueda = normalizar($("repBuscarCliente").value);
 
+        // Indicadores, gráficos, tabla y exportación comparten la misma lista filtrada de pagos.
         estado.resultados = filtrar(pagos, inicio, fin, busqueda);
 
         texto("repPeriodoTexto",
@@ -315,6 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const clientes = new Map();
         const dias = new Map();
 
+        // Los clientes se agrupan por nombre normalizado. Dos clientes homónimos se cuentan juntos.
         lista.forEach(p => {
             const nombre = normalizar(p.cliente);
 
@@ -331,6 +336,7 @@ document.addEventListener("DOMContentLoaded", () => {
         texto("repTotal", dinero(monto));
         texto("repCantidad", lista.length);
         texto("repPromedio", dinero(lista.length ? monto / lista.length : 0));
+        // El indicador de citas solo usa las fechas porque una reserva puede no tener un pago asociado.
         texto("repCitas", citas.filter(f => f >= inicio && f <= fin).length);
         texto("repClientes", clientes.size);
         texto("repRecurrentes", recurrentes);
@@ -341,10 +347,11 @@ document.addEventListener("DOMContentLoaded", () => {
         indicador.classList.remove("positive", "negative");
 
         if (estado.rango === "todo") {
-            indicador.textContent = "Sin comparacion";
+            indicador.textContent = "Sin comparación";
             return;
         }
 
+        // La comparación usa el intervalo anterior de igual duración, incluyendo ambos extremos del rango elegido.
         const duracion = Math.round(
             (Date.UTC(...fin.split("-").map((n, i) => i === 1 ? Number(n) - 1 : Number(n))) -
              Date.UTC(...inicio.split("-").map((n, i) => i === 1 ? Number(n) - 1 : Number(n)))) /
@@ -358,6 +365,7 @@ document.addEventListener("DOMContentLoaded", () => {
             busqueda
         ));
 
+        // Sin ingresos anteriores no se puede calcular una variación porcentual.
         if (!anterior) {
             indicador.textContent = "Sin base previa";
             return;
@@ -536,7 +544,7 @@ document.addEventListener("DOMContentLoaded", () => {
         actualizarGrafico("repGraficoSemana", {
             type: "bar",
             data: {
-                labels: ["Lun", "Mar", "Mie", "Jue", "Vie", "Sab", "Dom"],
+                labels: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
                 datasets: [{
                     label: "Ingresos",
                     data: valores,
@@ -592,6 +600,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const contenedor = $("repRankingClientes");
         contenedor.innerHTML = "";
 
+        // Las barras de los cinco primeros clientes se escalan respecto del mayor ingreso acumulado.
         const maximo = ranking[0]?.monto || 1;
 
         ranking.slice(0, 5).forEach((c, i) => {
@@ -761,6 +770,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     $("repExportar").addEventListener("click", () => {
+        // Se exportan todos los resultados en el orden de la tabla, incluidas las páginas ocultas.
         const lista = ordenados();
 
         if (!lista.length) {
@@ -768,6 +778,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        // Se duplican las comillas internas y se antepone un apóstrofo a valores que podrían interpretarse como fórmulas.
         const celda = valor => {
             let s = String(valor ?? "");
             if (/^[=+\-@\t\r\n]/.test(s)) s = "'" + s;
@@ -782,6 +793,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ])
         ];
 
+        // El punto y coma separa las columnas para conservar la coma decimal de los montos.
         const csv = filas.map(f => f.map(celda).join(";"))
             .join("\r\n");
 

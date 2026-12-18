@@ -89,6 +89,7 @@
 
 
 
+                    @* El mapa solo se incorpora cuando la dirección guardada se puede convertir en una URL de inserción. *@
                     @if (WebApplicationAPP.Services.GoogleMapsService.ParaInsertar(Model.Ubicacion) is string mapaUrl)
                     {
                         <iframe src="@mapaUrl" title="Ubicación de Yampi BarberShop"

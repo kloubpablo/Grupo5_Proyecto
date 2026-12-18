@@ -3,7 +3,7 @@
 @using System.Linq
 
 @{
-    ViewData["Title"] = "Gestion de Roles";
+    ViewData["Title"] = "Gestión de Roles";
 
     var roles = Model ?? new List<WebApplicationAPP.Models.Role>();
 
@@ -16,6 +16,7 @@
       href="~/css/roles.css"
       asp-append-version="true" />
 
+@* Las rutas generadas por Razor permiten que el script consulte y modifique permisos desde la misma tabla. *@
 <div class="roles-page"
      id="rolesPage"
      data-permisos-url="@Url.Action("Permisos", "Roles")"
@@ -36,12 +37,12 @@
     <header class="roles-header">
 
         <span class="roles-kicker">
-            ADMINISTRACION DEL SISTEMA
+            ADMINISTRACIÓN DEL SISTEMA
         </span>
 
         <h1>
             <i class="bi bi-shield-lock"></i>
-            Gestion de roles
+            Gestión de roles
         </h1>
 
         <p>
@@ -105,8 +106,8 @@
     <div class="roles-toolbar">
         <p class="roles-pista">
             Configura los permisos de <strong>Cliente</strong> y <strong>Barbero</strong>.
-            El Administrador esta protegido. Los roles personalizados requieren un tipo de cuenta
-            definido antes de habilitar su creacion.
+            El Administrador está protegido. Los roles personalizados requieren un tipo de cuenta
+            definido antes de habilitar su creación.
         </p>
 
         <button type="button"
@@ -172,7 +173,7 @@
                 <input type="text"
                        id="nombreRol"
                        name="nombre"
-                       placeholder="Ej: Administrador, Barbero..."
+                       placeholder="Ej.: Administrador, Barbero..."
                        maxlength="100"
                        required />
 
@@ -181,13 +182,13 @@
             <div class="roles-field" style="margin-top:20px;">
 
                 <label for="descripcionRol">
-                    Descripcion del rol
+                    Descripción del rol
                 </label>
 
                 <input type="text"
                        id="descripcionRol"
                        name="descripcion"
-                       placeholder="Ej: Gestion de citas y clientes..."
+                       placeholder="Ej.: Gestión de citas y clientes..."
                        maxlength="250" />
 
             </div>
@@ -227,7 +228,7 @@
             <div>
 
                 <span class="roles-kicker">
-                    CONFIGURACION DE ACCESOS
+                    CONFIGURACIÓN DE ACCESOS
                 </span>
 
                 <h2>Roles registrados</h2>
@@ -342,6 +343,7 @@
 
                                     <!-- CAMBIAR ESTADO -->
 
+                                    @* El rol Administrador queda fuera de las acciones que permiten cambiar el estado de otros roles. *@
                                     @if (r.Nombre != "Administrador")
                                     {
                                     <button type="button"
@@ -428,7 +430,7 @@
                     <h2 id="rolesPermisosTitulo">
 
                         <i class="bi bi-shield-lock"></i>
-                        Gestion de permisos
+                        Gestión de permisos
 
                     </h2>
 
@@ -523,14 +525,14 @@
 
             <p>
 
-                ¿Estas seguro de eliminar el rol
+                ¿Estás seguro de eliminar el rol
 
                 <strong id="rolesEliminarNombre"></strong>?
 
             </p>
 
             <p class="roles-warning">
-                Esta accion no se puede deshacer.
+                Esta acción no se puede deshacer.
             </p>
 
             <div class="roles-confirm-actions">

@@ -7,7 +7,7 @@ public static class PlantillaCorreoRecuperacion
 {
     public static string Crear(string nombre, string enlace)
     {
-        // Nunca interpolar datos de usuarios directamente dentro del HTML.
+        // El nombre y el enlace se codifican antes de insertarlos en el texto y los atributos del correo.
         string nombreSeguro = WebUtility.HtmlEncode(nombre);
         string enlaceSeguro = WebUtility.HtmlEncode(enlace);
 

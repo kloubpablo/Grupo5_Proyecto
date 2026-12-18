@@ -34,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
         error.hidden = !mensaje;
     }
 
+    // Al cambiar el texto se cancela la petición y se invalidan las respuestas que ya estaban en camino.
     function cancelarBusqueda() {
         clearTimeout(temporizador);
         version++;
@@ -47,11 +48,12 @@ document.addEventListener("DOMContentLoaded", () => {
         buscar.setAttribute("aria-expanded", "false");
     }
 
+    // El nombre y el teléfono sirven para identificar la selección. La reserva envía el ID del cliente.
     function seleccionarCliente(cliente) {
         cancelarBusqueda();
         inputId.value = String(cliente.id);
         nombreSeleccionado.textContent = cliente.nombre || "Cliente";
-        telefonoSeleccionado.textContent = cliente.telefono || "Sin telefono";
+        telefonoSeleccionado.textContent = cliente.telefono || "Sin teléfono";
         zonaBusqueda.hidden = true;
         seleccionado.hidden = false;
         nuevo.hidden = true;
@@ -97,7 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const etiqueta = document.createElement("strong");
             etiqueta.textContent = cliente.nombre || "Cliente";
             const detalle = document.createElement("small");
-            detalle.textContent = `${cliente.telefono || "Sin telefono"} · #${cliente.id}`;
+            detalle.textContent = `${cliente.telefono || "Sin teléfono"} · #${cliente.id}`;
             datos.append(etiqueta, detalle);
             opcion.append(icono, datos);
             opcion.addEventListener("click", () => seleccionarCliente(cliente));
@@ -117,6 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const estaBusqueda = version;
+        // La espera agrupa las pulsaciones rápidas para reducir las consultas mientras se escribe.
         temporizador = setTimeout(async () => {
             peticion = new AbortController();
             estado.textContent = "Buscando...";
@@ -148,6 +151,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    // Los resultados se recorren con el teclado sin obligar a usar el ratón.
     resultados.addEventListener("keydown", evento => {
         const botones = Array.from(resultados.querySelectorAll("button"));
         const posicion = botones.indexOf(document.activeElement);
@@ -177,6 +181,7 @@ document.addEventListener("DOMContentLoaded", () => {
         nuevo.focus();
     });
 
+    // El alta rápida guarda al cliente antes de seleccionarlo para la reserva en curso.
     guardar.addEventListener("click", async () => {
         errorRegistro("");
         const datos = {
@@ -191,19 +196,19 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (!/^[0-9+()\s-]+$/.test(datos.telefono) ||
             datos.telefono.replace(/\D/g, "").length < 8 || datos.telefono.length > 20) {
-            errorRegistro("Ingresa un telefono valido.");
+            errorRegistro("Ingresa un teléfono válido.");
             telefono.focus();
             return;
         }
         if (datos.email && !email.checkValidity()) {
-            errorRegistro("Ingresa un correo valido.");
+            errorRegistro("Ingresa un correo válido.");
             email.focus();
             return;
         }
 
         const token = formulario.querySelector('input[name="__RequestVerificationToken"]')?.value;
         if (!token) {
-            errorRegistro("Falta el token de seguridad. Recarga la pagina.");
+            errorRegistro("Falta el token de seguridad. Recarga la página.");
             return;
         }
         guardar.disabled = true;
@@ -228,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
             email.value = "";
             seleccionarCliente(contenido);
         } catch {
-            errorRegistro("Error de conexion al registrar el cliente.");
+            errorRegistro("Error de conexión al registrar el cliente.");
         } finally {
             guardar.disabled = false;
             guardar.replaceChildren();
@@ -239,7 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // La validacion del formulario de citas se gestiona en citas.js; el servidor valida siempre.
+    // El reinicio se aplaza hasta que el navegador haya restaurado los valores originales del formulario.
     formulario.addEventListener("reset", () => {
         setTimeout(() => {
             inputId.value = "";

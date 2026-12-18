@@ -15,8 +15,8 @@ namespace WebApplicationAPP.Controllers
             _context = context;
         }
 
-        // Administrar permisos es una operacion exclusiva de Administrador.
-        // No se delega mediante rolesprivilegios, para evitar autoasignaciones.
+        // La gestión de privilegios requiere una cuenta administrativa activa.
+        // Esta operación queda fuera de los permisos delegables para evitar autoasignaciones.
         private bool EsAdministradorActual()
         {
             int? id = HttpContext.Session.GetInt32("IdUsuario");
@@ -25,8 +25,7 @@ namespace WebApplicationAPP.Controllers
                     u.IdRolNavigation.Estado && u.IdRolNavigation.Nombre == "Administrador");
         }
 
-        // La politica de compatibilidad se define en un solo archivo:
-        // Helpers/PoliticaPermisos.cs. Nunca delegar operaciones de seguridad.
+        // Los errores de las acciones AJAX distinguen el acceso denegado de una operación inválida.
 
         private IActionResult SinPermiso()
         {
@@ -85,6 +84,7 @@ namespace WebApplicationAPP.Controllers
         public IActionResult Crear(string nombre, string? descripcion)
         {
             if (!EsAdministradorActual()) return SinPermiso();
+            // La creación queda deshabilitada hasta que la política defina las acciones permitidas para el nuevo tipo de cuenta.
             return Error("Los roles personalizados requieren primero definir su tipo de cuenta y sus restricciones. Por seguridad, administra los perfiles existentes.");
         }
 
@@ -109,6 +109,7 @@ namespace WebApplicationAPP.Controllers
                     mensaje = "Rol no encontrado"
                 });
 
+            // La administración debe permanecer disponible para gestionar los demás roles.
             if (rol.Nombre == "Administrador")
                 return Error("El rol Administrador esta protegido y no se puede modificar desde este modulo.");
 
@@ -148,6 +149,7 @@ namespace WebApplicationAPP.Controllers
                     mensaje = "Rol no encontrado"
                 });
 
+            // Los roles principales forman parte de las reglas de acceso y deben conservar su identidad.
             if (PoliticaPermisos.EsAdministrador(rol.Nombre) ||
                 PoliticaPermisos.EsTipoConfigurado(rol.Nombre))
                 return Error("Los roles principales no se pueden eliminar; modifica su estado o sus permisos.");
@@ -193,12 +195,13 @@ namespace WebApplicationAPP.Controllers
                     mensaje = "Rol no encontrado"
                 });
 
+            // La respuesta distingue los permisos ya asignados de las acciones que la política permite ofrecer.
             bool protegido = PoliticaPermisos.EsAdministrador(rol.Nombre);
             bool compatible = PoliticaPermisos.EsTipoConfigurado(rol.Nombre);
             var asignados = rol.IdPrivilegios.Select(p => p.IdPrivilegio).ToHashSet();
             var permisos = _context.Privilegios.AsNoTracking()
                 .OrderBy(p => p.Nombre).ToList()
-                // Unicamente se ofrecen acciones que tienen sentido para este tipo de cuenta.
+                // Solo se presentan las acciones compatibles con este tipo de cuenta.
                 .Where(p => PoliticaPermisos.PuedeAsignar(rol.Nombre, p.Nombre))
                 .Select(p => new
                 {
@@ -264,7 +267,7 @@ namespace WebApplicationAPP.Controllers
                     mensaje = "Permiso no encontrado"
                 });
 
-            // La validacion real esta en servidor, no en la lista del navegador.
+            // Se repite la validación de compatibilidad aunque el navegador ya haya filtrado las opciones.
             if (!PoliticaPermisos.PuedeAsignar(rol.Nombre, permiso.Nombre))
                 return Error("Este permiso no corresponde al rol seleccionado.");
 
@@ -272,6 +275,7 @@ namespace WebApplicationAPP.Controllers
             var activos = rol.IdPrivilegios.Select(p => p.Nombre)
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
+            // Al activar se exigen los requisitos. Al desactivar se comprueba qué permisos quedarían sin ellos.
             if (!yaAsignado)
             {
                 var faltantes = PoliticaPermisos.DependenciasDe(permiso.Nombre)
@@ -288,6 +292,7 @@ namespace WebApplicationAPP.Controllers
 
             bool seleccionado;
 
+            // EF actualiza la tabla de relación al modificar la colección de privilegios del rol.
             if (rol.IdPrivilegios.Any(p =>
                 p.IdPrivilegio == idPrivilegio))
             {

@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const abrirCrear = document.getElementById("abrirCrearCliente");
     const cerrarCrear = document.getElementById("cerrarCrearCliente");
 
+    // Al abrir el formulario se actualiza el indicador accesible del botón y se desplaza la vista al panel.
     function mostrarCrear() {
         if (!crearContainer) return;
 
@@ -95,6 +96,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     botonesEditar.forEach(function (boton) {
 
+        // Cada botón lleva los datos de su fila para reutilizar el editor sin otra consulta al servidor.
         boton.addEventListener("click", function () {
 
             const id = this.dataset.id;
@@ -130,6 +132,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let filasFiltradas = [...filas];
 
+    // Se normalizan el término y los datos de cada cliente para que las tildes no cambien las coincidencias.
     function normalizar(texto) {
         return String(texto ?? "")
             .normalize("NFD")
@@ -138,6 +141,7 @@ document.addEventListener("DOMContentLoaded", function () {
             .trim();
     }
 
+    // Se vuelve a filtrar el directorio completo para recuperar filas ocultas por la búsqueda anterior.
     function filtrarClientes() {
 
         const busqueda = normalizar(buscarInput?.value);
@@ -213,7 +217,7 @@ document.addEventListener("DOMContentLoaded", function () {
             totalClientes / clientesPorPagina
         );
 
-        // Mantener pagina valida
+        // Al reducirse los resultados se ajusta la página al nuevo límite.
         paginaActual = Math.max(
             1,
             Math.min(paginaActual, totalPaginas || 1)

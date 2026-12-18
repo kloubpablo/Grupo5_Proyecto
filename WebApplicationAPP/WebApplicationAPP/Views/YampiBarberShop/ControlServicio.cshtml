@@ -28,7 +28,7 @@
         <div class="servicios-header-info">
 
             <span class="servicios-kicker">
-                ADMINISTRACION / CONTROLES EXTERNOS
+                ADMINISTRACIÓN / CONTROLES EXTERNOS
             </span>
 
             <h1>
@@ -40,9 +40,9 @@
             </h1>
 
             <p>
-                Gestiona el catalogo de servicios,
+                Gestiona el catálogo de servicios,
                 actualiza sus precios y administra
-                la informacion de Yampi BarberShop.
+                la información de Yampi BarberShop.
             </p>
 
         </div>
@@ -110,7 +110,7 @@
             <div>
 
                 <span class="servicios-kicker">
-                    CATALOGO ACTUAL
+                    CATÁLOGO ACTUAL
                 </span>
 
                 <h2>
@@ -146,7 +146,7 @@
 
                 <p>
                     Agrega el primer servicio para comenzar
-                    a administrar el catalogo.
+                    a administrar el catálogo.
                 </p>
 
                 <button type="button"
@@ -199,7 +199,7 @@
                             <p title="@servicio.Descripcion">
 
                                 @(string.IsNullOrWhiteSpace(servicio.Descripcion)
-                                    ? "Sin descripcion registrada."
+                                    ? "Sin descripción registrada."
                                     : servicio.Descripcion)
 
                             </p>
@@ -225,6 +225,7 @@
                         <!-- ACCIONES DEL SERVICIO -->
                         <div class="servicio-card-footer">
 
+                            @* El precio del editor usa punto decimal para que el control numérico pueda leerlo en cualquier configuración regional. *@
                             <button type="button"
                                     class="servicio-btn-edit"
                                     data-bs-toggle="modal"
@@ -308,7 +309,7 @@
 
                     <p class="servicio-modal-description">
                         Completa los datos del nuevo servicio
-                        para agregarlo al catalogo.
+                        para agregarlo al catálogo.
                     </p>
 
 
@@ -361,7 +362,7 @@
 
                         <label for="servicioAgregarDescripcion">
                             <i class="bi bi-card-text"></i>
-                            Descripcion
+                            Descripción
                         </label>
 
                         <textarea id="servicioAgregarDescripcion"
@@ -467,7 +468,7 @@
                 <div class="modal-body servicio-modal-body">
 
                     <p class="servicio-modal-description">
-                        Actualiza la informacion del servicio
+                        Actualiza la información del servicio
                         seleccionado y guarda los cambios.
                     </p>
 
@@ -519,7 +520,7 @@
 
                         <label for="servicioEditDescripcion">
                             <i class="bi bi-card-text"></i>
-                            Descripcion
+                            Descripción
                         </label>
 
                         <textarea id="servicioEditDescripcion"
@@ -573,6 +574,7 @@
 </div>
 
 
+@* Todas las tarjetas comparten la misma confirmación de eliminación. *@
 @if (servicios.Any())
 {
     <div class="modal fade"

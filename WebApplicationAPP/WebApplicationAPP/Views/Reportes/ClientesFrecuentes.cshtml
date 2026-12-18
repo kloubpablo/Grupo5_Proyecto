@@ -21,6 +21,7 @@
 
         <tbody>
 
+            @* La consulta puede devolver una lista vacía antes de que se registren las primeras citas. *@
             @if (Model == null || !Model.Any())
             {
                 <tr>

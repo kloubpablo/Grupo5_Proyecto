@@ -14,7 +14,7 @@ namespace WebApplicationAPP.Controllers
             _context = context;
         }
 
-        //PERMISOS CENTRALIZADO
+        // Comprueba el estado actual de la cuenta y del rol antes de permitir el acceso al directorio.
         private bool TienePermiso(string permiso)
         {
             int? id = HttpContext.Session.GetInt32("IdUsuario");
@@ -26,7 +26,7 @@ namespace WebApplicationAPP.Controllers
             return PermisosHelper.TienePermiso(_context, usuario, permiso);
         }
 
-        //LISTA DE CLIENTES
+        // Ver el directorio, crear clientes y editarlos son permisos independientes.
         public IActionResult Index(string buscar)
         {
             if (!TienePermiso("Clientes/Index"))
@@ -36,6 +36,7 @@ namespace WebApplicationAPP.Controllers
             ViewBag.PuedeEditar = TienePermiso("Clientes/Editar");
             var clientes = _context.Clientes.AsQueryable();
 
+            // El filtro se incorpora a la consulta SQL antes de cargar los resultados.
             if (!string.IsNullOrWhiteSpace(buscar))
             {
                 clientes = clientes.Where(c =>
@@ -46,7 +47,7 @@ namespace WebApplicationAPP.Controllers
             return View(clientes.ToList());
         }
 
-        //CREAR CLIENTE 
+        // El acceso directo al formulario requiere el mismo permiso que el envío.
         public IActionResult Crear()
         {
             if (!TienePermiso("Clientes/Crear"))
@@ -55,7 +56,7 @@ namespace WebApplicationAPP.Controllers
             return View();
         }
 
-        // CREAR CLIENTE///
+        // Al registrar desde el directorio, el nombre determina si ya existe un cliente.
         [HttpPost, ValidateAntiForgeryToken]
         public IActionResult Crear(string nombre, string telefono)
         {
@@ -91,7 +92,7 @@ namespace WebApplicationAPP.Controllers
             return RedirectToAction("Index");
         }
 
-        ///EDITAR CLIENTE////
+        // Si el cliente ya no existe, se regresa al listado para evitar un formulario sin datos.
         public IActionResult Editar(int id)
         {
             if (!TienePermiso("Clientes/Editar"))
@@ -106,7 +107,7 @@ namespace WebApplicationAPP.Controllers
             return View(cliente);
         }
 
-        ///EDITAR CLIENTE///////
+        // Se recupera el registro por ID y solo se modifican el nombre y el teléfono.
         [HttpPost, ValidateAntiForgeryToken]
         public IActionResult Editar(int id, string nombre, string telefono)
         {

@@ -6,6 +6,7 @@
 
 <h2 class="mb-4"> Control de Servicios</h2>
 
+@* El ID permanece fijo mientras se modifican los datos que se muestran en el catálogo. *@
 <form asp-action="EditarServicio" method="post">
     <input type="hidden" name="id"value="@Model.Id"/>
         <div class="mb-3">
@@ -27,7 +28,7 @@
                    required />
         </div>
         <div class="mb-3">
-            <label class="from-label">Descripcion</label>
+            <label class="from-label">Descripción</label>
             <textarea
                    name="descripcion"
                    class="form-control"

@@ -14,11 +14,13 @@
                     uri.Host.Equals("api.whatsapp.com", StringComparison.OrdinalIgnoreCase))
                 ? uri.ToString() : null;
         }
+        // Un número local de ocho dígitos necesita el prefijo de Costa Rica para abrir WhatsApp.
         string numero = new string(valor.Where(char.IsDigit).ToArray());
         if (numero.Length == 8) numero = "506" + numero;
         return numero.Length >= 10 && numero.Length <= 15 ? "https://wa.me/" + numero : null;
     }
 
+    // Las redes admiten un nombre de cuenta o una URL HTTPS del dominio correspondiente.
     private static string? RedSocialSegura(string? texto, string dominio, bool arroba = false)
     {
         if (string.IsNullOrWhiteSpace(texto)) return null;
@@ -39,6 +41,7 @@
 @{
     var contacto = Model;
     string? telefono = contacto?.Telefonos;
+    // Para el enlace de llamada se extraen los dígitos y se conserva el teléfono original como texto visible.
     string numeroTelefono = new string((telefono ?? "").Where(char.IsDigit).ToArray());
     if (numeroTelefono.Length == 8) numeroTelefono = "506" + numeroTelefono;
     string? telUrl = numeroTelefono.Length >= 8 && numeroTelefono.Length <= 15
@@ -87,6 +90,7 @@
                             <span class="yampi-footer-contact-icon"><i class="bi bi-telephone"
                                                                            aria-hidden="true"></i></span>
                                 <div><strong>Teléfono</strong>
+                                    @* Si el número no se puede convertir en un enlace de llamada, se conserva como texto. *@
                                     @if (telUrl != null)
                                     {
                                         <a href="@telUrl">@telefono</a>
@@ -131,6 +135,7 @@
                 
                     <div class="yampi-footer-hours">
 
+                        @* Cada línea representa un horario. Solo se separa el primer delimitador para conservar las horas del intervalo. *@
                         @foreach (var linea in (contacto?.Horarios ?? "").Split(
                             new[] { '\r', '\n', ';' }, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
                         {

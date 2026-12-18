@@ -30,6 +30,7 @@ namespace WebApplicationAPP.Helpers
             "Clientes/Index", "Clientes/Crear", "Clientes/Editar"
         };
 
+        // Los requisitos enlazan cada operación con el acceso que necesita para ejecutarse desde la interfaz.
         private static readonly Dictionary<string, string[]> Requisitos = new(StringComparer.OrdinalIgnoreCase)
         {
             ["Citas/Editar"] = new[] { "Citas/MisCitas" },
@@ -51,6 +52,7 @@ namespace WebApplicationAPP.Helpers
             string.Equals(rol, "Barbero", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(rol, "Cliente", StringComparison.OrdinalIgnoreCase);
 
+        // Las cuentas sin una lista de acciones definida quedan fuera de la asignación de privilegios.
         public static bool PuedeAsignar(string? rol, string? permiso)
         {
             if (string.IsNullOrWhiteSpace(permiso)) return false;
@@ -71,6 +73,7 @@ namespace WebApplicationAPP.Helpers
         public static bool EstaHabilitado(ISet<string> activos, string permiso) =>
             activos.Contains(permiso) && DependenciasSatisfechas(activos, permiso);
 
+        // Antes de retirar un permiso se comprueba si dejaría otras acciones sin sus requisitos.
         public static IReadOnlyList<string> DependientesActivos(ISet<string> activos, string permiso) =>
             activos.Where(p => DependenciasDe(p).Contains(permiso, StringComparer.OrdinalIgnoreCase))
                 .OrderBy(p => p).ToList();

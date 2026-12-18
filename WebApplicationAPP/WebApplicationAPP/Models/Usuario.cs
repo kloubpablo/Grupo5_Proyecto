@@ -9,6 +9,7 @@ public partial class Usuario
 
     public string Nombre { get; set; } = null!;
 
+    // El avatar usa las primeras dos palabras del nombre y muestra una U cuando el nombre está vacío.
     public string Iniciales => string.Concat(
         (string.IsNullOrWhiteSpace(Nombre) ? "Usuario" : Nombre)
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)
@@ -23,6 +24,7 @@ public partial class Usuario
 
     public string CorreoElectronico { get; set; } = null!;
 
+    // Una contraseña temporal obliga a completar el cambio antes de acceder a las funciones de la cuenta.
     public bool ContraTemp { get; set; }
 
     public bool Estado { get; set; }

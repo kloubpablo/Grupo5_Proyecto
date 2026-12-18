@@ -5,6 +5,7 @@ namespace WebApplicationAPP.Security;
 
 public static class PasswordHashUtil
 {
+    // Esta comprobación reconoce la estructura del hash. La contraseña se verifica después con PasswordHasher.
     public static bool EsHashIdentity(string? valor)
     {
         if (string.IsNullOrWhiteSpace(valor)) return false;
@@ -17,6 +18,7 @@ public static class PasswordHashUtil
         uint prf = BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(1, 4));
         uint iteraciones = BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(5, 4));
         uint tamSal = BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(9, 4));
+        // Los límites descartan parámetros fuera de rango y exigen espacio para la subclave después de la sal.
         return prf <= 2 && iteraciones >= 1000 && iteraciones <= 10000000
             && tamSal >= 16 && tamSal <= 128
             && (long)bytes.Length - 13 - tamSal >= 16;

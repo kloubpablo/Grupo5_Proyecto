@@ -7,8 +7,8 @@ using WebApplicationAPP.Services;
 
 namespace WebApplicationAPP.Controllers
 {
-    // La pagina unificada sirve a Administrador y Cliente. Cada consulta queda
-    // acotada en el servidor, incluso cuando se llama directamente a una URL.
+    // La misma vista sirve a los tres roles. El servidor restringe las consultas y las operaciones
+    // según los permisos y la relación del usuario con cada cita.
     public class CitasController : Controller
     {
         private readonly YampiBarbershopContext _context;
@@ -29,7 +29,7 @@ namespace WebApplicationAPP.Controllers
         private bool Permiso(Usuario usuario, string clave)
         {
             if (EsAdmin(usuario)) return true;
-            // Una sola politica centralizada para Roles y todas las acciones.
+            // El controlador reutiliza los permisos durante esta solicitud para evitar una consulta por botón.
             _permisosActuales ??= PermisosHelper.ObtenerPermisos(_context, usuario);
             return _permisosActuales.Contains(clave);
         }
@@ -46,12 +46,13 @@ namespace WebApplicationAPP.Controllers
         private IActionResult SinAcceso(Usuario? usuario) =>
             usuario == null ? RedirectToAction("Index", "Seguridad") : StatusCode(403);
 
-        // No usar nombres: id_usuario es la unica identidad del propietario.
+        // La relación con la cuenta permite distinguir clientes con nombres idénticos.
         private int? ClienteActualId(Usuario usuario) => _context.Clientes
             .Where(c => c.IdUsuario == usuario.IdUsuario)
             .Select(c => (int?)c.IdCliente)
             .FirstOrDefault();
 
+        // El acceso al portal y las acciones disponibles se evalúan por separado para admitir permisos parciales.
         private bool PuedeVerPortal(Usuario u) => EsAdmin(u) ||
             ((EsCliente(u) || EsBarbero(u)) &&
              (Permiso(u, "Citas/MisCitas") ||
@@ -74,14 +75,13 @@ namespace WebApplicationAPP.Controllers
         private bool PuedeCancelar(Usuario u) => EsAdmin(u) ||
             ((EsCliente(u) || EsBarbero(u)) && Permiso(u, "Citas/Cancelar"));
 
-        // La identidad del cliente, no la del barbero, determina si ya esta ocupado
-        // ese mismo turno. Solo las citas activas bloquean al cliente.
+        // El cliente puede tener una sola cita activa por turno, incluso entre barberos distintos.
         private bool ClienteYaReservo(int idCliente, DateOnly fecha, TimeOnly hora, int? excluirCita = null) =>
             _context.Citas.Any(c => c.IdCliente == idCliente &&
                 c.Fecha == fecha && c.Hora == hora && c.Estado == "Activa" &&
                 (!excluirCita.HasValue || c.IdCita != excluirCita.Value));
 
-        // UNICA PAGINA: administrador todas; cliente solo las suyas.
+        // La consulta base restringe tanto el listado como la cita que se puede abrir para editar.
         [HttpGet]
         public IActionResult Index(int? editarId, DateOnly? fechaHorarios)
         {
@@ -112,10 +112,10 @@ namespace WebApplicationAPP.Controllers
                 : new List<Cita>();
 
 
-            // Obtener los ID de las citas visibles
+            // El conjunto de citas visibles acota la consulta de llegadas a los registros que se van a mostrar.
             var idsCitas = citas.Select(c => c.IdCita).ToList();
 
-            // Identificar citas que ya fueron recibidas
+            // La vista usa estos ID para ocultar acciones de reservas que ya pasaron a atención.
 
             var citasRecibidas = _context.Atencions
                 .AsNoTracking()
@@ -125,7 +125,6 @@ namespace WebApplicationAPP.Controllers
                 .ToHashSet();
 
 
-            // Enviar la informacion a la vista
             ViewBag.CitasRecibidas = citasRecibidas;
 
 
@@ -150,6 +149,7 @@ namespace WebApplicationAPP.Controllers
                 barberosConsulta = barberosConsulta.Where(u => u.IdUsuario == usuario.IdUsuario);
             ViewBag.Barberos = barberosConsulta.OrderBy(u => u.Nombre).ToList();
 
+            // Abrir la edición mediante un enlace directo exige las mismas comprobaciones de propiedad que el listado.
             if (editarId.HasValue && PuedeEditar(usuario))
             {
                 var citaEditar = consulta.FirstOrDefault(c => c.IdCita == editarId.Value);
@@ -212,6 +212,7 @@ namespace WebApplicationAPP.Controllers
             }
             try
             {
+                // Se comprueba el turno dentro de la transacción para resolver solicitudes simultáneas sobre la misma hora.
                 using var tx = _context.Database.BeginTransaction(IsolationLevel.Serializable);
                 if (AgendaBarberoService.Ocupado(_context, barbero.IdUsuario, barbero.Nombre, fecha, hora))
                 {
@@ -219,6 +220,7 @@ namespace WebApplicationAPP.Controllers
                     return RedirectToAction(nameof(Index));
                 }
                 Cliente? cliente = null;
+                // Una cuenta antigua puede reservar por primera vez sin tener todavía una ficha de cliente vinculada.
                 if (EsCliente(u))
                 {
                     cliente = _context.Clientes.FirstOrDefault(c => c.IdUsuario == u.IdUsuario);
@@ -265,7 +267,7 @@ namespace WebApplicationAPP.Controllers
             }
             catch (System.Data.Common.DbException)
             {
-                // Una transaccion Serializable puede ser abortada por concurrencia.
+                // Si dos solicitudes compiten por el mismo turno, la base puede cancelar una de las transacciones.
                 TempData["ErrorCita"] = "Otra reserva se registro al mismo tiempo. Consulta de nuevo los horarios.";
             }
             return RedirectToAction(nameof(Index));
@@ -280,6 +282,7 @@ namespace WebApplicationAPP.Controllers
             bool barberoActual = EsBarbero(u);
             int? clienteId = (!admin && !barberoActual) ? ClienteActualId(u) : null;
             using var tx = _context.Database.BeginTransaction(IsolationLevel.Serializable);
+            // La autorización se decide con la cita guardada antes de aceptar los cambios de horario.
             var original = _context.Citas.FirstOrDefault(c => c.IdCita == cita.IdCita);
             if (original == null) return NotFound();
             if (!admin && (barberoActual
@@ -296,6 +299,7 @@ namespace WebApplicationAPP.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            // Una vez registrada la llegada, el servicio se gestiona desde Atención.
             if (_context.Atencions.Any(a => a.IdCita == original.IdCita))
             {
                 TempData["ErrorCita"] =
@@ -313,6 +317,7 @@ namespace WebApplicationAPP.Controllers
             }
             try
             {
+                // Al conservar el turno, la propia reserva debe excluirse de ambas comprobaciones de disponibilidad.
                 if (AgendaBarberoService.Ocupado(_context, barbero.IdUsuario, barbero.Nombre,
                     cita.Fecha, cita.Hora, original.IdCita))
                 {
@@ -325,7 +330,7 @@ namespace WebApplicationAPP.Controllers
                         "Este cliente ya tiene otra cita activa en ese turno.";
                     return RedirectToAction(nameof(Index), new { editarId = cita.IdCita });
                 }
-                // Propietario, estado y cliente no se reciben del formulario.
+                // Se actualizan únicamente el barbero y el horario. La cita conserva su cliente y su estado.
                 original.Fecha = cita.Fecha;
                 original.Hora = cita.Hora;
                 original.Barbero = barbero.Nombre;
@@ -366,6 +371,7 @@ namespace WebApplicationAPP.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            // Una llegada registrada debe retirarse desde Atención para actualizar ambos estados a la vez.
             if (_context.Atencions.Any(a => a.IdCita == id))
             {
                 TempData["ErrorCita"] =
@@ -407,6 +413,7 @@ namespace WebApplicationAPP.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            // El bloqueo administrativo conserva el turno ocupado en las consultas de disponibilidad.
             cita.Estado = "Bloqueada";
             _context.SaveChanges();
             tx.Commit();
@@ -430,6 +437,7 @@ namespace WebApplicationAPP.Controllers
                 TempData["ErrorCita"] = "Los domingos la barberia esta cerrada. Selecciona otro dia.";
                 return RedirectToAction(nameof(Index));
             }
+            // La fecha viaja en la URL para que actualizar la página repita la consulta de horarios.
             return RedirectToAction(nameof(Index), new { fechaHorarios = fecha });
         }
 
@@ -445,6 +453,7 @@ namespace WebApplicationAPP.Controllers
             if (barber == null || fecha == default)
                 return BadRequest(new { error = "Selecciona barbero y fecha." });
 
+            // Solo se puede omitir una cita de la consulta si el solicitante está autorizado para editarla.
             if (excluirId.HasValue)
             {
                 bool permitido = PuedeEditar(u) && _context.Citas.Any(c =>
@@ -483,6 +492,7 @@ namespace WebApplicationAPP.Controllers
                         (!excluirId.HasValue || c.IdCita != excluirId.Value))
                     .Select(c => c.Hora).ToList()
                 : new List<TimeOnly>();
+            // El selector recibe la unión de los conflictos del cliente y del barbero sin revelar datos de otras citas.
             var ocupadas = horasBarbero.Concat(horasCliente).Distinct()
                 .OrderBy(h => h).Select(h => h.ToString("HH:mm")).ToList();
             return Json(new
@@ -503,6 +513,7 @@ namespace WebApplicationAPP.Controllers
                 barberosQuery = barberosQuery.Where(b => b.IdUsuario == soloBarberoId.Value);
             var barberos = barberosQuery
                 .Select(b => new { b.IdUsuario, b.Nombre }).OrderBy(b => b.Nombre).ToList();
+            // Se cargan los turnos ocupados del día una sola vez para calcular las horas libres de cada barbero.
             var ocupadas = _context.Citas.AsNoTracking()
                 .Where(c => c.Fecha == fecha && (c.Estado == "Activa" || c.Estado == "Bloqueada"))
                 .Select(c => new { c.IdBarbero, c.Barbero, c.Hora }).ToList();
@@ -530,8 +541,8 @@ namespace WebApplicationAPP.Controllers
             }).ToList();
         }
 
-        // Busqueda limitada: no se envian todos los clientes al navegador.
-        // Solo administrador o barbero con permiso Citas/Crear.
+        // La búsqueda devuelve como máximo diez coincidencias y limita los datos de cada cliente.
+        // Solo pueden buscar clientes quienes gestionan reservas para terceros.
         [HttpGet]
         public IActionResult BuscarClientes(string? q)
         {
@@ -544,6 +555,7 @@ namespace WebApplicationAPP.Controllers
             if (q.Length > 100) return BadRequest(new { mensaje = "Busqueda demasiado larga." });
 
             var consulta = _context.Clientes.AsNoTracking().AsQueryable();
+            // Un término numérico también puede identificar al cliente por su ID.
             if (int.TryParse(q, out int numero))
             {
                 consulta = consulta.Where(c =>
@@ -568,7 +580,7 @@ namespace WebApplicationAPP.Controllers
             return Json(clientes);
         }
 
-        // DTO exclusivo para el registro rapido; no admite IdUsuario ni otros campos.
+        // El registro rápido acepta solo datos de contacto y deja la ficha sin vincular a una cuenta.
         public sealed class ClienteRapidoDto
         {
             public string? Nombre { get; set; }
@@ -603,7 +615,7 @@ namespace WebApplicationAPP.Controllers
                  !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(correo)))
                 return BadRequest(new { mensaje = "Ingresa un correo valido." });
 
-            // Normalizar al menos formatos frecuentes: 8888-8888 / 88888888.
+            // Se comparan formatos equivalentes del teléfono antes de crear otra ficha.
             string numeroComparacion = telefono.Replace(" ", "").Replace("-", "")
                 .Replace("(", "").Replace(")", "");
 

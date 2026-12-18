@@ -4,7 +4,7 @@ using WebApplicationAPP.Models;
 namespace WebApplicationAPP.Services;
 
 // Una sola fuente de reglas para reservas online y clientes presenciales.
-// Slot actual de 30 minutos: ampliar a reservas por intervalo al incorporar duraciones variables.
+// Los turnos se identifican por barbero, fecha y hora de inicio. El último comienza a las 20:30.
 public static class AgendaBarberoService
 {
     public const int MinutosPorTurno = 30;
@@ -13,6 +13,7 @@ public static class AgendaBarberoService
 
     public static DateTime AhoraCostaRica()
     {
+        // Se prueban los identificadores de zona horaria de IANA y de Windows para usar la fecha local del negocio.
         TimeZoneInfo zona;
         try { zona = TimeZoneInfo.FindSystemTimeZoneById("America/Costa_Rica"); }
         catch (TimeZoneNotFoundException)
@@ -26,6 +27,7 @@ public static class AgendaBarberoService
     {
         var ahora = AhoraCostaRica();
         var hoy = DateOnly.FromDateTime(ahora);
+        // Primero se descartan los domingos, las fechas pasadas y las horas fuera de la cuadrícula de media hora.
         if (fecha == default || fecha < hoy || fecha.DayOfWeek == DayOfWeek.Sunday)
             return false;
         if (hora < Apertura || hora > UltimoInicio || hora.Second != 0 ||
@@ -33,20 +35,20 @@ public static class AgendaBarberoService
             return false;
 
         var inicio = fecha.ToDateTime(hora);
-        // Un ingreso presencial puede tomar el espacio actual si aun no termina.
+        // La llegada presencial puede usar el turno en curso. Una reserva en línea debe empezar en el futuro.
         return fecha != hoy || (ingresoPresencial
             ? inicio.AddMinutes(MinutosPorTurno) > ahora
             : inicio > ahora);
     }
 
+    // Solo se ofrecen cuentas de barbero activas que ya completaron el cambio de contraseña.
     public static Usuario? BuscarBarbero(YampiBarbershopContext db, int idBarbero) =>
         db.Usuarios.Include(u => u.IdRolNavigation)
           .FirstOrDefault(u => u.IdUsuario == idBarbero && u.Estado && !u.ContraTemp &&
               u.IdRolNavigation.Estado && u.IdRolNavigation.Nombre == "Barbero");
 
-    // Incluye registros antiguos pendientes de vincular por ID.
-    // Una coincidencia de nombre entre varias cuentas debe resolverse ANTES
-    // de habilitar nuevas reservas para esos barberos.
+    // Al reprogramar se excluye la propia cita. Una cita bloqueada mantiene ocupado el turno.
+    // El nombre sirve de respaldo únicamente para registros antiguos que carecen de ID de barbero.
     public static bool Ocupado(YampiBarbershopContext db, int idBarbero,
         string nombreBarbero, DateOnly fecha, TimeOnly hora, int? excluirCita = null)
     {
@@ -57,6 +59,7 @@ public static class AgendaBarberoService
                 (c.IdBarbero == null && c.Barbero == nombreBarbero)));
     }
 
+    // El administrador puede gestionar cualquier registro. El barbero necesita una asignación explícita a su cuenta.
     public static bool PuedeGestionar(Usuario usuario, int? idBarbero) =>
         usuario.IdRolNavigation.Nombre == "Administrador" ||
         (usuario.IdRolNavigation.Nombre == "Barbero" && idBarbero.HasValue &&

@@ -16,6 +16,7 @@
 
     let pending = false;
     let timer;
+    // Se mantiene una sola consulta activa aunque coincidan el temporizador y el regreso a la pestaña.
     const checkExpiration = async () => {
         if (pending || dialog.open) return;
         pending = true;
@@ -29,14 +30,15 @@
             });
             if (!response.ok) return;
             const state = await response.json();
-            // Solo el servidor decide si la sesion sigue autenticada.
+            // El servidor determina si la sesión sigue activa. El navegador solo programa la siguiente consulta.
             if (state.activa === false) {
                 showExpired();
             } else if (state.activa === true && Number.isFinite(state.restanteMs)) {
+                // Se acorta la espera al acercarse el vencimiento y se evita consultar continuamente el servidor.
                 nextCheck = Math.max(250, Math.min(15000, state.restanteMs));
             }
         } catch {
-            // Una falla de red no demuestra que la sesion haya expirado.
+            // Si falla la red se conserva la vista y se vuelve a comprobar el estado después.
         } finally {
             pending = false;
             if (!dialog.open) timer = window.setTimeout(checkExpiration, nextCheck);
@@ -45,7 +47,7 @@
 
     window.addEventListener('pageshow', event => {
         if (event.persisted) {
-            // Al volver con Atras, validar de nuevo la pagina en el servidor.
+            // Al volver desde la caché del navegador, se bloquea la interacción hasta que el servidor valide la página.
             document.documentElement.inert = true;
             window.location.reload();
             return;

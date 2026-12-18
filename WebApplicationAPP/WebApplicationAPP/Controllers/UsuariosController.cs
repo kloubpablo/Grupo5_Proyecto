@@ -24,6 +24,7 @@ namespace WebApplicationAPP.Controllers
         // PERMISOS
         // ==========================================
 
+        // La administración de cuentas requiere que usuario y rol sigan activos en la base de datos.
         private bool EsAdmin()
         {
             int? id = HttpContext.Session.GetInt32("IdUsuario");
@@ -50,6 +51,7 @@ namespace WebApplicationAPP.Controllers
             });
         }
 
+        // La tabla recibe solo los campos que necesita para mostrar y editar una cuenta.
         private object DatosUsuario(Usuario usuario, string rolNombre)
         {
             return new
@@ -74,6 +76,7 @@ namespace WebApplicationAPP.Controllers
             if (!EsAdmin())
                 return StatusCode(403);
 
+            // El selector ofrece roles activos, aunque el listado incluya usuarios que ya tenían otro rol.
             ViewBag.Roles = _context.Roles
                 .Where(r => r.Estado)
                 .OrderBy(r => r.Nombre)
@@ -144,6 +147,7 @@ namespace WebApplicationAPP.Controllers
                 return Error("El correo electronico ya existe");
             }
 
+            // Se valida el rol al guardar por si se desactivó después de abrir el formulario.
             var rol = _context.Roles
                 .FirstOrDefault(r => r.IdRol == idRol && r.Estado);
 
@@ -156,8 +160,7 @@ namespace WebApplicationAPP.Controllers
                 Username = username,
                 CorreoElectronico = correoElectronico,
 
-                // Compatible con la autenticacion actual.
-                // Pendiente migrar a hash seguro en todo el proyecto.
+                // Se inicializa el campo y se calcula el hash con la instancia de usuario antes de guardarla.
                 PasswordHash = "",
 
                 IdRol = idRol,
@@ -230,6 +233,7 @@ namespace WebApplicationAPP.Controllers
                 return Error("Debes completar todos los campos");
             }
 
+            // La cuenta actual queda fuera de la búsqueda para permitir conservar el mismo usuario y correo.
             if (_context.Usuarios.Any(u =>
                 u.Username == username &&
                 u.IdUsuario != idUsuario))
@@ -250,6 +254,7 @@ namespace WebApplicationAPP.Controllers
             if (rol == null)
                 return Error("Selecciona un rol valido");
 
+            // Dejar la contraseña vacía conserva la credencial existente.
             if (!string.IsNullOrWhiteSpace(password))
             {
                 if (password.Length < 8)
@@ -260,7 +265,6 @@ namespace WebApplicationAPP.Controllers
                 if (password != confirmarContraseña)
                     return Error("Las contraseñas no coinciden");
 
-                // Compatible con el sistema actual.
                 usuario.PasswordHash = _hasher.HashPassword(usuario, password);
             }
 
@@ -323,6 +327,7 @@ namespace WebApplicationAPP.Controllers
             if (rol == null)
                 return Error("El rol seleccionado no es valido");
 
+            // Esta acción rápida solo cambia el rol y el estado de la cuenta seleccionada.
             usuario.IdRol = idRol;
             usuario.Estado = estado;
 
@@ -357,6 +362,7 @@ namespace WebApplicationAPP.Controllers
                     mensaje = "Usuario no encontrado"
                 });
 
+            // El administrador debe conservar su propia cuenta mientras gestiona las demás.
             int? idActual = HttpContext.Session.GetInt32("IdUsuario");
 
             if (idActual == usuario.IdUsuario)
@@ -388,6 +394,7 @@ namespace WebApplicationAPP.Controllers
         [HttpGet]
         public IActionResult Perfil()
         {
+            // La sesión determina el perfil que se va a mostrar, incluso si se abre la ruta directamente.
             int? idUsuario = HttpContext.Session.GetInt32("IdUsuario");
 
             if (idUsuario == null)
@@ -416,6 +423,7 @@ namespace WebApplicationAPP.Controllers
                 .Select(f => f.Imagen)
                 .SingleOrDefaultAsync(cancellationToken);
 
+            // La ausencia de foto es un resultado válido y permite mostrar las iniciales.
             if (imagen == null)
                 return NoContent();
 
@@ -432,6 +440,7 @@ namespace WebApplicationAPP.Controllers
             if (idUsuario is not int id)
                 return Unauthorized(new { mensaje = "Inicia sesión para guardar tu foto." });
 
+            // El navegador envía un JPEG ya recortado. Se comprueban el tamaño y las dimensiones antes de guardarlo.
             if (foto == null || foto.Length == 0 || foto.Length > MaximoBytesFoto ||
                 !string.Equals(foto.ContentType, "image/jpeg", StringComparison.OrdinalIgnoreCase))
             {
@@ -461,6 +470,7 @@ namespace WebApplicationAPP.Controllers
             if (idUsuario is not int id)
                 return Unauthorized(new { mensaje = "Inicia sesión para eliminar tu foto." });
 
+            // El borrado por ID también permite confirmar la operación si la imagen ya había sido retirada.
             await _context.UsuariosFotos
                 .Where(f => f.IdUsuario == id)
                 .ExecuteDeleteAsync(cancellationToken);
@@ -468,6 +478,7 @@ namespace WebApplicationAPP.Controllers
             return NoContent();
         }
 
+        // Las tres operaciones de foto obtienen el ID de la sesión y comprueban que la cuenta siga activa.
         private async Task<int?> ObtenerIdParaFotoAsync(CancellationToken cancellationToken)
         {
             int? idUsuario = HttpContext.Session.GetInt32("IdUsuario");
@@ -482,6 +493,7 @@ namespace WebApplicationAPP.Controllers
 
         private static bool EsJpegDePerfil(ReadOnlySpan<byte> imagen)
         {
+            // Se comprueban los marcadores de inicio y fin antes de recorrer los segmentos JPEG.
             if (imagen.Length < 4 || imagen[0] != 0xff || imagen[1] != 0xd8 ||
                 imagen[^2] != 0xff || imagen[^1] != 0xd9)
                 return false;
@@ -498,6 +510,7 @@ namespace WebApplicationAPP.Controllers
 
                 byte marcador = imagen[posicion++];
                 int longitud = (imagen[posicion] << 8) | imagen[posicion + 1];
+                // Cada segmento debe caber en el archivo. La búsqueda de dimensiones acaba al llegar a los datos comprimidos.
                 if (longitud < 2 || longitud > imagen.Length - posicion || marcador == 0xda)
                     return false;
 
@@ -530,6 +543,7 @@ namespace WebApplicationAPP.Controllers
             string? password,
             string? confirmarContraseña)
         {
+            // La edición personal usa el ID de sesión y mantiene el rol y el estado asignados por el administrador.
             int? idUsuario = HttpContext.Session.GetInt32("IdUsuario");
 
             if (idUsuario == null)
@@ -585,7 +599,7 @@ namespace WebApplicationAPP.Controllers
                     return View(usuario);
                 }
 
-                // Compatible con el sistema actual.
+                // La nueva contraseña sustituye al hash anterior solo después de validar su confirmación.
                 usuario.PasswordHash = _hasher.HashPassword(usuario, password);
             }
 

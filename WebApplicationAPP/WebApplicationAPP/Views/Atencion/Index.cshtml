@@ -3,11 +3,12 @@
 @using System.Linq
 
 @{
-    ViewData["Title"] = "Registro de Atencion";
+    ViewData["Title"] = "Registro de Atención";
 
     var atenciones = Model ?? new List<WebApplicationAPP.Models.Atencion>();
     var proximas = ViewBag.CitasAgenda as List<WebApplicationAPP.Models.Cita>
         ?? new List<WebApplicationAPP.Models.Cita>();
+    // Cada acción se habilita con el permiso específico que calculó el controlador.
     bool admin = ViewBag.EsAdministrador is bool esAdmin && esAdmin;
     bool puedeAgregar = ViewBag.PuedeAgregar is bool b && b;
     bool puedeIniciar = ViewBag.PuedeIniciar is bool c && c;
@@ -20,6 +21,7 @@
     DateOnly hoy = ViewBag.Hoy is DateOnly dh ? dh : DateOnly.FromDateTime(DateTime.Today);
 
 
+    // La cola coloca primero las atenciones en curso y mantiene el orden de llegada dentro de cada estado.
     var activas = atenciones
         .Where(a => a.Estado == "En espera" || a.Estado == "En servicio")
         .OrderBy(a => a.Estado == "En servicio" ? 0 : 1)
@@ -35,6 +37,7 @@
     int enServicio = activas.Count(a => a.Estado == "En servicio");
     int totalActivos = activas.Count;
     int totalHistorial = historial.Count;
+    // La estimación asigna diez minutos por persona en espera y se calcula aparte de la duración de los turnos.
     int tiempoEstimado = enEspera * 10;
 }
 
@@ -44,6 +47,7 @@
 
 
 <div class="atencion-page">
+    @* Los mensajes de la operación anterior se entregan a atencion.js para mostrarlos una sola vez. *@
     @if (TempData["ErrorAtencion"] != null)
     {
         <div class="atencion-server-flash" data-error="true" hidden>@TempData["ErrorAtencion"]</div>
@@ -58,13 +62,13 @@
 
     <header class="atencion-header">
         <div>
-            <span class="atencion-kicker">GESTION DE SERVICIOS</span>
+            <span class="atencion-kicker">GESTIÓN DE SERVICIOS</span>
 
             <h1>
                 <span class="atencion-title-icon">
                     <i class="bi bi-scissors"></i>
                 </span>
-                Registro de atencion
+                Registro de atención
             </h1>
 
             <p>
@@ -130,7 +134,7 @@
                     <div>
                         <span class="atencion-card-kicker">INGRESO PRESENCIAL</span>
                         <h2><i class="bi bi-person-plus"></i> Reservar turno e ingresar cliente</h2>
-                        <p>El horario se bloquea tambien para los clientes que reservan en la web.</p>
+                        <p>El horario se bloquea también para los clientes que reservan en la web.</p>
                     </div>
                     <button type="button" id="cerrarCrearAtencion" class="atencion-close-btn"
                             aria-label="Cerrar registro presencial" title="Cerrar">
@@ -156,8 +160,8 @@
                         <div class="atencion-ingreso-cerrado" role="status">
                             <i class="bi bi-calendar-x" aria-hidden="true"></i>
                             <div>
-                                <strong>Hoy domingo la barberia esta cerrada.</strong>
-                                <p>No se pueden registrar llegadas presenciales. Para reservar un dia futuro utiliza el modulo de Citas.</p>
+                                <strong>Hoy domingo la barbería está cerrada.</strong>
+                                <p>No se pueden registrar llegadas presenciales. Para reservar un día futuro utiliza el módulo de Citas.</p>
                                 <a href="@Url.Action("Index", "Citas")">Ir a Citas <i class="bi bi-arrow-right"></i></a>
                             </div>
                         </div>
@@ -166,7 +170,7 @@
                     <section class="atencion-ingreso-paso" data-paso="1" aria-labelledby="ingresoPasoCliente">
                         <div class="atencion-ingreso-paso-titulo">
                             <span class="atencion-paso-numero">01</span>
-                            <div><h3 id="ingresoPasoCliente">Datos del cliente</h3><p>Introduce los datos de quien llego a la barberia.</p></div>
+                            <div><h3 id="ingresoPasoCliente">Datos del cliente</h3><p>Introduce los datos de quien llegó a la barbería.</p></div>
                         </div>
                         <div class="atencion-ingreso-grid">
                             <div class="atencion-field">
@@ -175,7 +179,7 @@
                                        autocomplete="name" required placeholder="Nombre completo" />
                             </div>
                             <div class="atencion-field">
-                                <label for="telefonoCliente">Telefono (opcional)</label>
+                                <label for="telefonoCliente">Teléfono (opcional)</label>
                                 <input type="tel" id="telefonoCliente" name="telefono" maxlength="24" inputmode="tel"
                                        autocomplete="tel" placeholder="Ej. 8888 8888" />
                             </div>
@@ -185,9 +189,10 @@
                     <section class="atencion-ingreso-paso" data-paso="2" hidden aria-labelledby="ingresoPasoBarbero">
                         <div class="atencion-ingreso-paso-titulo">
                             <span class="atencion-paso-numero">02</span>
-                            <div><h3 id="ingresoPasoBarbero">Barbero y fecha</h3><p>La llegada se registra solamente el dia de hoy.</p></div>
+                            <div><h3 id="ingresoPasoBarbero">Barbero y fecha</h3><p>La llegada se registra solamente el día de hoy.</p></div>
                         </div>
                         <div class="atencion-ingreso-grid">
+                            @* El administrador elige al responsable. Para el barbero se usa el ID de la sesión que proporcionó el controlador. *@
                             @if (admin)
                             {
                                 <div class="atencion-field">
@@ -223,7 +228,7 @@
                             <div id="horariosIngresoVisual" class="atencion-presencial-turnos"
                                  role="group" aria-labelledby="tituloHorariosIngreso"></div>
                             <button type="button" id="ampliarHorariosIngreso"
-                                    class="atencion-presencial-mas" hidden>Ver mas horarios</button>
+                                    class="atencion-presencial-mas" hidden>Ver más horarios</button>
                             <small id="ingresoDisponibilidadMensaje" role="status" aria-live="polite">
                                 Selecciona un barbero para ver los turnos disponibles.
                             </small>
@@ -237,13 +242,13 @@
                         </div>
                         <dl class="atencion-ingreso-resumen">
                             <div><dt>Cliente</dt><dd id="ingresoResumenCliente">—</dd></div>
-                            <div><dt>Telefono</dt><dd id="ingresoResumenTelefono">—</dd></div>
+                            <div><dt>Teléfono</dt><dd id="ingresoResumenTelefono">—</dd></div>
                             <div><dt>Barbero</dt><dd id="ingresoResumenBarbero">—</dd></div>
                             <div><dt>Fecha</dt><dd id="ingresoResumenFecha">—</dd></div>
                             <div><dt>Horario</dt><dd id="ingresoResumenHora">—</dd></div>
                         </dl>
                         <p class="atencion-ingreso-ayuda"><i class="bi bi-info-circle"></i>
-                            La cita ocupara el turno y el cliente quedara registrado En espera.
+                            La cita ocupará el turno y el cliente quedará registrado en espera.
                         </p>
                     </section>
 
@@ -296,6 +301,7 @@
                             <td>@cita.Hora.ToString("HH:mm")</td>
                             @if (admin) { <td>@cita.Barbero</td> }
                             <td>
+                                @* La agenda muestra reservas futuras, pero solo ofrece registrar la llegada de hoy. *@
                                 @if (puedeRecibir && cita.Fecha == hoy)
                                 {
                                     <form method="post" action="@Url.Action("RegistrarDesdeCita", "Atencion")">
@@ -308,7 +314,7 @@
                                 }
                                 else
                                 {
-                                    <span class="atencion-muted">@(cita.Fecha == hoy ? "Solo consulta" : "Proxima reserva")</span>
+                                    <span class="atencion-muted">@(cita.Fecha == hoy ? "Solo consulta" : "Próxima reserva")</span>
                                 }
                             </td>
                         </tr>
@@ -325,11 +331,11 @@
 
         <div class="atencion-card-header">
             <div>
-                <span class="atencion-card-kicker">CONTROL DE ATENCION</span>
+                <span class="atencion-card-kicker">CONTROL DE ATENCIÓN</span>
 
                 <h2>
                     <i class="bi bi-list-ul"></i>
-                    Lista de atencion
+                    Lista de atención
                 </h2>
 
                 <p>Clientes pendientes y actualmente en servicio.</p>
@@ -351,7 +357,7 @@
                 <h3>No hay clientes en espera</h3>
 
                 <p>
-                    La lista de atencion esta vacia.
+                    La lista de atención está vacía.
                     No existen clientes pendientes ni en servicio.
                 </p>
 
@@ -440,6 +446,7 @@
                                 </td>
 
                                 <td>
+                                    @* El estado de la atención y los permisos determinan si se puede iniciar, retirar o cobrar el servicio. *@
                                     @if (a.Estado == "En espera")
                                     {
                                         @if (puedeIniciar)
@@ -497,7 +504,7 @@
             <i class="bi bi-clock-history"></i>
 
             <span id="textoBotonHistorial">
-                Ver historial de atencion
+                Ver historial de atención
             </span>
 
             <span class="atencion-history-count">
@@ -521,7 +528,7 @@
 
                     <h2>
                         <i class="bi bi-clock-history"></i>
-                        Historial de atencion
+                        Historial de atención
                     </h2>
 
                     <p>Consulta servicios finalizados e ingresos retirados.</p>
@@ -542,8 +549,8 @@
                         <i class="bi bi-clock-history"></i>
                     </div>
 
-                    <h3>No hay historial de atencion</h3>
-                    <p>Todavia no existen servicios finalizados registrados.</p>
+                    <h3>No hay historial de atención</h3>
+                    <p>Todavía no existen servicios finalizados registrados.</p>
                 </div>
             }
             else
@@ -660,7 +667,7 @@
                         </div>
 
                         <h3>No se encontraron resultados</h3>
-                        <p>Prueba con otro nombre, numero de cita o ID.</p>
+                        <p>Prueba con otro nombre, número de cita o ID.</p>
                     </div>
                 </div>
 
@@ -707,14 +714,14 @@
             @if (enEspera == 0)
             {
                 <h3 class="atencion-immediate">
-                    Atencion inmediata disponible
+                    Atención inmediata disponible
                 </h3>
                 <p>No hay clientes en espera.</p>
             }
             else
             {
                 <h3>@tiempoEstimado minutos</h3>
-                <p>Estimacion de 10 minutos por cliente en espera.</p>
+                <p>Estimación de 10 minutos por cliente en espera.</p>
             }
         </section>
 
@@ -724,7 +731,7 @@
             </div>
 
             <span class="atencion-info-label">
-                CLIENTES EN ATENCION
+                CLIENTES EN ATENCIÓN
             </span>
 
             <h3>@totalActivos</h3>
@@ -747,7 +754,7 @@
         <div class="atencion-pago-header">
             <div>
                 <span class="atencion-pago-kicker">
-                    FINALIZACION DEL SERVICIO
+                    FINALIZACIÓN DEL SERVICIO
                 </span>
 
                 <h2 id="pagoModalTitulo">
@@ -756,7 +763,7 @@
                 </h2>
 
                 <p>
-                    Registra el pago para finalizar la atencion.
+                    Registra el pago para finalizar la atención.
                 </p>
             </div>
 
@@ -768,6 +775,7 @@
             </button>
         </div>
 
+        @* El modal comparte un formulario de cobro entre todas las filas. El script completa el ID de atención al abrirlo. *@
         <form id="formRegistrarPago"
             method="post"
             action="@Url.Action("RegistrarAjax", "Pagos")">
@@ -812,7 +820,7 @@
             <div class="atencion-pago-field">
                 <label id="pagoMetodoLabel">
                     <i class="bi bi-wallet2"></i>
-                    Metodo de pago
+                    Método de pago
                 </label>
 
                 <div class="atencion-custom-select"
@@ -835,7 +843,7 @@
                             <i class="bi bi-wallet2"></i>
 
                             <span id="pagoMetodoTexto">
-                                Seleccione un metodo
+                                Seleccione un método
                             </span>
                         </span>
 

@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // =====================================================
 
-    // Fecha actual utilizando el calendario de Costa Rica
+    // Las fechas mínimas se calculan con el calendario de Costa Rica aunque el dispositivo esté en otra zona.
 
     const partesCR = new Intl.DateTimeFormat("en-US", {
 
@@ -226,6 +226,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
+        // Los atributos de las opciones pueden representar el mismo día como 7 o como 07.
         const strValor = String(valor);
 
         const opcion =
@@ -394,6 +395,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             selectorMes.querySelector(".custom-select-menu");
 
+        // Al reconstruir las opciones se conserva el mes anterior solo si sigue disponible en el año elegido.
         const mesAnterior =
 
             parseInt(selectorMes.dataset.value);
@@ -410,7 +412,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             limpiarSelector("mes", "Mes");
 
-            limpiarSelector("dia", "Dia");
+            limpiarSelector("dia", "Día");
 
             return;
 
@@ -464,7 +466,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             limpiarSelector("mes", "Mes");
 
-            limpiarSelector("dia", "Dia");
+            limpiarSelector("dia", "Día");
 
         }
 
@@ -476,6 +478,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // =====================================================
 
+    // La cantidad de días depende del mes y del año, incluidos los años bisiestos.
     function actualizarDiasCita() {
 
         const anio =
@@ -514,7 +517,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!anio || !mes) {
 
-            limpiarSelector("dia", "Dia");
+            limpiarSelector("dia", "Día");
 
             validarFechaCita();
 
@@ -578,7 +581,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } else {
 
-            limpiarSelector("dia", "Dia");
+            limpiarSelector("dia", "Día");
 
         }
 
@@ -592,6 +595,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // =====================================================
 
+    // La fecha se envía al controlador como un solo valor ISO construido a partir de los tres selectores.
     function validarFechaCita() {
 
         if (!fechaHidden) {
@@ -874,7 +878,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 "editDia",
 
-                "Dia"
+                "Día"
 
             );
 
@@ -888,6 +892,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // =====================================================
 
+    // El editor recalcula los días al cambiar el año o el mes para evitar conservar una fecha imposible.
     function actualizarDiasEdit() {
 
         const anio =
@@ -1016,7 +1021,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 "editDia",
 
-                "Dia"
+                "Día"
 
             );
 
@@ -1152,6 +1157,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // =====================================================
 
+    // Los botones de la tabla y de las tarjetas alimentan el mismo formulario de edición.
     document.addEventListener("click", function (event) {
 
         const botonEditar =
@@ -1422,6 +1428,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let scheduleAnioValor = hoyAnio;
 
+    // La consulta de horarios ofrece el año actual y los dos siguientes.
     function crearAniosHorarios() {
 
         if (!scheduleAnio) {
@@ -1718,7 +1725,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // =====================================================
 
-    // CLICK GENERAL DE SELECTORES
+    // El manejador compartido distingue entre los selectores de horarios, edición y reserva.
 
     // =====================================================
 
@@ -2128,7 +2135,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const url = formHorarios.getAttribute("action");
 
-                // 3. Hacer la petición invisible al servidor
+                // Se solicita la vista con la fecha elegida para reutilizar el cálculo de disponibilidad del servidor.
 
                 const respuesta = await fetch(url, {
 
@@ -2140,21 +2147,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 if (respuesta.ok) {
 
-                    // 4. Recibir todo el HTML que devuelve el servidor
+                    // La respuesta incluye la página completa.
 
                     const htmlText = await respuesta.text();
 
-                    // 5. Convertir ese texto a un documento HTML navegable en memoria
+                    // El documento temporal permite localizar la sección sin reemplazar el formulario actual.
 
                     const parser = new DOMParser();
 
                     const doc = parser.parseFromString(htmlText, 'text/html');
 
-                    // 6. Recortar ÚNICAMENTE la cajita con los resultados
+                    // Se extraen solo los resultados de disponibilidad.
 
                     const nuevoResultado = doc.querySelector(".schedule-result");
 
-                    // 7. Inyectarla en la página actual
+                    // Se actualiza el contenedor que observa la paginación por barbero.
 
                     if (nuevoResultado) {
 
@@ -2204,7 +2211,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    // El historial se pagina una sola vez en el modulo unificado de abajo.
+    // El módulo de agenda se encarga de paginar el historial.
 
 });
 
@@ -2247,8 +2254,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const addDay = (iso, offset=1) => {
     const [y,m,d]=parts(iso); return new Date(Date.UTC(y,m-1,d+offset)).toISOString().slice(0,10);
   };
-  // Reserva: los domingos no hay atencion y no se ofertan horas ya vencidas.
-  // Se usa la hora LOCAL de Costa Rica, no la zona horaria del dispositivo.
+  // A partir del último inicio del día se busca la siguiente fecha hábil, omitiendo los domingos.
+  // La hora de referencia es la de la barbería en Costa Rica.
   const firstBookableDate = () => {
     const now = dateCR();
     let iso = now.mins >= 20*60+30 ? addDay(now.iso) : now.iso;
@@ -2372,6 +2379,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (create) { const h=$('.create-card .card-header',createPanel); if(h) h.classList.add('yc-original-card-head'); }
   const backdrop=make('button','yc-backdrop');backdrop.type='button';backdrop.setAttribute('aria-label','Cerrar formulario');root.append(backdrop);
 
+  // El cambio de sección reutiliza los formularios existentes para conservar sus valores y eventos.
   function switchTab(key, {focus=false}={}) {
     if (!panels[key]) return;
     if ((key==='crear'&&!create)||(key==='horarios'&&!schedule)||(key==='historial'&&!history)||(key==='agenda'&&!agendaAdmin&&!agendaClient)) return;
@@ -2479,6 +2487,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const wanted = String(preferred);
       select.value = values.some(([v])=>String(v)===wanted) ? wanted : String(values[0]?.[0] ?? '');
     }
+    // Se reconstruye primero el año, luego el mes y por último los días válidos para esa combinación.
     function rebuild(requested) {
       const actualToday = dateCR().iso;
       const min = forAgenda ? '' : earliest();
@@ -2513,6 +2522,7 @@ document.addEventListener('DOMContentLoaded', () => {
       syncDisplays();
       return iso;
     }
+    // La carga inicial puede sincronizar los campos en silencio para evitar una consulta de turnos duplicada.
     function setDate(iso,silent=false) {
       const actual = rebuild(iso);
       if (hidden && !silent) hidden.dispatchEvent(new Event('change',{bubbles:true}));
@@ -2528,7 +2538,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     setDate(isEdit ? (hidden?.value || earliest()) : (forAgenda ? today : earliest()),true);
 
-    // Listas oscuras propias en PC; selects nativos táctiles en teléfonos.
+    // Cada lista personalizada conserva el selector original como fuente de los valores de fecha.
     const desktop=window.matchMedia('(min-width: 768px)');
     for (const select of Object.values(selects)) {
       const field=select.parentElement;
@@ -2577,8 +2587,8 @@ document.addEventListener('DOMContentLoaded', () => {
       document.addEventListener('pointerdown',event=>{if(!field.contains(event.target))close();});
       select.addEventListener('change',sync);
       function accessibility() {
-        // El mismo selector oscuro en movil y escritorio evita el menu nativo
-        // sin estilos y permite que el scrollbar use la paleta Yampi.
+        // El botón controla la navegación con teclado. Se retira el selector interno del orden de tabulación
+        // para que los lectores de pantalla anuncien un solo control por campo.
         select.tabIndex=-1; select.setAttribute('aria-hidden','true');
         trigger.tabIndex=0;close();
       }
@@ -2590,6 +2600,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const pickers={};
+  // Crear y editar mantienen estados independientes aunque compartan los controles del calendario.
   function mountFormDate(layout, formId, hiddenId, isEdit) {
     if(!layout)return;
     const target=layout.dateGrid.querySelector('.date-selector-box');if(!target)return;
@@ -2679,8 +2690,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!c.isEdit && selected) {
       const observer = new MutationObserver(() => {
         c.summary.refresh();
-        // Si cambia el cliente hay que recalcular el turno en todos los
-        // barberos: el slot que eligio antes puede estar ocupado para el nuevo.
+        // Al cambiar de cliente se recalcula la disponibilidad porque sus otras citas también
+        // pueden impedir que use el turno elegido con este barbero.
         const newId=c.form.querySelector('#clienteSeleccionadoId')?.value || '';
         if(c.lastClientId!==newId){c.lastClientId=newId;updateSlots(c,{preserveTime:true});}
       });
@@ -2704,8 +2715,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const endpoint=c.widget.dataset.endpoint || root.dataset.yampiHorariosUrl || '/Citas/HorariosOcupados';
     const uri=new URL(endpoint,location.href);uri.search=new URLSearchParams({idBarbero:barber,fecha:date}).toString();
     if(c.isEdit){const id=$('#editInputIdCita')?.value;if(id)uri.searchParams.set('excluirId',id);}
-    // Administrador o barbero eligen cliente en el buscador; la cuenta Cliente
-    // se obtiene de la sesion, sin confiar en un id proporcionado en el navegador.
+    // El personal puede indicar al cliente seleccionado. En el portal del cliente, el servidor
+    // identifica al propietario mediante la sesión.
     if(!c.isEdit){const client=c.form.querySelector('#clienteSeleccionadoId')?.value;
       if(client)uri.searchParams.set('idCliente',client);}
     const response=await fetch(uri.toString(),{credentials:'same-origin',cache:'no-store'});
@@ -2724,7 +2735,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const date=c.hiddenDate?.value, barber=barberId(c),busy=c.slots;
     c.grid.replaceChildren();let free=0;
     for (const t of times) {
-      // No mostrar turnos vencidos (no solo deshabilitarlos).
+      // Se omiten los turnos pasados y se marcan por separado los que ya están ocupados.
       if (date && (date<dateCR().iso || (date===dateCR().iso && minutes(t)<=dateCR().mins))) continue;
       const b=make('button','yampi-turno',t);b.type='button';b.dataset.hora=t;
       const occupied=Array.isArray(busy)&&busy.some(x=>Math.abs(minutes(x)-minutes(t))<30);
@@ -2743,6 +2754,7 @@ document.addEventListener('DOMContentLoaded', () => {
     c.widget.setAttribute('aria-busy',String(c.busy));
     c.summary?.refresh();
   }
+  // El número de consulta impide que una respuesta tardía sobrescriba la fecha o el barbero actual.
   async function updateSlots(c,{preserveTime=false}={}) {
     const date=c.hiddenDate.value,barber=barberId(c),token=++c.seq;
     const previous=preserveTime ? c.hiddenTime?.value : '';
@@ -2763,6 +2775,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const token=++c.seq;
     try{
       let date=dateCR().iso;let found=null;
+      // Se recorren hasta noventa días en orden y se detiene la búsqueda al encontrar el primer turno libre.
       for(let i=0;i<90;i++,date=addDay(date)){
         if(sunday(date))continue;
         const busy=await readBusy(c,date,barber);
@@ -2792,8 +2805,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if(!c.isEdit && c.form.querySelector('#seccionBuscarCliente') && !c.form.querySelector('#clienteSeleccionadoId')?.value){bookingError(c,'Selecciona un cliente antes de reservar.');return;}
       const submit=c.form.querySelector('button[type="submit"]') || document.querySelector(`button[form="${c.form.id}"][type="submit"]`);if(submit)submit.disabled=true;
       try{
+        // Otra reserva pudo ocupar el turno desde la última consulta. El servidor vuelve a comprobarlo al guardar.
         const b=await readBusy(c,date,barber);
         if(b.some(x=>Math.abs(minutes(x)-minutes(time))<30)){bookingError(c,'Ese turno ya fue ocupado. Selecciona otro.');c.hiddenTime.value='';c.slots=b;paint(c);return;}
+        // El envío directo evita volver a entrar en este mismo manejador de validación.
         bookingError(c,'');HTMLFormElement.prototype.submit.call(c.form);
       }catch(error){bookingError(c,error.message||'No fue posible verificar la disponibilidad.');}
       finally{if(submit)submit.disabled=false;}
@@ -2814,8 +2829,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.addEventListener('click',e=>{if(e.target.closest('.btn-cerrar-editar'))queueMicrotask(closeForm);});
 
-  // Horarios -> Nueva cita. Reutiliza el formulario real y su widget de turnos;
-  // nunca se duplica una vista ni se omite la validacion del servidor.
+  // Al reservar desde Horarios se precarga el formulario de creación y se vuelven a consultar los turnos.
   if(schedule && createForm) {
     const results=schedule.querySelector('#contenedorResultadosHorario');
     results?.addEventListener('click', async event => {
@@ -2833,7 +2847,7 @@ document.addEventListener('DOMContentLoaded', () => {
       switchTab('crear');
       await updateSlots(c);
       if(!c.slots || c.slots.includes(time) || !fits(date,time)) {
-        notify('El horario ya no esta disponible para esta reserva. Elige otro turno.','error');
+        notify('El horario ya no está disponible para esta reserva. Elige otro turno.','error');
         return;
       }
       c.hiddenTime.value=time;
@@ -2863,16 +2877,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* Paginación para la AGENDA sin scroll dentro de la tabla. No modifica la BD.
      Filtrado por día en cliente sin permiso de ver a otros; sobre los datos del servidor. */
-  // Paginacion numerada: las listas no tienen scroll interno.
+  // Primero se aplican los filtros. El ancho disponible determina cuántos resultados caben en la página.
   function pager(host, getRows, {sizeDesktop=8,sizeMobile=4,filter=null,label='registros',rowSync=null}={}) {
     if(!host)return null;
     const controls=make('nav','yc-pager');
-    controls.setAttribute('aria-label',`Paginacion de ${label}`);
+    controls.setAttribute('aria-label',`Paginación de ${label}`);
     const info=make('span','yc-pager-info');
     const actions=make('div','yc-pager-buttons');
-    const prev=make('button','','‹');prev.type='button';prev.setAttribute('aria-label','Pagina anterior');
+    const prev=make('button','','‹');prev.type='button';prev.setAttribute('aria-label','Página anterior');
     const numbers=make('div','yc-pager-pages');
-    const next=make('button','','›');next.type='button';next.setAttribute('aria-label','Pagina siguiente');
+    const next=make('button','','›');next.type='button';next.setAttribute('aria-label','Página siguiente');
     actions.append(prev,numbers,next);controls.append(info,actions);host.append(controls);
     let current=1;
     const refresh=()=>{
@@ -2886,7 +2900,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const first=Math.max(1,Math.min(current-Math.floor(visible/2),total-visible+1));
       numbers.replaceChildren();
       for(let n=first;n<first+visible;n++){
-        const b=make('button','',String(n));b.type='button';b.setAttribute('aria-label',`Pagina ${n}`);
+        const b=make('button','',String(n));b.type='button';b.setAttribute('aria-label',`Página ${n}`);
         if(n===current)b.setAttribute('aria-current','page');
         b.addEventListener('click',()=>{current=n;refresh();});numbers.append(b);
       }
@@ -2900,8 +2914,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const agendaControls=make('div','yc-controls');
   const dateFilter=make('div','yc-agenda-date');
-  // La Agenda es una consulta: admite fechas historicas (incluidos domingos).
-  // Pero si hoy es domingo cerrado, mostrar por defecto el siguiente dia habil.
+  // La agenda admite fechas pasadas y domingos porque también permite consultar el historial.
+  // Al abrirla en domingo se propone el siguiente día hábil.
   const agendaInitialDate = sunday(dateCR().iso) ? firstBookableDate() : dateCR().iso;
   let activeDate=agendaInitialDate;
   const dateLabel=make('label','yc-agenda-label','Fecha de agenda');
@@ -2983,6 +2997,7 @@ document.addEventListener('DOMContentLoaded', () => {
         schedulePager=pager(target,()=>activeGroups,{sizeDesktop:4,sizeMobile:2,label:'barberos'});
         schedulePager.refresh();
       }
+      // Cuando AJAX sustituye los resultados, el paginador debe apuntar a los nuevos grupos de barberos.
       const observer=new MutationObserver(records=>{
         if(records.some(r=>Array.from(r.addedNodes).some(node=>node.nodeType===1 &&
           (node.matches?.('.schedule-result')||node.querySelector?.('.schedule-result')))))mountSchedulePage();
@@ -3025,6 +3040,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Se sustituye SOLO cuando el modal propio está preparado.
     form.onsubmit=null;form.removeAttribute('onsubmit');
     form.addEventListener('submit',event=>{
+      // La marca permite que el segundo envío, ya confirmado, pase sin abrir el diálogo otra vez.
       if (form.dataset.ycConfirmed==='1') return;
       event.preventDefault();event.stopImmediatePropagation();openConfirmation(form);
     },true);
@@ -3034,7 +3050,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const form=pendingForm;if(!form)return;
     confirmation.hidden=true;document.body.classList.remove('yc-confirm-open');
     pendingForm=null;form.dataset.ycConfirmed='1';
-    // requestSubmit envía el formulario normalmente, incluido antiforgery.
+    // requestSubmit conserva las validaciones del formulario y su token antifalsificación.
     form.requestSubmit();
   });
   confirmation.addEventListener('click',event=>{if(event.target===confirmation)closeConfirmation();});
@@ -3098,8 +3114,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // 3. Historial: reemplazar SOLO el selector visual por una lista flotante
-    // propia; el <select> original conserva sus valores y el listener de filtros.
+    // El selector original conserva el estado del filtro. La lista flotante refleja sus opciones
+    // y comunica los cambios al mismo manejador que actualiza el historial.
     const selector = root.querySelector('.yc-history-controls select.yc-history-state');
     if (selector && !root.querySelector('.yc-history-dropdown')) {
       const wrap = document.createElement('div');
